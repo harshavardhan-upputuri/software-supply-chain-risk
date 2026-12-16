@@ -15,12 +15,23 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(1, str(PROJECT_ROOT))
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+os.environ.setdefault("USE_SQLITE", "1")
 
 import django
 django.setup()
 
+from django.core.management import call_command
+call_command("migrate", interactive=False)
+
 from django.test import Client
-from apps.dependency_graph.models import Project, ProjectPackage, ProjectGraph
+from apps.dependency_graph.models import (
+    Project,
+    ProjectPackage,
+    ProjectGraph,
+    ProjectGraphNode,
+    PackageVulnerabilityCache,
+    VulnerabilityFinding,
+)
 from apps.dependency_graph.services.project_importer import ProjectImporterService
 
 
@@ -35,6 +46,8 @@ class TestProjectImporter:
         self.tmp_dir.mkdir(exist_ok=True)
         self.csv_file = self.tmp_dir / "test_projects.csv"
         self.checkpoint_file = self.tmp_dir / ".import_checkpoint.json"
+        if self.checkpoint_file.exists():
+            self.checkpoint_file.unlink(missing_ok=True)
 
         # Write clean synthetic CSV using csv.writer
         with open(self.csv_file, "w", encoding="utf-8", newline="") as f:
@@ -177,3 +190,143 @@ class TestProjectImporter:
             assert "Dataset CSV not found" in res.json()["error"]
         finally:
             ProjectImporterService.__init__ = orig_init
+
+    def test_import_batch_by_ecosystem(self):
+        # Import only MAVEN projects (auto_build=False for offline unit test)
+        mvn_projects, is_end, info = self.service.import_batch_projects(count=1, ecosystem="MAVEN", auto_build=False)
+        assert len(mvn_projects) == 1
+        assert mvn_projects[0].ecosystem == "MAVEN"
+        assert mvn_projects[0].project_name == "testcorp/valid-mvn"
+
+        # Now import PYPI projects
+        pypi_projects, is_end, info = self.service.import_batch_projects(count=1, ecosystem="PYPI", auto_build=False)
+        assert len(pypi_projects) == 1
+        assert pypi_projects[0].ecosystem == "PYPI"
+        assert pypi_projects[0].project_name == "testcorp/valid-pypi"
+
+        # Duplicate protection: importing MAVEN again finds no new projects and does not duplicate
+        mvn_again, is_end, info = self.service.import_batch_projects(count=1, ecosystem="MAVEN", auto_build=False)
+        assert len(mvn_again) == 0
+        assert info["skipped_existing"] >= 0
+        assert Project.objects.filter(project_name="testcorp/valid-mvn").count() == 1
+
+    def test_import_batch_api_endpoint(self):
+        client = Client()
+        orig_init = ProjectImporterService.__init__
+
+        def mock_init(inst, csv_path=None, checkpoint_path=None):
+            inst.csv_path = self.csv_file
+            inst.checkpoint_path = self.checkpoint_file
+
+        ProjectImporterService.__init__ = mock_init
+        try:
+            # Batch import via /api/projects/import-batch/ (auto_build=False for offline test)
+            res = client.post(
+                "/api/projects/import-batch/",
+                data=json.dumps({"count": 5, "ecosystem": "ALL", "auto_build": False}),
+                content_type="application/json",
+            )
+            assert res.status_code == 201
+            data = res.json()
+            assert data["imported_count"] == 2  # exactly 2 valid eligible projects in synthetic CSV
+            assert len(data["projects"]) == 2
+            assert data["ecosystem"] == "ALL"
+
+            # Subsequent call skips duplicates
+            res2 = client.post(
+                "/api/projects/import-batch/",
+                data=json.dumps({"count": 5, "ecosystem": "ALL", "auto_build": False}),
+                content_type="application/json",
+            )
+            assert res2.status_code == 200
+            data2 = res2.json()
+            assert data2["imported_count"] == 0
+            assert data2["is_end_of_dataset"] is True
+        finally:
+            ProjectImporterService.__init__ = orig_init
+
+    def test_project_list_ordering_analyzed_first(self):
+        """Verify GET /api/projects/ returns vulnerable and safe projects before unanalyzed ones."""
+        from django.utils import timezone
+        now = timezone.now()
+
+        # 1. Project A: unanalyzed (lowest priority)
+        proj_a = Project.objects.create(
+            ecosystem="MAVEN",
+            project_type="GITHUB",
+            project_name="testcorp/proj-a-unanalyzed",
+            package_count=1,
+        )
+
+        # 2. Project B: safe (analyzed, 0 vulnerabilities)
+        proj_b = Project.objects.create(
+            ecosystem="MAVEN",
+            project_type="GITHUB",
+            project_name="testcorp/proj-b-safe",
+            package_count=1,
+        )
+        graph_b = ProjectGraph.objects.create(
+            project=proj_b,
+            status=ProjectGraph.STATUS_COMPLETE,
+            input_fingerprint="fp_b",
+        )
+        ProjectGraphNode.objects.create(
+            project_graph=graph_b,
+            system="MAVEN",
+            name="testcorp:safe-lib",
+            version="1.0.0",
+        )
+        PackageVulnerabilityCache.objects.create(
+            ecosystem="MAVEN",
+            package_name="testcorp:safe-lib",
+            package_version="1.0.0",
+            check_status=PackageVulnerabilityCache.STATUS_NO_KNOWN_VULNERABILITY,
+            last_checked_at=now,
+            next_check_at=now,
+        )
+
+        # 3. Project C: vulnerable (analyzed, 1 finding)
+        proj_c = Project.objects.create(
+            ecosystem="MAVEN",
+            project_type="GITHUB",
+            project_name="testcorp/proj-c-vulnerable",
+            package_count=1,
+        )
+        graph_c = ProjectGraph.objects.create(
+            project=proj_c,
+            status=ProjectGraph.STATUS_COMPLETE,
+            input_fingerprint="fp_c",
+        )
+        ProjectGraphNode.objects.create(
+            project_graph=graph_c,
+            system="MAVEN",
+            name="testcorp:vuln-lib",
+            version="2.0.0",
+        )
+        cache_c = PackageVulnerabilityCache.objects.create(
+            ecosystem="MAVEN",
+            package_name="testcorp:vuln-lib",
+            package_version="2.0.0",
+            check_status=PackageVulnerabilityCache.STATUS_VULNERABLE,
+            last_checked_at=now,
+            next_check_at=now,
+        )
+        VulnerabilityFinding.objects.create(
+            cache=cache_c,
+            vulnerability_id="GHSA-test-1234",
+            summary="Test vulnerability",
+        )
+
+        client = Client()
+        res = client.get("/api/projects/")
+        assert res.status_code == 200
+        data = res.json()
+        results = data.get("results", data)
+        names = [p["project_name"] for p in results if p["project_name"].startswith("testcorp/proj-")]
+
+        # Proj C (vulnerable) must be first, Proj B (safe) must be second, Proj A (unanalyzed) must be last
+        assert names == [
+            "testcorp/proj-c-vulnerable",
+            "testcorp/proj-b-safe",
+            "testcorp/proj-a-unanalyzed",
+        ]

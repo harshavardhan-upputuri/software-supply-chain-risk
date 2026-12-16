@@ -33,51 +33,43 @@ export function GraphHeader({
   if (!project) return null;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-xs">
-      {/* Header: always visible */}
-      <div className="p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            {!isCollapsed && (
-              <>
-                <Link
-                  to={`/projects/${project.id}`}
-                  className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 transition-colors"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Project Details</span>
-                </Link>
-
-                <span className="text-slate-300">•</span>
-              </>
-            )}
-
+    <div className="bg-white rounded-xl border border-slate-200 shadow-xs">
+      {/* Compact single-band header to maximize graph space */}
+      <div className="px-4 py-2.5 flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 flex flex-wrap items-center gap-x-3 gap-y-1">
           {!isCollapsed && (
-            <>
-              <EcosystemBadge ecosystem={project.ecosystem} />
-
-              {graphSummary ? (
-                <StatusBadge status={graphSummary.status} />
-              ) : (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
-                  Not Built
-                </span>
-              )}
-            </>
+            <Link
+              to={`/projects/${project.id}`}
+              className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 transition-colors shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Details</span>
+            </Link>
           )}
-          </div>
 
-          <h2 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
-            <span className="break-words">{project.project_name}</span>
-
-            <span className="text-xs font-mono font-normal text-slate-400 shrink-0">
-              (ID #{project.id})
+          <h2 className="text-sm md:text-base font-bold text-slate-900 tracking-tight flex items-center gap-1.5">
+            <span className="truncate max-w-xs sm:max-w-md">{project.project_name}</span>
+            <span className="text-[11px] font-mono font-normal text-slate-400 shrink-0">
+              #{project.id}
             </span>
           </h2>
 
+          {!isCollapsed && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <EcosystemBadge ecosystem={project.ecosystem} />
+              {graphSummary ? (
+                <StatusBadge status={graphSummary.status} />
+              ) : (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+                  Not Built
+                </span>
+              )}
+            </div>
+          )}
+
           {/* Metrics: visible only when expanded */}
           {!isCollapsed && graphSummary && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-slate-600 font-medium">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 font-medium pl-2 border-l border-slate-200">
               <span className="flex items-center gap-1.5">
                 <Network className="w-3.5 h-3.5 text-blue-600" />
                 Total Nodes:

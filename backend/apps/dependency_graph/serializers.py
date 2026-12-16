@@ -38,6 +38,9 @@ class ProjectListSerializer(serializers.ModelSerializer):
             "project_type",
             "project_name",
             "project_match_status",
+            "source_type",
+            "is_benchmark",
+            "run_metrics",
             "package_count",
             "version_count",
             "relationship_count",
@@ -57,7 +60,10 @@ class ProjectListSerializer(serializers.ModelSerializer):
         return single_res.get(obj.id, {})
 
     def get_has_graph(self, obj) -> bool:
-        return obj.graphs.exists()
+        return obj.graphs.filter(
+            status__in=[ProjectGraph.STATUS_COMPLETE, ProjectGraph.STATUS_PARTIAL],
+            total_node_count__gt=0,
+        ).exists()
 
     def get_vulnerability_status(self, obj) -> str:
         summary = self._get_vuln_summary(obj)
@@ -87,6 +93,9 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             "project_type",
             "project_name",
             "project_match_status",
+            "source_type",
+            "is_benchmark",
+            "run_metrics",
             "open_issues_count",
             "stars_count",
             "forks_count",

@@ -13,6 +13,8 @@ export function DashboardPage() {
   const [error, setError] = useState(null);
   const [projectsData, setProjectsData] = useState([]);
   const [totalProjects, setTotalProjects] = useState(0);
+  const [mavenTotal, setMavenTotal] = useState(0);
+  const [pypiTotal, setPypiTotal] = useState(0);
   const [cacheStats, setCacheStats] = useState(null);
   const [vulnerabilityStats, setVulnerabilityStats] = useState(null);
 
@@ -20,14 +22,18 @@ export function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const [projRes, statsRes, vulnRes] = await Promise.all([
-        graphService.getProjects({ page: 1 }),
+      const [projRes, mavenRes, pypiRes, statsRes, vulnRes] = await Promise.all([
+        graphService.getProjects({ page: 1, pageSize: 20 }),
+        graphService.getProjects({ ecosystem: "MAVEN", page: 1, pageSize: 1 }),
+        graphService.getProjects({ ecosystem: "PYPI", page: 1, pageSize: 1 }),
         graphService.getCacheStats(),
         graphService.getVulnerabilityDashboardStats(),
       ]);
 
       setProjectsData(projRes.results || []);
-      setTotalProjects(projRes.count || projRes.results?.length || 0);
+      setTotalProjects(projRes.count || 0);
+      setMavenTotal(mavenRes.count || 0);
+      setPypiTotal(pypiRes.count || 0);
       setCacheStats(statsRes);
       setVulnerabilityStats(vulnRes);
     } catch (err) {
@@ -49,12 +55,8 @@ export function DashboardPage() {
     return <ErrorState message={error} onRetry={fetchDashboardData} />;
   }
 
-  const mavenCount =
-    cacheStats?.ecosystems?.MAVEN?.total ??
-    projectsData.filter((p) => p.ecosystem === "MAVEN").length;
-  const pypiCount =
-    cacheStats?.ecosystems?.PYPI?.total ??
-    projectsData.filter((p) => p.ecosystem === "PYPI").length;
+  const mavenCount = mavenTotal;
+  const pypiCount = pypiTotal;
 
   const ecosystemChartData = [
     { name: "Maven", count: mavenCount },

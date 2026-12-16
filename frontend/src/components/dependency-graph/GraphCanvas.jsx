@@ -716,6 +716,7 @@ export default function GraphCanvas({
   onAnalyzeVulnerabilities,
 }) {
   const cyRef = useRef(null);
+  const canvasWrapperRef = useRef(null);
   const [search, setSearch] = useState(filterQuery);
   const [activeNode, setActiveNode] = useState(null);
 
@@ -917,23 +918,62 @@ export default function GraphCanvas({
     const cy = cyRef.current;
     if (!cy || cy.destroyed()) return;
 
-    cy.layout({
-      name: "dagre",
-      rankDir: "LR",
-      ranker: "network-simplex",
-      align: "UL",
-      nodeSep: 32,
-      edgeSep: 16,
-      rankSep: 84,
-      padding: 40,
-      animate,
-      animationDuration: 300,
-      fit: true,
-    }).run();
+    const totalElements = cy.elements().length;
+    const isLargeGraph = totalElements > 300;
+
+    try {
+      const layout = cy.layout({
+        name: "dagre",
+        rankDir: "LR",
+        ranker: isLargeGraph ? "longest-path" : "network-simplex",
+        align: "UL",
+        nodeSep: isLargeGraph ? 20 : 32,
+        edgeSep: isLargeGraph ? 10 : 16,
+        rankSep: 84,
+        padding: 40,
+        animate: isLargeGraph ? false : animate,
+        animationDuration: 300,
+        fit: false,
+      });
+
+      layout.one("layoutstop", () => {
+        if (cy.destroyed()) return;
+        const bb = cy.elements().boundingBox();
+        if (bb.w > 0 && bb.h > 0) {
+          const zoomLevel = 0.85;
+          // Cap canvas dimensions at 2800px so browser 2D canvas never exceeds GPU texture limits
+          const neededW = Math.min(Math.max(Math.ceil(bb.w * zoomLevel + 80), 900), 2800);
+          const neededH = Math.min(Math.max(Math.ceil(bb.h * zoomLevel + 80), 600), 2800);
+          if (canvasWrapperRef.current) {
+            canvasWrapperRef.current.style.width = `${neededW}px`;
+            canvasWrapperRef.current.style.height = `${neededH}px`;
+          }
+          cy.resize();
+          cy.zoom(zoomLevel);
+          cy.pan({
+            x: -bb.x1 * zoomLevel + 40,
+            y: -bb.y1 * zoomLevel + 32,
+          });
+        }
+      });
+
+      layout.run();
+    } catch (err) {
+      console.warn("dagre layout failed, falling back to breadthfirst:", err);
+      cy.layout({
+        name: "breadthfirst",
+        directed: true,
+        padding: 40,
+        animate: false,
+        fit: true,
+      }).run();
+    }
   }, []);
 
-  const handleCyReady = (cy) => {
-    cyRef.current = cy;
+  const handleCyReady = useCallback(
+    (cy) => {
+      if (cyRef.current === cy) return;
+      cyRef.current = cy;
 
     cy.on("tap", "node", (event) => {
       const element = event.target;
@@ -968,7 +1008,7 @@ export default function GraphCanvas({
     });
 
     runLayout(false);
-  };
+  }, [nodes, onNodeClick, onClearSelection, runLayout]);
 
   useEffect(() => {
     const cy = cyRef.current;
@@ -976,18 +1016,24 @@ export default function GraphCanvas({
 
     const incomingIds = new Set(elements.map((el) => String(el.data.id)));
 
-    cy.elements().forEach((element) => {
-      if (!incomingIds.has(element.id())) {
-        cy.remove(element);
-      }
-    });
+    cy.batch(() => {
+      cy.elements().forEach((element) => {
+        if (!incomingIds.has(element.id())) {
+          cy.remove(element);
+        }
+      });
 
-    elements.forEach((element) => {
-      const existing = cy.getElementById(element.data.id);
-      if (existing.length) {
-        existing.data(element.data);
-      } else {
-        cy.add(element);
+      const toAdd = [];
+      elements.forEach((element) => {
+        const existing = cy.getElementById(element.data.id);
+        if (existing.length) {
+          existing.data(element.data);
+        } else {
+          toAdd.push(element);
+        }
+      });
+      if (toAdd.length > 0) {
+        cy.add(toAdd);
       }
     });
 
@@ -1079,7 +1125,7 @@ export default function GraphCanvas({
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
       {/* Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 bg-white px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-white px-3 py-1.5">
         {/* Left: View Mode Segmented Toggle */}
         <div className="flex items-center gap-1.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200/70">
           <button
@@ -1207,7 +1253,7 @@ export default function GraphCanvas({
       )}
 
       {/* Legend & Stats */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 bg-white px-4 py-3 text-xs">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-slate-200 bg-white px-3.5 py-1.5 text-[11px]">
         {graphViewMode === "vulnerable" ? (
           <>
             <span className="flex items-center gap-2">
@@ -1271,32 +1317,29 @@ export default function GraphCanvas({
 
 
 
-      {/* Canvas */}
+      {/* Scrollable Graph Viewport */}
       <div
-        className="relative h-[600px] w-full bg-slate-50/50"
+        className="relative h-[calc(100vh-175px)] min-h-[600px] w-full overflow-auto bg-slate-50/50"
         style={{
           backgroundImage: "radial-gradient(#e2e8f0 1px, transparent 1px)",
           backgroundSize: "16px 16px",
         }}
       >
-        <CytoscapeComponent
-          elements={elements}
-          stylesheet={stylesheet}
-          cy={handleCyReady}
-          layout={{
-            name: "dagre",
-            rankDir: "LR",
-            nodeSep: 32,
-            rankSep: 84,
-            padding: 40,
-            fit: true,
-          }}
-          minZoom={0.25}
-          maxZoom={2.2}
-          wheelSensitivity={0.15}
-          boxSelectionEnabled={false}
-          style={{ width: "100%", height: "100%" }}
-        />
+        <div
+          ref={canvasWrapperRef}
+          style={{ width: "100%", height: "100%", minWidth: "100%", minHeight: "100%" }}
+        >
+          <CytoscapeComponent
+            elements={elements}
+            stylesheet={stylesheet}
+            cy={handleCyReady}
+            minZoom={0.2}
+            maxZoom={2.2}
+            wheelSensitivity={0.15}
+            boxSelectionEnabled={false}
+            style={{ width: "100%", height: "100%" }}
+          />
+        </div>
 
         {activeNode && (
           <div className="absolute bottom-3 right-3 top-3 z-10 w-[min(380px,calc(100%-24px))] overflow-hidden rounded-xl shadow-xl ring-1 ring-slate-900/10">

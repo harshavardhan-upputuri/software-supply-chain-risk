@@ -1,28 +1,11 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Network, CheckCircle2, Clock } from "lucide-react";
+import { Network, CheckCircle2, Clock, Target, Trash2 } from "lucide-react";
 import { EcosystemBadge } from "../../../components/common/Badge";
-import { ProjectPagination } from "./ProjectPagination";
+import { ReachabilityModal } from "./ReachabilityModal";
 
-const PAGE_SIZE = 10;
-
-export function ProjectTable({ projects = [] }) {
-  const [currentPage, setCurrentPage] = useState(1);
-
-  // Reset to the first page when the source list or filter updates
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [projects.length]);
-
-  // Compute total pages and ensure current page is within valid range
-  const totalPages = Math.ceil(projects.length / PAGE_SIZE) || 1;
-  const safePage = Math.min(Math.max(currentPage, 1), totalPages);
-
-  // Slice exactly 10 items for the active view
-  const paginatedProjects = useMemo(() => {
-    const startIndex = (safePage - 1) * PAGE_SIZE;
-    return projects.slice(startIndex, startIndex + PAGE_SIZE);
-  }, [projects, safePage]);
+export function ProjectTable({ projects = [], onDeleteProject = null, deletingId = null }) {
+  const [activeReachabilityProject, setActiveReachabilityProject] = useState(null);
 
   if (projects.length === 0) {
     return (
@@ -38,20 +21,20 @@ export function ProjectTable({ projects = [] }) {
         <table className="w-full text-left text-xs">
           <thead className="border-b border-slate-100 bg-slate-50/80 font-semibold tracking-wider text-slate-500 uppercase">
             <tr>
-              <th className="px-6 py-3.5">Project / Repository</th>
-              <th className="px-4 py-3.5">Ecosystem</th>
+              <th className="px-5 py-3.5">Project / Repository</th>
+              <th className="px-2 py-3.5">Ecosystem</th>
               <th className="px-4 py-3.5">Platform Type</th>
               <th className="px-4 py-3.5">Packages</th>
               <th className="px-4 py-3.5">Dependency Graph</th>
               <th className="px-4 py-3.5">Vulnerabilities</th>
-              <th className="px-6 py-3.5 text-right">Actions</th>
+              <th className="px-4 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-            {paginatedProjects.map((proj) => (
+            {projects.map((proj) => (
               <tr key={proj.id} className="transition-colors hover:bg-slate-50/60">
                 {/* Project Identity */}
-                <td className="px-6 py-4">
+                <td className="px-5 py-4">
                   <Link
                     to={`/projects/${proj.id}`}
                     className="font-semibold text-slate-900 transition-colors hover:text-blue-600"
@@ -65,7 +48,7 @@ export function ProjectTable({ projects = [] }) {
                 </td>
 
                 {/* Ecosystem */}
-                <td className="px-4 py-4">
+                <td className="px-2 py-4">
                   <EcosystemBadge ecosystem={proj.ecosystem} />
                 </td>
 
@@ -88,13 +71,13 @@ export function ProjectTable({ projects = [] }) {
                 <td className="px-4 py-4">
                   {proj.has_graph ? (
                     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                      {/* <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> */}
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                       Built
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500">
                       <Clock className="h-3.5 w-3.5 text-slate-400" />
-                      Pending
+                      Not Built
                     </span>
                   )}
                 </td>
@@ -120,21 +103,36 @@ export function ProjectTable({ projects = [] }) {
                 </td>
 
                 {/* Actions */}
-                <td className="px-6 py-4 text-right">
+                <td className="px-4 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {/* <Link
-                      to={`/projects/${proj.id}`}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    <button
+                      type="button"
+                      onClick={() => setActiveReachabilityProject(proj)}
+                      className="flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1.5 text-xs font-semibold text-purple-700 shadow-xs transition-colors hover:bg-purple-100 hover:border-purple-300"
+                      title="Analyze 3-Layer CVE Reachability & False Positive Reduction"
                     >
-                      Details
-                    </Link> */}
+                      <Target className="h-3.5 w-3.5" />
+                      {/* <span>Reachability</span> */}
+                    </button>
                     <Link
                       to={`/projects/${proj.id}/graph`}
                       className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700"
                     >
                       <Network className="h-3.5 w-3.5" />
-                      <span>Graph</span>
+                      {/* <span>Graph</span> */}
                     </Link>
+                    {onDeleteProject && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteProject(proj)}
+                        disabled={deletingId === proj.id}
+                        className="flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 shadow-xs transition-colors hover:bg-rose-100 hover:border-rose-300 disabled:opacity-50"
+                        title="Remove project from database"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {/* <span>{deletingId === proj.id ? "Removing..." : "Remove"}</span> */}
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -143,12 +141,11 @@ export function ProjectTable({ projects = [] }) {
         </table>
       </div>
 
-      {/* Pagination attached at the footer */}
-      <ProjectPagination
-        currentPage={safePage}
-        totalCount={projects.length}
-        pageSize={PAGE_SIZE}
-        onPageChange={(page) => setCurrentPage(page)}
+      {/* Reachability Modal */}
+      <ReachabilityModal
+        isOpen={Boolean(activeReachabilityProject)}
+        project={activeReachabilityProject}
+        onClose={() => setActiveReachabilityProject(null)}
       />
     </div>
   );

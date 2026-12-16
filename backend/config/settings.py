@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "corsheaders",
     # Local apps
     "apps.dependency_graph.apps.DependencyGraphConfig",
+    "apps.reachability_analysis.apps.ReachabilityAnalysisConfig",
 ]
 
 MIDDLEWARE = [
@@ -83,17 +84,25 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Database configuration
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.environ.get("DB_NAME", "ssc_db"),
-        "USER": os.environ.get("DB_USER", "harsha"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
-        "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
-        "PORT": os.environ.get("DB_PORT", "5432"),
-        "CONN_MAX_AGE": 60,
+if os.environ.get("USE_SQLITE") == "1":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ.get("DB_NAME", "ssc_db"),
+            "USER": os.environ.get("DB_USER", "harsha"),
+            "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+            "HOST": os.environ.get("DB_HOST", "127.0.0.1"),
+            "PORT": os.environ.get("DB_PORT", "5432"),
+            "CONN_MAX_AGE": 60,
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

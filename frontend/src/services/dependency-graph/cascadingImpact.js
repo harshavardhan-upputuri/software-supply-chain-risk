@@ -86,25 +86,27 @@ export function computeCascadingImpact(elements = []) {
 
     const incomingDependents = reverseAdj.get(nodeId) || [];
     incomingDependents.forEach(({ dependentId, edgeId }) => {
-      // Avoid traversing back to a confirmed vulnerable node or shorter visited paths
+      // Avoid traversing back to a confirmed vulnerable node
       if (vulnerableNodeIds.has(dependentId)) {
         return;
       }
 
+      const nextDepth = depth + 1;
+      const hopIdx = nextDepth - 1;
+
+      // Ensure bucket exists for this hop
+      while (hopNodes.length <= hopIdx) {
+        hopNodes.push(new Set());
+        hopEdges.push(new Set());
+      }
+
+      // ✅ FIX: Always add the edge so multi-branch DAG paths turn orange!
+      hopEdges[hopIdx].add(edgeId);
+
       if (!shortestDistance.has(dependentId)) {
-        const nextDepth = depth + 1;
         shortestDistance.set(dependentId, nextDepth);
         nodeReachedByEdge.set(dependentId, edgeId);
-
-        // Put in hop bucket
-        const hopIdx = nextDepth - 1;
-        while (hopNodes.length <= hopIdx) {
-          hopNodes.push(new Set());
-          hopEdges.push(new Set());
-        }
         hopNodes[hopIdx].add(dependentId);
-        hopEdges[hopIdx].add(edgeId);
-
         queue.push({ nodeId: dependentId, depth: nextDepth });
       }
     });
@@ -133,9 +135,8 @@ export function computeCascadingImpact(elements = []) {
   steps.push({
     stepIndex: 1,
     hopLevel: 0,
-    title: `Step 1: ${vulnerableNodes.length} Confirmed Vulnerable ${
-      vulnerableNodes.length === 1 ? "Package" : "Packages"
-    } Detected`,
+    title: `Step 1: ${vulnerableNodes.length} Confirmed Vulnerable ${vulnerableNodes.length === 1 ? "Package" : "Packages"
+      } Detected`,
     description: `Originating risk source: ${vulnerableNodes
       .map((n) => n.data.name)
       .slice(0, 3)
@@ -163,9 +164,8 @@ export function computeCascadingImpact(elements = []) {
     steps.push({
       stepIndex: stepNum,
       hopLevel,
-      title: `Step ${stepNum}: ${currentHopNodeIds.length} ${
-        isDirect ? "Direct" : "Indirect"
-      } ${currentHopNodeIds.length === 1 ? "Dependent" : "Dependents"} Reached`,
+      title: `Step ${stepNum}: ${currentHopNodeIds.length} ${isDirect ? "Direct" : "Indirect"
+        } ${currentHopNodeIds.length === 1 ? "Dependent" : "Dependents"} Reached`,
       description: `Hop distance ${hopLevel} outward along reverse dependency propagation`,
       activeNodeIds: currentHopNodeIds,
       activeEdgeIds: currentHopEdgeIds,
@@ -176,14 +176,21 @@ export function computeCascadingImpact(elements = []) {
     });
   });
 
+  // Include all connecting edges between affected nodes in the final flow
+  edgeElements.forEach((edge) => {
+    const s = String(edge.data.source);
+    const t = String(edge.data.target);
+    if (cumulativeNodes.has(s) && cumulativeNodes.has(t)) {
+      cumulativeEdges.add(String(edge.data.id));
+    }
+  });
   // Final step: Flow complete
   steps.push({
     stepIndex: steps.length + 1,
     hopLevel: maxDepth,
     title: "Impact Flow Complete",
-    description: `Propagation completed across ${maxDepth} dependency ${
-      maxDepth === 1 ? "hop" : "hops"
-    }. All ${totalUnique} reachable dependents mapped.`,
+    description: `Propagation completed across ${maxDepth} dependency ${maxDepth === 1 ? "hop" : "hops"
+      }. All ${totalUnique} reachable dependents mapped.`,
     activeNodeIds: [],
     activeEdgeIds: [],
     cumulativeAffectedNodeIds: Array.from(cumulativeNodes),

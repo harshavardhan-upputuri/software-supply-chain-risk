@@ -5,8 +5,8 @@ export const graphService = {
   /**
    * Fetch paginated projects with optional ecosystem and search filters
    */
-  async getProjects({ page = 1, ecosystem = null, search = "" } = {}) {
-    const params = { page };
+  async getProjects({ page = 1, pageSize = 20, ecosystem = null, search = "" } = {}) {
+    const params = { page, page_size: pageSize };
     if (ecosystem && ecosystem !== "ALL") {
       params.ecosystem = ecosystem;
     }
@@ -22,6 +22,14 @@ export const graphService = {
    */
   async getProject(id) {
     const response = await apiClient.get(`/projects/${id}/`);
+    return response.data;
+  },
+
+  /**
+   * Delete a project and its cascaded dependency graph/reports from the database
+   */
+  async deleteProject(id) {
+    const response = await apiClient.delete(`/projects/${id}/`);
     return response.data;
   },
 
@@ -50,10 +58,60 @@ export const graphService = {
   },
 
   /**
-   * Import exactly one new eligible project from the dataset CSV
+   * Import projects from dataset CSV in batch
+   * @param {number} count Number of projects to import (e.g. 1, 5, 10)
+   * @param {string} ecosystem "MAVEN", "PYPI", or "ALL"
    */
-  async importNextProject() {
-    const response = await apiClient.post("/projects/import-next/");
+  async importProjects(count = 1, ecosystem = "ALL") {
+    const response = await apiClient.post("/projects/import-batch/", {
+      count: Number(count) || 1,
+      ecosystem: ecosystem || "ALL",
+    });
+    return response.data;
+  },
+
+  /**
+   * Import projects (backward compatibility wrapper)
+   */
+  async importNextProject(count = 1, ecosystem = "ALL") {
+    return this.importProjects(count, ecosystem);
+  },
+
+  /**
+   * Import a single project from a GitHub repository URL
+   */
+  async importGitHubProject(repoUrl, timeoutMs = 45000) {
+    const response = await apiClient.post(
+      "/projects/import-github/",
+      { repo_url: repoUrl },
+      { timeout: timeoutMs }
+    );
+    return response.data;
+  },
+
+  /**
+   * Fast parse & validate GitHub URLs from an uploaded .xlsx or .csv file
+   */
+  async parseExcelProjects(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiClient.post("/projects/parse-excel/", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 30000,
+    });
+    return response.data;
+  },
+
+  /**
+   * Batch-import GitHub projects from an uploaded .xlsx or .csv file
+   */
+  async importExcelProjects(file) {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await apiClient.post("/projects/import-excel/", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 600000,
+    });
     return response.data;
   },
 
@@ -78,6 +136,38 @@ export const graphService = {
    */
   async getVulnerabilityDashboardStats() {
     const response = await apiClient.get("/vulnerabilities/dashboard-stats/");
+    return response.data;
+  },
+
+  /**
+   * Retrieve cached CVE reachability analysis for a project
+   */
+  async getReachability(projectId) {
+    const response = await apiClient.get(`/projects/${projectId}/reachability/`, {
+      timeout: 300000,
+    });
+    return response.data;
+  },
+
+  /**
+   * Trigger or re-run 3-layer in-memory CVE reachability analysis
+   */
+  async analyzeReachability(projectId, forceRefresh = false) {
+    const response = await apiClient.post(
+      `/projects/${projectId}/reachability/analyze/`,
+      { force_refresh: forceRefresh },
+      { timeout: 300000 }
+    );
+    return response.data;
+  },
+
+  /**
+   * Poll live reachability pipeline stage, percent, elapsed time, and ETA
+   */
+  async getReachabilityStatus(projectId) {
+    const response = await apiClient.get(`/projects/${projectId}/reachability/status/`, {
+      timeout: 5000,
+    });
     return response.data;
   },
 };

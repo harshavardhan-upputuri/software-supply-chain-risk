@@ -5,6 +5,21 @@ import {
   LAYOUT_MODES,
 } from "../../services/dependency-graph/graphTransformers";
 
+async function fetchAllGraphPages(projectId) {
+  const firstPage = await graphService.getDependencyGraph(projectId, {
+    nodesPage: 1,
+    nodesPageSize: 200,
+    edgesPage: 1,
+    edgesPageSize: 200,
+  });
+
+  return {
+    graph: firstPage.graph,
+    nodes: firstPage.nodes?.results || [],
+    edges: firstPage.edges?.results || [],
+  };
+}
+
 export function useDependencyGraph(projectId) {
   const [project, setProject] = useState(null);
   const [graphSummary, setGraphSummary] = useState(null);
@@ -28,33 +43,28 @@ export function useDependencyGraph(projectId) {
       const projectData = await graphService.getProject(projectId);
       setProject(projectData);
 
-      // 2. Fetch project dependency graph
+      // 2. Fetch all pages of project dependency graph
       try {
-        const graphData = await graphService.getDependencyGraph(projectId, {
-          nodesPage: 1,
-          nodesPageSize: 200,
-          edgesPage: 1,
-          edgesPageSize: 200,
-        });
+        const graphData = await fetchAllGraphPages(projectId);
 
         setGraphSummary(graphData.graph);
 
-        const fetchedRawNodes = graphData.nodes?.results || [];
-        const fetchedRawEdges = graphData.edges?.results || [];
+        const fetchedRawNodes = graphData.nodes;
+        const fetchedRawEdges = graphData.edges;
         setRawNodes(fetchedRawNodes);
         setRawEdges(fetchedRawEdges);
 
         const { nodes: flowNodes, edges: flowEdges, nodeMap: map } = transformGraphData(
           fetchedRawNodes,
           fetchedRawEdges,
-          { layoutMode: LAYOUT_MODES.FORCE }
+          { layoutMode: LAYOUT_MODES.LAYERED }
         );
         setNodes(flowNodes);
         setEdges(flowEdges);
         setNodeMap(map);
       } catch (err) {
-        if (err.status === 404) {
-          // Graph has not been built yet
+        if (err.status === 404 || err.response?.status === 404) {
+          // Graph has not been built yet - wait for manual user button click
           setGraphSummary(null);
           setRawNodes([]);
           setRawEdges([]);

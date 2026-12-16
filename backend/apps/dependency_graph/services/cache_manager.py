@@ -62,6 +62,23 @@ class CacheManager:
 
         # Cache miss or forced refresh: fetch from deps.dev API
         res = self.client.fetch_dependencies(eco_norm, pkg_norm, ver_norm)
+        return self.persist_fetch_result(eco_norm, pkg_norm, ver_norm, res, existing=existing)
+
+    def persist_fetch_result(
+        self,
+        eco_norm: str,
+        pkg_norm: str,
+        ver_norm: str,
+        res: Dict[str, Any],
+        existing: Optional[PackageGraphCache] = None,
+    ) -> Tuple[PackageGraphCache, bool]:
+        """Persist a DepsDevClient response into PackageGraphCache atomically."""
+        if existing is None:
+            existing = PackageGraphCache.objects.filter(
+                ecosystem=eco_norm,
+                package_name=pkg_norm,
+                version=ver_norm,
+            ).first()
 
         # Safety rule: Do not overwrite a valid cached graph with a failed response
         if (

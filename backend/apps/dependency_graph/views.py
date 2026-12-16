@@ -1,9 +1,12 @@
 """REST API views for dependency graph backend."""
 
 import logging
+import time
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,19 +20,29 @@ from .serializers import (
 )
 from .services.graph_builder import GraphBuilder
 from .services.cache_manager import CacheManager
+from .services.github_manifest_importer import GitHubManifestImporter
 from .services.project_importer import ProjectImporterService
 from .services.vulnerability_service import VulnerabilityService
 
 logger = logging.getLogger(__name__)
 
 
+class ProjectListPagination(PageNumberPagination):
+    page_size = 20
+    page_size_query_param = "page_size"
+    max_page_size = 200
+
+
 class ProjectListAPIView(generics.ListAPIView):
     """GET /api/projects/ - Paginated project listing with search and ecosystem filtering."""
 
     serializer_class = ProjectListSerializer
+    pagination_class = ProjectListPagination
 
     def get_queryset(self):
-        queryset = Project.objects.all().order_by("id")
+        include_benchmark = self.request.query_params.get("include_benchmark", "false").lower() in ("true", "1")
+        queryset = Project.objects.all() if include_benchmark else Project.objects.filter(is_benchmark=False)
+        queryset = queryset.order_by("id")
         ecosystem = self.request.query_params.get("ecosystem")
         if ecosystem:
             queryset = queryset.filter(ecosystem__iexact=ecosystem.strip())
@@ -43,21 +56,43 @@ class ProjectListAPIView(generics.ListAPIView):
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
 
-        page = self.paginate_queryset(queryset)
+        # Collect candidate project IDs to fetch vulnerability summaries
+        project_ids = list(queryset.values_list("id", flat=True))
+        vuln_summaries = VulnerabilityService.get_projects_vulnerability_summary(project_ids)
+
+        # Sort order:
+        # Analyzed projects first:
+        #   - 'vulnerable' (priority 0, highest findings first)
+        #   - 'safe' (priority 1)
+        # Followed by unanalyzed projects:
+        #   - 'not_analyzed' (priority 2)
+        # Within each tier, order by project.id ascending
+        def sort_key(p):
+            summary = vuln_summaries.get(p.id, {})
+            status = summary.get("vulnerability_status", "not_analyzed")
+            findings = summary.get("findings_count", 0)
+            if status == "vulnerable":
+                return (0, -findings, p.id)
+            elif status == "safe":
+                return (1, 0, p.id)
+            else:
+                return (2, 0, p.id)
+
+        sorted_projects = sorted(queryset, key=sort_key)
+
+        page = self.paginate_queryset(sorted_projects)
         if page is not None:
-            project_ids = [p.id for p in page]
-            vuln_summaries = VulnerabilityService.get_projects_vulnerability_summary(project_ids)
             serializer = self.get_serializer(page, many=True, context={"vulnerability_summaries": vuln_summaries})
             return self.get_paginated_response(serializer.data)
 
-        project_ids = list(queryset.values_list("id", flat=True))
-        vuln_summaries = VulnerabilityService.get_projects_vulnerability_summary(project_ids)
-        serializer = self.get_serializer(queryset, many=True, context={"vulnerability_summaries": vuln_summaries})
+        serializer = self.get_serializer(sorted_projects, many=True, context={"vulnerability_summaries": vuln_summaries})
         return Response(serializer.data)
 
 
-class ProjectDetailAPIView(generics.RetrieveAPIView):
-    """GET /api/projects/{id}/ - Project metadata and original packages list."""
+class ProjectDetailAPIView(generics.RetrieveDestroyAPIView):
+    """GET /api/projects/{id}/ - Project metadata and original packages list.
+    DELETE /api/projects/{id}/ - Remove a non-benchmark project from the database.
+    """
 
     queryset = Project.objects.prefetch_related("packages").all()
     serializer_class = ProjectDetailSerializer
@@ -68,6 +103,21 @@ class ProjectDetailAPIView(generics.RetrieveAPIView):
         vuln_summaries = VulnerabilityService.get_projects_vulnerability_summary([instance.id])
         serializer = self.get_serializer(instance, context={"vulnerability_summaries": vuln_summaries})
         return Response(serializer.data)
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        if instance.is_benchmark:
+            return Response(
+                {"error": "Benchmark projects (VEX-Bench) are protected and cannot be deleted."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        project_id = instance.id
+        project_name = instance.project_name
+        instance.delete()
+        return Response(
+            {"message": f"Removed project '{project_name}' from database.", "id": project_id},
+            status=status.HTTP_200_OK,
+        )
 
 
 class ProjectDependencyGraphAPIView(APIView):
@@ -88,6 +138,7 @@ class ProjectDependencyGraphAPIView(APIView):
             force_rebuild = request.query_params.get("force_rebuild", "false").lower() in ("true", "1")
 
         builder = GraphBuilder()
+        start_ts = time.perf_counter()
         try:
             graph, was_cached, stats = builder.build_project_graph(
                 project=project,
@@ -99,6 +150,20 @@ class ProjectDependencyGraphAPIView(APIView):
                 {"error": f"Failed to build graph: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+        graph_elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+        metrics = dict(project.run_metrics or {})
+        metrics["nodes_count"] = graph.total_node_count
+        metrics["edges_count"] = graph.edge_count
+        metrics["graph_elapsed_ms"] = graph_elapsed_ms
+        metrics["elapsed_ms"] = round(
+            metrics.get("graph_elapsed_ms", 0)
+            + metrics.get("vuln_elapsed_ms", 0)
+            + metrics.get("reachability_elapsed_ms", 0),
+            2,
+        )
+        project.run_metrics = metrics
+        project.save(update_fields=["run_metrics", "updated_at"])
 
         summary_data = ProjectGraphSummarySerializer(graph).data
         response_payload = {
@@ -183,13 +248,39 @@ class CacheStatsAPIView(APIView):
         return Response(stats, status=status.HTTP_200_OK)
 
 
-class ImportNextProjectAPIView(APIView):
-    """POST /api/projects/import-next/ - Import exactly one new eligible project from the dataset CSV."""
+class ImportBatchProjectsAPIView(APIView):
+    """POST /api/projects/import-batch/ or /api/projects/import-next/
+    
+    Accepts:
+        count: integer (number of projects to import, default 1)
+        ecosystem: string ('MAVEN', 'PYPI', or 'ALL', default 'ALL')
+    """
 
     def post(self, request):
+        raw_count = request.data.get("count", 1)
+        try:
+            count = max(1, min(int(raw_count), 100))
+        except (ValueError, TypeError):
+            count = 1
+
+        ecosystem = request.data.get("ecosystem", "ALL")
+        if isinstance(ecosystem, str):
+            ecosystem = ecosystem.strip().upper()
+        else:
+            ecosystem = "ALL"
+
+        default_auto_build = False if "import-next" in request.path else True
+        auto_build = request.data.get("auto_build", default_auto_build)
+        if isinstance(auto_build, str):
+            auto_build = auto_build.lower() in ("true", "1")
+        else:
+            auto_build = bool(auto_build)
+
         importer = ProjectImporterService()
         try:
-            project, is_end, info = importer.import_next_project()
+            projects, is_end, info = importer.import_batch_projects(
+                count=count, ecosystem=ecosystem, auto_build=auto_build
+            )
         except FileNotFoundError as e:
             logger.error("Dataset file error: %s", e)
             return Response(
@@ -197,35 +288,40 @@ class ImportNextProjectAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
         except Exception as e:
-            logger.exception("Failed to import next project: %s", e)
+            logger.exception("Failed to import projects: %s", e)
             return Response(
-                {"error": f"Failed to import project: {str(e)}"},
+                {"error": f"Failed to import projects: {str(e)}"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        if is_end or not project:
-            return Response(
-                {
-                    "message": info.get("message", "No more eligible unimported projects remaining in the dataset."),
-                    "project": None,
-                    "rows_scanned": info.get("rows_scanned", 0),
-                    "projects_imported": info.get("projects_imported", 0),
-                    "is_end_of_dataset": True,
-                },
-                status=status.HTTP_200_OK,
-            )
+        serialized_projects = [ProjectListSerializer(p).data for p in projects]
+        first_proj = serialized_projects[0] if serialized_projects else None
 
-        serialized_project = ProjectListSerializer(project).data
+        msg = info.get("message")
+        if not msg:
+            eco_label = f" {ecosystem}" if ecosystem != "ALL" else ""
+            if projects:
+                msg = f"Successfully imported {len(projects)}{eco_label} project{'s' if len(projects) != 1 else ''}."
+            else:
+                msg = f"No new unimported{eco_label} projects found in dataset."
+
         return Response(
             {
-                "message": info.get("message", f"Project imported successfully: {project.project_name}"),
-                "project": serialized_project,
+                "message": msg,
+                "project": first_proj,
+                "projects": serialized_projects,
+                "imported_count": len(projects),
+                "requested_count": count,
+                "ecosystem": ecosystem,
                 "rows_scanned": info.get("rows_scanned", 0),
-                "projects_imported": info.get("projects_imported", 0),
-                "is_end_of_dataset": False,
+                "skipped_existing": info.get("skipped_existing", 0),
+                "is_end_of_dataset": is_end,
             },
-            status=status.HTTP_201_CREATED,
+            status=status.HTTP_201_CREATED if projects else status.HTTP_200_OK,
         )
+
+
+ImportNextProjectAPIView = ImportBatchProjectsAPIView
 
 
 class ProjectVulnerabilityAnalysisAPIView(APIView):
@@ -238,14 +334,29 @@ class ProjectVulnerabilityAnalysisAPIView(APIView):
     def post(self, request, id: int):
         project = get_object_or_404(Project, id=id)
 
+        start_ts = time.perf_counter()
         vuln_service = VulnerabilityService()
         result = vuln_service.analyze_project_graph(project.id)
 
-        if result.get("error") and not result.get("summary"):
+        if result.get("status_code") == 404 or (result.get("error") and not result.get("summary")):
             return Response(
                 {"error": result["error"]},
                 status=status.HTTP_404_NOT_FOUND,
             )
+
+        vuln_elapsed_ms = round((time.perf_counter() - start_ts) * 1000, 2)
+        summary = result.get("summary") or {}
+        metrics = dict(project.run_metrics or {})
+        metrics["baseline_vuln_count"] = summary.get("total_advisories", len(result.get("findings") or []))
+        metrics["vuln_elapsed_ms"] = vuln_elapsed_ms
+        metrics["elapsed_ms"] = round(
+            metrics.get("graph_elapsed_ms", 0)
+            + metrics.get("vuln_elapsed_ms", 0)
+            + metrics.get("reachability_elapsed_ms", 0),
+            2,
+        )
+        project.run_metrics = metrics
+        project.save(update_fields=["run_metrics", "updated_at"])
 
         return Response(
             {
@@ -254,8 +365,118 @@ class ProjectVulnerabilityAnalysisAPIView(APIView):
                 "summary": result["summary"],
                 "packages": result["packages"],
                 "findings": result["findings"],
+                "run_metrics": metrics,
             },
             status=status.HTTP_200_OK,
+        )
+
+
+class ImportGitHubProjectAPIView(APIView):
+    """POST /api/projects/import-github/ - Import a single project from a GitHub repo URL."""
+
+    def post(self, request):
+        repo_url = (request.data.get("repo_url") or request.data.get("url") or "").strip()
+        if not repo_url:
+            return Response(
+                {"error": "Please provide a GitHub repository URL ('repo_url')."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        importer = GitHubManifestImporter()
+        try:
+            res = importer.import_repository(repo_url)
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except RuntimeError as e:
+            return Response({"error": str(e)}, status=status.HTTP_502_BAD_GATEWAY)
+        except Exception as e:
+            logger.exception("Failed to import GitHub repo %s", repo_url)
+            return Response({"error": f"Import failed: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        if res["status"] == "skipped_duplicate":
+            return Response(
+                {
+                    "message": res.get("reason", "Skipped duplicate repository."),
+                    "status": "skipped_duplicate",
+                    "url": res["url"],
+                    "projects": [],
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        serialized = [ProjectListSerializer(p).data for p in res["projects"]]
+        return Response(
+            {
+                "message": f"Successfully imported {len(serialized)} project(s) from {res['url']}.",
+                "status": "imported",
+                "url": res["url"],
+                "manifests_found": res.get("manifests_found", []),
+                "projects": serialized,
+                "project": serialized[0] if serialized else None,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ParseExcelProjectsAPIView(APIView):
+    """POST /api/projects/parse-excel/ - Fast local parse & validation of .xlsx/.csv URLs."""
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        uploaded_file = request.FILES.get("file")
+        if not uploaded_file:
+            return Response(
+                {"error": "Please upload an .xlsx or .csv file under the 'file' field."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            res = GitHubManifestImporter.preview_spreadsheet_urls(uploaded_file, uploaded_file.name)
+            return Response(res, status=status.HTTP_200_OK)
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception("Failed to parse spreadsheet %s", uploaded_file.name)
+            return Response({"error": f"Failed to parse file: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
+class ImportExcelProjectsAPIView(APIView):
+    """POST /api/projects/import-excel/ - Batch-import GitHub repos from an .xlsx or .csv file."""
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        uploaded_file = request.FILES.get("file")
+        if not uploaded_file:
+            return Response(
+                {"error": "Please upload an .xlsx or .csv file under the 'file' field."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        importer = GitHubManifestImporter()
+        try:
+            res = importer.import_from_spreadsheet(uploaded_file, uploaded_file.name)
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logger.exception("Failed to import spreadsheet %s", uploaded_file.name)
+            return Response({"error": f"Spreadsheet import failed: {str(e)}"}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        serialized = [ProjectListSerializer(p).data for p in res["projects"]]
+        summary = res["summary"]
+        return Response(
+            {
+                "message": (
+                    f"Processed {summary['total_rows']} rows: "
+                    f"{summary['imported']} imported, "
+                    f"{summary['skipped_duplicate']} skipped/duplicate, "
+                    f"{summary['failed']} failed."
+                ),
+                "summary": summary,
+                "projects": serialized,
+                "results": res["results"],
+            },
+            status=status.HTTP_201_CREATED if summary["imported"] > 0 else status.HTTP_200_OK,
         )
 
 

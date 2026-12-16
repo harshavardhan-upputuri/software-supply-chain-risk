@@ -3,6 +3,7 @@ import graphService from "../../services/dependency-graph/graphService";
 import ProjectSearchBar from "./components/ProjectSearchBar";
 import ProjectTable from "./components/ProjectTable";
 import ProjectPagination from "./components/ProjectPagination";
+import ImportProjectsModal from "./components/ImportProjectsModal";
 import { LoadingState } from "../../components/common/LoadingState";
 import { ErrorState } from "../../components/common/ErrorState";
 import { EmptyState } from "../../components/common/EmptyState";
@@ -12,13 +13,15 @@ export function ProjectsPage() {
   const [projects, setProjects] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(10);
   const [ecosystem, setEcosystem] = useState("ALL");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [importing, setImporting] = useState(false);
   const [notification, setNotification] = useState(null);
+  const [importModalOpen, setImportModalOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
   const loadProjects = useCallback(async () => {
     setLoading(true);
@@ -26,6 +29,7 @@ export function ProjectsPage() {
     try {
       const data = await graphService.getProjects({
         page: currentPage,
+        pageSize,
         ecosystem,
         search,
       });
@@ -36,7 +40,7 @@ export function ProjectsPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, ecosystem, search]);
+  }, [currentPage, pageSize, ecosystem, search]);
 
   useEffect(() => {
     loadProjects();
@@ -53,22 +57,33 @@ export function ProjectsPage() {
     setCurrentPage(1);
   };
 
-  const handleImportNext = async () => {
+  const handleImportBatch = async ({ count, ecosystem: targetEco }) => {
     if (importing) return;
     setImporting(true);
     setNotification(null);
 
     try {
-      const result = await graphService.importNextProject();
-      if (result.is_end_of_dataset) {
+      const result = await graphService.importProjects(count, targetEco);
+      const importedCount = result.imported_count ?? (result.project ? 1 : 0);
+
+      if (result.is_end_of_dataset && importedCount === 0) {
         setNotification({
           type: "info",
-          message: result.message || "No more eligible unimported projects remaining in the dataset.",
+          message:
+            result.message ||
+            `All eligible ${targetEco !== "ALL" ? targetEco : ""} projects in the dataset have already been scanned.`,
         });
       } else {
+        const skippedDuplicates = result.skipped_existing || 0;
+        const skippedInfo =
+          skippedDuplicates > 0
+            ? ` (${skippedDuplicates} existing duplicate${skippedDuplicates > 1 ? "s" : ""} skipped)`
+            : "";
         setNotification({
           type: "success",
-          message: result.message || `Project imported successfully: ${result.project?.project_name}`,
+          message:
+            result.message ||
+            `Successfully imported ${importedCount} ${targetEco !== "ALL" ? targetEco : ""} project${importedCount !== 1 ? "s" : ""}${skippedInfo}.`,
         });
         // Refresh project list using current fetching mechanism
         await loadProjects();
@@ -78,13 +93,37 @@ export function ProjectsPage() {
         err.response?.data?.error ||
         err.response?.data?.message ||
         err.message ||
-        "Failed to import next project";
+        "Failed to import projects from dataset";
       setNotification({
         type: "error",
         message: errMsg,
       });
     } finally {
       setImporting(false);
+    }
+  };
+
+  const handleDeleteProject = async (proj) => {
+    if (deletingId) return;
+    setDeletingId(proj.id);
+    setNotification(null);
+    try {
+      const res = await graphService.deleteProject(proj.id);
+      setNotification({
+        type: "success",
+        message: res.message || `Removed project '${proj.project_name}' from database.`,
+      });
+      await loadProjects();
+    } catch (err) {
+      setNotification({
+        type: "error",
+        message:
+          err.response?.data?.error ||
+          err.message ||
+          `Failed to remove '${proj.project_name}'.`,
+      });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -121,7 +160,7 @@ export function ProjectsPage() {
         </div>
       )}
 
-      {/* Filter and Search Bar */}
+      {/* Filter and Search Bar with Batch Import */}
       <ProjectSearchBar
         searchQuery={search}
         onSearchChange={handleSearchChange}
@@ -129,8 +168,15 @@ export function ProjectsPage() {
         onEcosystemChange={handleEcosystemChange}
         onRefresh={loadProjects}
         loading={loading}
-        onImportNext={handleImportNext}
+        onImportBatch={handleImportBatch}
         importing={importing}
+        onOpenImportModal={() => setImportModalOpen(true)}
+      />
+
+      <ImportProjectsModal
+        isOpen={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        onImportSuccess={loadProjects}
       />
 
       {/* Content State */}
@@ -150,8 +196,21 @@ export function ProjectsPage() {
         />
       ) : (
         <div className="space-y-4">
-          <ProjectTable projects={projects} />
-         
+          <ProjectTable
+            projects={projects}
+            onDeleteProject={handleDeleteProject}
+            deletingId={deletingId}
+          />
+          <ProjectPagination
+            currentPage={currentPage}
+            totalCount={totalCount}
+            pageSize={pageSize}
+            onPageChange={(newPage) => setCurrentPage(newPage)}
+            // onPageSizeChange={(newSize) => {
+            //   setPageSize(newSize);
+            //   setCurrentPage(1);
+            // }}
+          />
         </div>
       )}
     </div>

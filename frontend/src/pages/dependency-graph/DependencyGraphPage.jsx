@@ -64,17 +64,20 @@ export function DependencyGraphPage() {
   const handleConfirmRebuild = async () => {
     setIsRebuildModalOpen(false);
     await triggerBuild(true);
+    // Background re-scan vulnerabilities for rebuilt graph without forcing view change
+    await handleAnalyzeVulnerabilities(false);
   };
 
-  const handleAnalyzeVulnerabilities = async () => {
+  const handleAnalyzeVulnerabilities = async (autoSwitchToVulnerable = false) => {
     if (vulnLoading) return;
     setVulnLoading(true);
     setVulnError(null);
     try {
       const data = await graphService.analyzeVulnerabilities(id);
       setVulnData(data);
-      // Auto-switch to vulnerable graph view to highlight vulnerable nodes
-      setGraphViewMode("vulnerable");
+      if (autoSwitchToVulnerable) {
+        setGraphViewMode("vulnerable");
+      }
     } catch (err) {
       const message =
         err.response?.data?.error ||
@@ -86,12 +89,17 @@ export function DependencyGraphPage() {
     }
   };
 
+  // Vulnerability analysis is triggered manually via "Analyze Vulnerabilities" or "Vulnerable Graph" tab
+
   const handleToggleGraphViewMode = async (mode) => {
-    if (mode === "vulnerable" && !vulnData && !vulnLoading) {
-      // If user toggles to vulnerable view and analysis hasn't run yet, run it
-      await handleAnalyzeVulnerabilities();
+    if (mode === "vulnerable") {
+      if (!vulnData && !vulnLoading) {
+        await handleAnalyzeVulnerabilities(true);
+      } else {
+        setGraphViewMode("vulnerable");
+      }
     } else {
-      setGraphViewMode(mode);
+      setGraphViewMode("normal");
     }
   };
 
@@ -118,7 +126,7 @@ export function DependencyGraphPage() {
         onOpenRebuildModal={() => setIsRebuildModalOpen(true)}
         onBuildGraph={(force) => triggerBuild(force)}
         building={building}
-        onAnalyzeVulnerabilities={handleAnalyzeVulnerabilities}
+        onAnalyzeVulnerabilities={() => handleAnalyzeVulnerabilities(true)}
         analyzing={vulnLoading}
         isCollapsed={isHeaderCollapsed}
         onToggleCollapse={() =>
@@ -172,7 +180,7 @@ export function DependencyGraphPage() {
         onToggleGraphViewMode={handleToggleGraphViewMode}
         vulnerabilityData={vulnData}
         analyzingVulnerabilities={vulnLoading}
-        onAnalyzeVulnerabilities={handleAnalyzeVulnerabilities}
+        onAnalyzeVulnerabilities={() => handleAnalyzeVulnerabilities(true)}
       />
 
       {/* Force Rebuild Confirmation Dialog */}

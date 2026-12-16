@@ -6,7 +6,7 @@ import json
 import logging
 import sys
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
@@ -46,28 +46,67 @@ class ProjectImporterService:
         else:
             self.checkpoint_path = Path(checkpoint_path).resolve()
 
-    def get_checkpoint(self) -> Dict[str, Any]:
-        """Read the persistent byte offset and row index checkpoint."""
+    def get_checkpoint(self, ecosystem: Optional[str] = None) -> Dict[str, Any]:
+        """Read the persistent byte offset and row index checkpoint for a given ecosystem (or ALL)."""
+        eco_key = (ecosystem or "ALL").strip().upper()
+        default_state = {"byte_offset": 0, "rows_scanned": 0, "projects_imported": 0}
         if not self.checkpoint_path.exists():
-            return {"byte_offset": 0, "rows_scanned": 0, "projects_imported": 0}
+            return default_state
         try:
             with open(self.checkpoint_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-                return {
-                    "byte_offset": int(data.get("byte_offset", 0)),
-                    "rows_scanned": int(data.get("rows_scanned", 0)),
-                    "projects_imported": int(data.get("projects_imported", 0)),
-                }
+                ecosystems = data.get("ecosystems", {})
+                if isinstance(ecosystems, dict) and eco_key in ecosystems:
+                    eco_data = ecosystems[eco_key]
+                    return {
+                        "byte_offset": int(eco_data.get("byte_offset", 0)),
+                        "rows_scanned": int(eco_data.get("rows_scanned", 0)),
+                        "projects_imported": int(eco_data.get("projects_imported", 0)),
+                    }
+                # Check top-level if eco_key == "ALL" or legacy checkpoint
+                if "byte_offset" in data:
+                    return {
+                        "byte_offset": int(data.get("byte_offset", 0)),
+                        "rows_scanned": int(data.get("rows_scanned", 0)),
+                        "projects_imported": int(data.get("projects_imported", 0)),
+                    }
+                return default_state
         except Exception as e:
             logger.warning("Failed to read checkpoint at %s, resetting: %s", self.checkpoint_path, e)
-            return {"byte_offset": 0, "rows_scanned": 0, "projects_imported": 0}
+            return default_state
 
-    def save_checkpoint(self, byte_offset: int, rows_scanned: int, projects_imported: int):
-        """Atomically persist checkpoint to disk."""
+    def save_checkpoint(
+        self,
+        byte_offset: int,
+        rows_scanned: int,
+        projects_imported: int,
+        ecosystem: Optional[str] = None,
+    ):
+        """Atomically persist checkpoint to disk, supporting per-ecosystem and global offsets."""
+        eco_key = (ecosystem or "ALL").strip().upper()
+        existing_data = {}
+        if self.checkpoint_path.exists():
+            try:
+                with open(self.checkpoint_path, "r", encoding="utf-8") as f:
+                    existing_data = json.load(f)
+            except Exception:
+                existing_data = {}
+
+        ecosystems = existing_data.get("ecosystems")
+        if not isinstance(ecosystems, dict):
+            ecosystems = {}
+
+        ecosystems[eco_key] = {
+            "byte_offset": byte_offset,
+            "rows_scanned": rows_scanned,
+            "projects_imported": projects_imported,
+        }
+
         data = {
             "byte_offset": byte_offset,
             "rows_scanned": rows_scanned,
             "projects_imported": projects_imported,
+            "ecosystems": ecosystems,
         }
         temp_file = self.checkpoint_path.with_suffix(".tmp")
         try:
@@ -82,27 +121,54 @@ class ProjectImporterService:
                 except Exception:
                     pass
 
-    def import_next_project(self) -> Tuple[Optional[Project], bool, Dict[str, Any]]:
-        """Find and import exactly one eligible unimported project from the CSV.
+    def import_batch_projects(
+        self,
+        count: int = 1,
+        ecosystem: Optional[str] = None,
+        auto_build: bool = True,
+    ) -> Tuple[List[Project], bool, Dict[str, Any]]:
+        """Find and import up to `count` eligible unimported projects from the CSV.
+
+        Guarantees:
+            - Duplicates are never inserted into the database.
+            - Filters by ecosystem if specified (e.g. MAVEN or PYPI).
+            - Tracks per-ecosystem checkpoint offsets.
 
         Returns:
-            (project_instance, is_end_of_dataset, info_dict)
+            (imported_projects_list, is_end_of_dataset, info_dict)
         """
         if not self.csv_path.exists():
             raise FileNotFoundError(f"Dataset CSV not found at: {self.csv_path}")
 
-        checkpoint = self.get_checkpoint()
+        try:
+            target_count = max(1, min(int(count), 100))
+        except (ValueError, TypeError):
+            target_count = 1
+
+        eco_filter = (ecosystem or "").strip().upper()
+        if eco_filter in ("", "ALL"):
+            eco_filter = None
+
+        eco_key = eco_filter or "ALL"
+        checkpoint = self.get_checkpoint(eco_key)
         byte_offset = checkpoint["byte_offset"]
         rows_scanned = checkpoint["rows_scanned"]
         projects_imported = checkpoint["projects_imported"]
 
         file_size = self.csv_path.stat().st_size
         if byte_offset >= file_size:
-            return None, True, {
-                "message": "All eligible projects in the dataset have already been scanned.",
+            eco_name = f" {eco_filter}" if eco_filter else ""
+            return [], True, {
+                "message": f"All eligible{eco_name} projects in the dataset have already been scanned.",
                 "rows_scanned": rows_scanned,
                 "projects_imported": projects_imported,
+                "imported_count": 0,
+                "skipped_existing": 0,
             }
+
+        imported_projects: List[Project] = []
+        skipped_existing = 0
+        skipped_ecosystem = 0
 
         with open(self.csv_path, "r", encoding="utf-8", newline="") as f:
             # 1. Read header line
@@ -119,16 +185,14 @@ class ProjectImporterService:
                 Project.objects.values_list("ecosystem", "project_name")
             )
 
-            while True:
+            is_eof = False
+            last_valid_offset = current_pos
+
+            while len(imported_projects) < target_count:
                 row_start_offset = f.tell()
                 if row_start_offset >= file_size:
-                    # Reached end of file
-                    self.save_checkpoint(file_size, rows_scanned, projects_imported)
-                    return None, True, {
-                        "message": "All eligible projects in the dataset have been scanned.",
-                        "rows_scanned": rows_scanned,
-                        "projects_imported": projects_imported,
-                    }
+                    is_eof = True
+                    break
 
                 # Read multi-line record safely chunk by chunk
                 record_buffer = ""
@@ -148,13 +212,8 @@ class ProjectImporterService:
 
                 row_end_offset = f.tell()
                 if record_row is None:
-                    # End of file or incomplete row at end
-                    self.save_checkpoint(file_size, rows_scanned, projects_imported)
-                    return None, True, {
-                        "message": "End of dataset reached.",
-                        "rows_scanned": rows_scanned,
-                        "projects_imported": projects_imported,
-                    }
+                    is_eof = True
+                    break
 
                 rows_scanned += 1
                 row_data = dict(zip(header, record_row))
@@ -165,11 +224,19 @@ class ProjectImporterService:
                 project_type = (row_data.get("ProjectType") or "").strip()
 
                 if not system or not project_name:
-                    # Invalid or blank identity, skip and advance checkpoint
+                    last_valid_offset = row_end_offset
                     continue
 
-                # Check if already present in database
+                # Ecosystem filter check
+                if eco_filter and system != eco_filter:
+                    skipped_ecosystem += 1
+                    last_valid_offset = row_end_offset
+                    continue
+
+                # Check if already present in database (duplicate prevention)
                 if (system, project_name) in existing_identities:
+                    skipped_existing += 1
+                    last_valid_offset = row_end_offset
                     continue
 
                 # Validate packages requirement: project must have at least 1 valid package
@@ -186,6 +253,7 @@ class ProjectImporterService:
 
                 # Project must have valid packages to be eligible
                 if not valid_packages:
+                    last_valid_offset = row_end_offset
                     continue
 
                 # Parse numeric fields safely
@@ -210,8 +278,9 @@ class ProjectImporterService:
                     with transaction.atomic():
                         # Concurrency protection: check or create
                         if Project.objects.filter(ecosystem=system, project_name=project_name).exists():
-                            # Another process inserted it simultaneously
                             existing_identities.add((system, project_name))
+                            skipped_existing += 1
+                            last_valid_offset = row_end_offset
                             continue
 
                         project = Project.objects.create(
@@ -242,22 +311,66 @@ class ProjectImporterService:
                         ]
                         ProjectPackage.objects.bulk_create(pkg_objs, ignore_conflicts=True)
 
-                    # Successfully imported! Save checkpoint to resume from the next byte
+                    imported_projects.append(project)
+                    existing_identities.add((system, project_name))
                     projects_imported += 1
-                    self.save_checkpoint(row_end_offset, rows_scanned, projects_imported)
+                    last_valid_offset = row_end_offset
+                    self.save_checkpoint(row_end_offset, rows_scanned, projects_imported, eco_key)
 
-                    return project, False, {
-                        "message": f"Project imported successfully: {project.project_name}",
-                        "rows_scanned": rows_scanned,
-                        "projects_imported": projects_imported,
-                    }
+                    # Automatically build dependency graph and analyze OSV vulnerabilities
+                    if auto_build:
+                        try:
+                            from .graph_builder import GraphBuilder
+                            from .vulnerability_service import VulnerabilityService
+                            builder = GraphBuilder()
+                            builder.build_project_graph(project=project, force_rebuild=False)
+                            vuln_service = VulnerabilityService()
+                            vuln_service.analyze_project_graph(project_id=project.id)
+                        except Exception as auto_err:
+                            logger.warning(
+                                "Auto-build / OSV scan failed for imported project %s: %s",
+                                project.project_name,
+                                auto_err,
+                            )
 
                 except IntegrityError as ie:
-                    # Duplicate inserted concurrently
                     logger.info("Project %s:%s already exists (concurrent insert): %s", system, project_name, ie)
                     existing_identities.add((system, project_name))
+                    skipped_existing += 1
+                    last_valid_offset = row_end_offset
                     continue
                 except Exception as e:
-                    # Database failure: do not advance checkpoint past this un-imported row!
                     logger.error("Failed to import project %s:%s: %s", system, project_name, e)
                     raise e
+
+            if is_eof:
+                self.save_checkpoint(file_size, rows_scanned, projects_imported, eco_key)
+            else:
+                self.save_checkpoint(last_valid_offset, rows_scanned, projects_imported, eco_key)
+
+            eco_label = f" {eco_filter}" if eco_filter else ""
+            if imported_projects:
+                msg = f"Successfully imported {len(imported_projects)}{eco_label} project{'s' if len(imported_projects) != 1 else ''}."
+            elif is_eof:
+                msg = f"All eligible{eco_label} projects in the dataset have been scanned."
+            else:
+                msg = f"No new unimported{eco_label} projects found in scanned range."
+
+            return imported_projects, is_eof, {
+                "message": msg,
+                "rows_scanned": rows_scanned,
+                "projects_imported": projects_imported,
+                "imported_count": len(imported_projects),
+                "skipped_existing": skipped_existing,
+                "skipped_ecosystem": skipped_ecosystem,
+            }
+
+    def import_next_project(self, auto_build: bool = False) -> Tuple[Optional[Project], bool, Dict[str, Any]]:
+        """Find and import exactly one eligible unimported project from the CSV.
+
+        Returns:
+            (project_instance, is_end_of_dataset, info_dict)
+        """
+        projects, is_end, info = self.import_batch_projects(count=1, ecosystem=None, auto_build=auto_build)
+        proj = projects[0] if projects else None
+        return proj, is_end, info

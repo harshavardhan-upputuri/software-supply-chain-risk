@@ -10,6 +10,9 @@ class Project(models.Model):
     project_type = models.CharField(max_length=50, db_index=True)  # GITHUB, BITBUCKET, etc.
     project_name = models.CharField(max_length=255, db_index=True)
     project_match_status = models.CharField(max_length=50, blank=True, default="")
+    source_type = models.CharField(max_length=30, default="DATASET", db_index=True)  # DATASET, GITHUB, VEX_BENCH
+    is_benchmark = models.BooleanField(default=False, db_index=True)
+    run_metrics = models.JSONField(default=dict, blank=True)
 
     open_issues_count = models.IntegerField(null=True, blank=True)
     stars_count = models.IntegerField(null=True, blank=True)
@@ -198,6 +201,7 @@ class ProjectGraph(models.Model):
     direct_package_count = models.IntegerField(default=0)
     transitive_node_count = models.IntegerField(default=0)
     edge_count = models.IntegerField(default=0)
+    max_hop_depth = models.IntegerField(default=0)
 
     error_summary = models.TextField(blank=True, default="")
 

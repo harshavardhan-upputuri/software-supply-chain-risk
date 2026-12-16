@@ -3,6 +3,7 @@
 import hashlib
 import json
 import logging
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Dict, List, Optional, Set, Tuple
 import networkx as nx
 from django.db import transaction
@@ -94,33 +95,97 @@ class GraphBuilder:
             (p.package_name.strip(), p.version.strip()) for p in project_packages
         }
 
-        # Step 1: Process each package version
+        # Step 1: Resolve cache hits first, then fetch cache misses concurrently
+        pending_fetches: List[Tuple[Any, Optional[PackageGraphCache]]] = []
         for pkg in project_packages:
-            try:
-                cache_entry, hit = self.cache_manager.get_or_fetch_package_graph(
-                    ecosystem=project.ecosystem,
-                    package_name=pkg.package_name,
-                    version=pkg.version,
-                    force_refresh=force_rebuild,
+            ver_clean = (pkg.version or "").strip()
+            if not ver_clean or ver_clean.upper().endswith("-SNAPSHOT"):
+                fetch_errors.append(
+                    f"{pkg.package_name}@{ver_clean}: Skipped unpinned or SNAPSHOT version"
                 )
+                continue
 
-                if hit:
-                    cache_hits += 1
-                else:
+            eco_norm = project.ecosystem.strip().upper()
+            pkg_norm = pkg.package_name.strip()
+            existing = PackageGraphCache.objects.filter(
+                ecosystem=eco_norm,
+                package_name=pkg_norm,
+                version=ver_clean,
+            ).first()
+            if (
+                existing
+                and not force_rebuild
+                and existing.status in (PackageGraphCache.STATUS_COMPLETE, PackageGraphCache.STATUS_EMPTY)
+            ):
+                cache_hits += 1
+                successful_cache_entries.append(existing)
+            else:
+                pending_fetches.append((pkg, existing))
+
+        if pending_fetches:
+            # Use concurrent HTTP fetches only when talking to a real DepsDevClient,
+            # or safe sequential fallback if get_or_fetch_package_graph is mocked in tests
+            use_parallel = len(pending_fetches) > 1 and hasattr(self.cache_manager, "persist_fetch_result")
+            if use_parallel:
+                fetched_results: Dict[int, Dict[str, Any]] = {}
+                with ThreadPoolExecutor(max_workers=8) as executor:
+                    future_map = {
+                        executor.submit(
+                            self.cache_manager.client.fetch_dependencies,
+                            project.ecosystem.strip().upper(),
+                            pkg.package_name.strip(),
+                            pkg.version.strip(),
+                        ): idx
+                        for idx, (pkg, _) in enumerate(pending_fetches)
+                    }
+                    for fut in as_completed(future_map):
+                        idx = future_map[fut]
+                        pkg, _ = pending_fetches[idx]
+                        try:
+                            fetched_results[idx] = fut.result()
+                        except Exception as e:
+                            fetched_results[idx] = {"_exception": str(e)}
+
+                for idx, (pkg, existing) in enumerate(pending_fetches):
                     api_requests += 1
+                    res = fetched_results[idx]
+                    if "_exception" in res:
+                        fetch_errors.append(f"{pkg.package_name}@{pkg.version}: {res['_exception']}")
+                        continue
+                    cache_entry, _ = self.cache_manager.persist_fetch_result(
+                        project.ecosystem.strip().upper(),
+                        pkg.package_name.strip(),
+                        pkg.version.strip(),
+                        res,
+                        existing=existing,
+                    )
+                    if cache_entry.status in (PackageGraphCache.STATUS_COMPLETE, PackageGraphCache.STATUS_EMPTY):
+                        successful_cache_entries.append(cache_entry)
+                    else:
+                        err_msg = f"{pkg.package_name}@{pkg.version}: {cache_entry.error_message or 'Resolution failed'}"
+                        fetch_errors.append(err_msg)
+            else:
+                for pkg, _ in pending_fetches:
+                    try:
+                        cache_entry, hit = self.cache_manager.get_or_fetch_package_graph(
+                            ecosystem=project.ecosystem,
+                            package_name=pkg.package_name,
+                            version=pkg.version,
+                            force_refresh=force_rebuild,
+                        )
+                        if hit:
+                            cache_hits += 1
+                        else:
+                            api_requests += 1
 
-                if cache_entry.status in (
-                    PackageGraphCache.STATUS_COMPLETE,
-                    PackageGraphCache.STATUS_EMPTY,
-                ):
-                    successful_cache_entries.append(cache_entry)
-                else:
-                    err_msg = f"{pkg.package_name}@{pkg.version}: {cache_entry.error_message or 'Resolution failed'}"
-                    fetch_errors.append(err_msg)
-
-            except Exception as e:
-                api_requests += 1
-                fetch_errors.append(f"{pkg.package_name}@{pkg.version}: {e}")
+                        if cache_entry.status in (PackageGraphCache.STATUS_COMPLETE, PackageGraphCache.STATUS_EMPTY):
+                            successful_cache_entries.append(cache_entry)
+                        else:
+                            err_msg = f"{pkg.package_name}@{pkg.version}: {cache_entry.error_message or 'Resolution failed'}"
+                            fetch_errors.append(err_msg)
+                    except Exception as e:
+                        api_requests += 1
+                        fetch_errors.append(f"{pkg.package_name}@{pkg.version}: {e}")
 
         # Step 2: Determine completeness status
         success_count = len(successful_cache_entries)
