@@ -1,0 +1,1709 @@
+[
+  {
+    "cve_id": "CVE-2024-7254",
+    "status": "VERIFIED",
+    "affected_maven_packages": [
+      "com.google.protobuf:protobuf-java",
+      "com.google.protobuf:protobuf-javalite",
+      "com.google.protobuf:protobuf-kotlin",
+      "com.google.protobuf:protobuf-kotlin-lite"
+    ],
+    "maven_resolution_status": "OK",
+    "maven_resolution_method": "MAVEN_CLI_DEPENDENCY_TREE",
+    "resolved_target_artifacts": [
+      "com.google.protobuf:protobuf-java:3.25.5",
+      "com.google.protobuf:protobuf-java-util:3.25.5"
+    ],
+    "jar_load_results": {
+      "com.google.protobuf:protobuf-java:3.25.5": "OK",
+      "com.google.protobuf:protobuf-java-util:3.25.5": "OK"
+    },
+    "commits_checked": [
+      {
+        "url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa",
+        "parent_sha": "3ff2cf05f341a2ebe9e4e79e59717f85cfd5d601",
+        "prod_java_files": [
+          "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+          "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSchema.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java",
+          "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+        ]
+      },
+      {
+        "url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "parent_sha": "850fcce9176e2c9070614dab53537760498c926b",
+        "prod_java_files": [
+          "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+          "java/core/src/main/java/com/google/protobuf/CodedInputStream.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSchema.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java",
+          "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+        ]
+      },
+      {
+        "url": "https://github.com/protocolbuffers/protobuf/commit/850fcce9176e2c9070614dab53537760498c926b",
+        "parent_sha": "b7044987de77f1dc368fee558636d0b56d7e75e1",
+        "prod_java_files": [
+          "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+          "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSchema.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java",
+          "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+        ]
+      },
+      {
+        "url": "https://github.com/protocolbuffers/protobuf/commit/9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "parent_sha": "50a7745a4ac5c34e14a83a050af5d093615fff85",
+        "prod_java_files": [
+          "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+          "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSchema.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java",
+          "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+        ]
+      },
+      {
+        "url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "parent_sha": "9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "prod_java_files": [
+          "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+          "java/core/src/main/java/com/google/protobuf/CodedInputStream.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSchema.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java",
+          "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+        ]
+      },
+      {
+        "url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "parent_sha": "6fa3f2d79bcb5518e3453687fe10e3bbd16cbfe6",
+        "prod_java_files": [
+          "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+          "java/core/src/main/java/com/google/protobuf/CodedInputStream.java",
+          "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSchema.java",
+          "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java",
+          "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+        ]
+      }
+    ],
+    "ast_methods": [
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "<init>",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 27,
+        "end_line": 28,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.InvalidProtocolBufferException",
+        "method_name": "recursionLimitExceeded",
+        "param_types": [],
+        "return_type": "InvalidProtocolBufferException",
+        "start_line": 132,
+        "end_line": 136,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa",
+        "file": "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "return_type": "void",
+        "start_line": 2962,
+        "end_line": 3416,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "return_type": "boolean",
+        "start_line": 261,
+        "end_line": 354,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "void",
+        "start_line": 91,
+        "end_line": 98,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeMessageField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 235,
+        "end_line": 250,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeGroupField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 252,
+        "end_line": 269,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "decodeUnknownField",
+        "param_types": [
+          "int",
+          "byte[]",
+          "int",
+          "int",
+          "UnknownFieldSetLite",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 988,
+        "end_line": 1043,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 226,
+        "end_line": 237,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 243,
+        "end_line": 254,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "return_type": "void",
+        "start_line": 2962,
+        "end_line": 3419,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "return_type": "boolean",
+        "start_line": 261,
+        "end_line": 355,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeOneFieldFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "boolean",
+        "start_line": 58,
+        "end_line": 88,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "void",
+        "start_line": 90,
+        "end_line": 97,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "<init>",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 27,
+        "end_line": 28,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/850fcce9176e2c9070614dab53537760498c926b",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.InvalidProtocolBufferException",
+        "method_name": "recursionLimitExceeded",
+        "param_types": [],
+        "return_type": "InvalidProtocolBufferException",
+        "start_line": 132,
+        "end_line": 136,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/850fcce9176e2c9070614dab53537760498c926b",
+        "file": "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "return_type": "void",
+        "start_line": 2962,
+        "end_line": 3416,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/850fcce9176e2c9070614dab53537760498c926b",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "return_type": "boolean",
+        "start_line": 261,
+        "end_line": 354,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/850fcce9176e2c9070614dab53537760498c926b",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "void",
+        "start_line": 91,
+        "end_line": 98,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/850fcce9176e2c9070614dab53537760498c926b",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "<init>",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 27,
+        "end_line": 28,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.InvalidProtocolBufferException",
+        "method_name": "recursionLimitExceeded",
+        "param_types": [],
+        "return_type": "InvalidProtocolBufferException",
+        "start_line": 132,
+        "end_line": 136,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "file": "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "return_type": "void",
+        "start_line": 2962,
+        "end_line": 3416,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "return_type": "boolean",
+        "start_line": 261,
+        "end_line": 354,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "void",
+        "start_line": 91,
+        "end_line": 98,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/9a5f5fe752a20cbac2e722b06949ac985abdd534",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeMessageField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 235,
+        "end_line": 250,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeGroupField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 252,
+        "end_line": 269,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "decodeUnknownField",
+        "param_types": [
+          "int",
+          "byte[]",
+          "int",
+          "int",
+          "UnknownFieldSetLite",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 988,
+        "end_line": 1043,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 227,
+        "end_line": 238,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 244,
+        "end_line": 255,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "return_type": "void",
+        "start_line": 2962,
+        "end_line": 3419,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "return_type": "boolean",
+        "start_line": 261,
+        "end_line": 355,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeOneFieldFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "boolean",
+        "start_line": 58,
+        "end_line": 88,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "void",
+        "start_line": 90,
+        "end_line": 97,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/ac9fb5b4c71b0dd80985b27684e265d1f03abf46",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "<init>",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 27,
+        "end_line": 28,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeMessageField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 236,
+        "end_line": 251,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeGroupField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 253,
+        "end_line": 270,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "decodeUnknownField",
+        "param_types": [
+          "int",
+          "byte[]",
+          "int",
+          "int",
+          "UnknownFieldSetLite",
+          "Registers"
+        ],
+        "return_type": "int",
+        "start_line": 989,
+        "end_line": 1044,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 227,
+        "end_line": 227,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 233,
+        "end_line": 233,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$ArrayDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 703,
+        "end_line": 711,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$ArrayDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 713,
+        "end_line": 721,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$UnsafeDirectNioDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 1415,
+        "end_line": 1423,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$UnsafeDirectNioDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 1425,
+        "end_line": 1433,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$StreamDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 2181,
+        "end_line": 2189,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$StreamDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 2191,
+        "end_line": 2199,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$IterableDirectByteBufferDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "return_type": "void",
+        "start_line": 3325,
+        "end_line": 3333,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$IterableDirectByteBufferDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "return_type": "void",
+        "start_line": 3335,
+        "end_line": 3343,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.InvalidProtocolBufferException",
+        "method_name": "recursionLimitExceeded",
+        "param_types": [],
+        "return_type": "InvalidProtocolBufferException",
+        "start_line": 132,
+        "end_line": 136,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "return_type": "void",
+        "start_line": 2962,
+        "end_line": 3416,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "return_type": "boolean",
+        "start_line": 261,
+        "end_line": 354,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeOneFieldFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "boolean",
+        "start_line": 59,
+        "end_line": 89,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "return_type": "void",
+        "start_line": 91,
+        "end_line": 98,
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/d6c82fc55a76481c676f541a255571e8950bb8c3",
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      }
+    ],
+    "verified_methods": [
+      {
+        "soot_signature": "<com.google.protobuf.ArrayDecoders: void <init>()>",
+        "owner_artifact": "com.google.protobuf:protobuf-java:3.25.5",
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "<init>",
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java",
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa"
+      },
+      {
+        "soot_signature": "<com.google.protobuf.InvalidProtocolBufferException: com.google.protobuf.InvalidProtocolBufferException recursionLimitExceeded()>",
+        "owner_artifact": "com.google.protobuf:protobuf-java:3.25.5",
+        "class_fqn": "com.google.protobuf.InvalidProtocolBufferException",
+        "method_name": "recursionLimitExceeded",
+        "file": "java/core/src/main/java/com/google/protobuf/InvalidProtocolBufferException.java",
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/cc8b3483a5584b3301e3d43d17eb59704857ffaa"
+      },
+      {
+        "soot_signature": "<com.google.protobuf.CodedInputStream: void skipMessage()>",
+        "owner_artifact": "com.google.protobuf:protobuf-java:3.25.5",
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java",
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b"
+      },
+      {
+        "soot_signature": "<com.google.protobuf.CodedInputStream: void skipMessage(com.google.protobuf.CodedOutputStream)>",
+        "owner_artifact": "com.google.protobuf:protobuf-java:3.25.5",
+        "class_fqn": "com.google.protobuf.CodedInputStream",
+        "method_name": "skipMessage",
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java",
+        "commit_url": "https://github.com/protocolbuffers/protobuf/commit/4728531c162f2f9e8c2ca1add713cfee2db6be3b"
+      }
+    ],
+    "soot_signatures": [
+      "<com.google.protobuf.ArrayDecoders: void <init>()>",
+      "<com.google.protobuf.InvalidProtocolBufferException: com.google.protobuf.InvalidProtocolBufferException recursionLimitExceeded()>",
+      "<com.google.protobuf.CodedInputStream: void skipMessage()>",
+      "<com.google.protobuf.CodedInputStream: void skipMessage(com.google.protobuf.CodedOutputStream)>"
+    ],
+    "unverified_ast_methods": [
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeMessageField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeGroupField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "decodeUnknownField",
+        "param_types": [
+          "int",
+          "byte[]",
+          "int",
+          "int",
+          "UnknownFieldSetLite",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeOneFieldFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeMessageField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeGroupField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "decodeUnknownField",
+        "param_types": [
+          "int",
+          "byte[]",
+          "int",
+          "int",
+          "UnknownFieldSetLite",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeOneFieldFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeMessageField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "mergeGroupField",
+        "param_types": [
+          "Object",
+          "Schema",
+          "byte[]",
+          "int",
+          "int",
+          "int",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.ArrayDecoders",
+        "method_name": "decodeUnknownField",
+        "param_types": [
+          "int",
+          "byte[]",
+          "int",
+          "int",
+          "UnknownFieldSetLite",
+          "Registers"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/ArrayDecoders.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$ArrayDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$ArrayDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$UnsafeDirectNioDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$UnsafeDirectNioDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$StreamDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$StreamDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$IterableDirectByteBufferDecoder",
+        "method_name": "skipMessage",
+        "param_types": [],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.CodedInputStream$IterableDirectByteBufferDecoder",
+        "method_name": "skipMessage",
+        "param_types": [
+          "CodedOutputStream"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/CodedInputStream.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSchema",
+        "method_name": "mergeFromHelper",
+        "param_types": [
+          "UnknownFieldSchema",
+          "ExtensionSchema",
+          "T",
+          "Reader",
+          "ExtensionRegistryLite"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.MessageSetSchema",
+        "method_name": "parseMessageSetItemOrUnknownField",
+        "param_types": [
+          "Reader",
+          "ExtensionRegistryLite",
+          "ExtensionSchema",
+          "FieldSet",
+          "UnknownFieldSchema",
+          "UB"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/MessageSetSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeOneFieldFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      },
+      {
+        "class_fqn": "com.google.protobuf.UnknownFieldSchema",
+        "method_name": "mergeFrom",
+        "param_types": [
+          "B",
+          "Reader"
+        ],
+        "file": "java/core/src/main/java/com/google/protobuf/UnknownFieldSchema.java"
+      }
+    ],
+    "errors": [],
+    "maven_resolution_completeness": "COMPLETE",
+    "task_id": "apache-dubbo-218aab1-CVE-2024-7254",
+    "ground_truth": "not_exploitable",
+    "ground_truth_category": "code_not_present"
+  },
+  {
+    "cve_id": "CVE-2025-58457",
+    "status": "VERIFIED",
+    "affected_maven_packages": [
+      "org.apache.zookeeper:zookeeper"
+    ],
+    "maven_resolution_status": "OK",
+    "maven_resolution_method": "MAVEN_CLI_DEPENDENCY_TREE",
+    "resolved_target_artifacts": [
+      "org.apache.zookeeper:zookeeper:3.9.3",
+      "org.apache.zookeeper:zookeeper-jute:3.9.3",
+      "org.apache.zookeeper:zookeeper:3.8.4",
+      "org.apache.zookeeper:zookeeper-jute:3.8.4"
+    ],
+    "jar_load_results": {
+      "org.apache.zookeeper:zookeeper:3.9.3": "OK",
+      "org.apache.zookeeper:zookeeper-jute:3.9.3": "OK",
+      "org.apache.zookeeper:zookeeper:3.8.4": "OK",
+      "org.apache.zookeeper:zookeeper-jute:3.8.4": "OK"
+    },
+    "commits_checked": [
+      {
+        "url": "http://github.com/apache/zookeeper/commit/71e173fcbcc9deb784081cf867bd045df3c32635",
+        "parent_sha": "641cf0085d0bb84ed8f23214d1c2ce201c8f7f11",
+        "prod_java_files": [
+          "zookeeper-server/src/main/java/org/apache/zookeeper/server/admin/Commands.java"
+        ]
+      }
+    ],
+    "ast_methods": [
+      {
+        "class_fqn": "org.apache.zookeeper.server.admin.Commands",
+        "method_name": "handleAuthorization",
+        "param_types": [
+          "ZooKeeperServer",
+          "List",
+          "int",
+          "String"
+        ],
+        "return_type": "void",
+        "start_line": 230,
+        "end_line": 241,
+        "commit_url": "http://github.com/apache/zookeeper/commit/71e173fcbcc9deb784081cf867bd045df3c32635",
+        "file": "zookeeper-server/src/main/java/org/apache/zookeeper/server/admin/Commands.java"
+      }
+    ],
+    "verified_methods": [
+      {
+        "soot_signature": "<org.apache.zookeeper.server.admin.Commands: void handleAuthorization(org.apache.zookeeper.server.ZooKeeperServer,java.util.List,int,java.lang.String)>",
+        "owner_artifact": "org.apache.zookeeper:zookeeper:3.9.3",
+        "class_fqn": "org.apache.zookeeper.server.admin.Commands",
+        "method_name": "handleAuthorization",
+        "file": "zookeeper-server/src/main/java/org/apache/zookeeper/server/admin/Commands.java",
+        "commit_url": "http://github.com/apache/zookeeper/commit/71e173fcbcc9deb784081cf867bd045df3c32635"
+      }
+    ],
+    "soot_signatures": [
+      "<org.apache.zookeeper.server.admin.Commands: void handleAuthorization(org.apache.zookeeper.server.ZooKeeperServer,java.util.List,int,java.lang.String)>"
+    ],
+    "unverified_ast_methods": [],
+    "errors": [],
+    "maven_resolution_completeness": "COMPLETE",
+    "task_id": "prestodb-presto-368bcc7-CVE-2025-58457",
+    "ground_truth": "not_exploitable",
+    "ground_truth_category": "code_not_reachable"
+  },
+  {
+    "cve_id": "CVE-2023-6378",
+    "status": "VERIFIED",
+    "affected_maven_packages": [
+      "ch.qos.logback:logback-classic",
+      "ch.qos.logback:logback-core"
+    ],
+    "maven_resolution_status": "OK",
+    "maven_resolution_method": "MAVEN_CLI_DEPENDENCY_TREE",
+    "resolved_target_artifacts": [
+      "ch.qos.logback:logback-classic:1.2.11",
+      "ch.qos.logback:logback-core:1.2.11",
+      "ch.qos.logback:logback-core:1.2.10",
+      "ch.qos.logback:logback-classic:1.1.11",
+      "ch.qos.logback:logback-core:1.1.11",
+      "ch.qos.logback:logback-classic:1.2.12",
+      "ch.qos.logback:logback-core:1.2.12",
+      "ch.qos.logback:logback-classic:1.2.10"
+    ],
+    "jar_load_results": {
+      "ch.qos.logback:logback-classic:1.2.11": "OK",
+      "ch.qos.logback:logback-core:1.2.11": "OK",
+      "ch.qos.logback:logback-core:1.2.10": "OK",
+      "ch.qos.logback:logback-classic:1.1.11": "OK",
+      "ch.qos.logback:logback-core:1.1.11": "OK",
+      "ch.qos.logback:logback-classic:1.2.12": "OK",
+      "ch.qos.logback:logback-core:1.2.12": "OK",
+      "ch.qos.logback:logback-classic:1.2.10": "OK"
+    },
+    "commits_checked": [
+      {
+        "url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb",
+        "parent_sha": "f6d690dfe85c96cfc00e23321c381122f266b5de",
+        "prod_java_files": [
+          "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+          "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+        ]
+      },
+      {
+        "url": "https://github.com/qos-ch/logback/commit/b8eac23a9de9e05fb6d51160b3f46acd91af9731",
+        "parent_sha": "d87dd1221eb23732f4400cb60de725765539a274",
+        "prod_java_files": [
+          "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+          "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+        ]
+      },
+      {
+        "url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "parent_sha": "45732949bfb845df04cbe65292cf48aaa090cb1d",
+        "prod_java_files": [
+          "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+          "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+          "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java"
+        ]
+      }
+    ],
+    "ast_methods": [
+      {
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "param_types": [
+          "ObjectInputStream"
+        ],
+        "return_type": "void",
+        "start_line": 200,
+        "end_line": 215,
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "param_types": [
+          "InputStream",
+          "String[]"
+        ],
+        "return_type": "void",
+        "start_line": 42,
+        "end_line": 51,
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "param_types": [
+          "InputStream",
+          "List"
+        ],
+        "return_type": "void",
+        "start_line": 53,
+        "end_line": 58,
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "param_types": [
+          "ObjectInputStream"
+        ],
+        "return_type": "void",
+        "start_line": 200,
+        "end_line": 215,
+        "commit_url": "https://github.com/qos-ch/logback/commit/b8eac23a9de9e05fb6d51160b3f46acd91af9731",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "param_types": [
+          "InputStream",
+          "String[]"
+        ],
+        "return_type": "void",
+        "start_line": 42,
+        "end_line": 51,
+        "commit_url": "https://github.com/qos-ch/logback/commit/b8eac23a9de9e05fb6d51160b3f46acd91af9731",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "param_types": [
+          "InputStream",
+          "List"
+        ],
+        "return_type": "void",
+        "start_line": 53,
+        "end_line": 58,
+        "commit_url": "https://github.com/qos-ch/logback/commit/b8eac23a9de9e05fb6d51160b3f46acd91af9731",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "param_types": [
+          "ObjectInputStream"
+        ],
+        "return_type": "void",
+        "start_line": 178,
+        "end_line": 193,
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "param_types": [
+          "InputStream",
+          "String[]"
+        ],
+        "return_type": "void",
+        "start_line": 26,
+        "end_line": 35,
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "param_types": [
+          "InputStream",
+          "List"
+        ],
+        "return_type": "void",
+        "start_line": 37,
+        "end_line": 42,
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "resolveClass",
+        "param_types": [
+          "ObjectStreamClass"
+        ],
+        "return_type": "Class",
+        "start_line": 44,
+        "end_line": 54,
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJDK_N_OrHigher",
+        "param_types": [
+          "int"
+        ],
+        "return_type": "boolean",
+        "start_line": 24,
+        "end_line": 41,
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java"
+      },
+      {
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJaninoAvailable",
+        "param_types": [],
+        "return_type": "boolean",
+        "start_line": 55,
+        "end_line": 63,
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java"
+      }
+    ],
+    "verified_methods": [
+      {
+        "soot_signature": "<ch.qos.logback.classic.spi.LoggingEventVO: void readObject(java.io.ObjectInputStream)>",
+        "owner_artifact": "ch.qos.logback:logback-classic:1.2.11",
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.classic.spi.LoggingEventVO: void readObject(java.io.ObjectInputStream)>",
+        "owner_artifact": "ch.qos.logback:logback-classic:1.1.11",
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.classic.spi.LoggingEventVO: void readObject(java.io.ObjectInputStream)>",
+        "owner_artifact": "ch.qos.logback:logback-classic:1.2.12",
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.classic.spi.LoggingEventVO: void readObject(java.io.ObjectInputStream)>",
+        "owner_artifact": "ch.qos.logback:logback-classic:1.2.10",
+        "class_fqn": "ch.qos.logback.classic.spi.LoggingEventVO",
+        "method_name": "readObject",
+        "file": "logback-classic/src/main/java/ch/qos/logback/classic/spi/LoggingEventVO.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.lang.String[])>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.11",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.lang.String[])>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.10",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.lang.String[])>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.12",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.util.List)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.11",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.util.List)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.10",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.util.List)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.12",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "<init>",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/9c782b45be4abdafb7e17481e24e7354c2acd1eb"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: java.lang.Class resolveClass(java.io.ObjectStreamClass)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.11",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "resolveClass",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: java.lang.Class resolveClass(java.io.ObjectStreamClass)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.10",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "resolveClass",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.net.HardenedObjectInputStream: java.lang.Class resolveClass(java.io.ObjectStreamClass)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.12",
+        "class_fqn": "ch.qos.logback.core.net.HardenedObjectInputStream",
+        "method_name": "resolveClass",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/net/HardenedObjectInputStream.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJDK_N_OrHigher(int)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.11",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJDK_N_OrHigher",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJDK_N_OrHigher(int)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.10",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJDK_N_OrHigher",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJDK_N_OrHigher(int)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.1.11",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJDK_N_OrHigher",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJDK_N_OrHigher(int)>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.12",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJDK_N_OrHigher",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJaninoAvailable()>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.11",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJaninoAvailable",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJaninoAvailable()>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.10",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJaninoAvailable",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJaninoAvailable()>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.1.11",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJaninoAvailable",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      },
+      {
+        "soot_signature": "<ch.qos.logback.core.util.EnvUtil: boolean isJaninoAvailable()>",
+        "owner_artifact": "ch.qos.logback:logback-core:1.2.12",
+        "class_fqn": "ch.qos.logback.core.util.EnvUtil",
+        "method_name": "isJaninoAvailable",
+        "file": "logback-core/src/main/java/ch/qos/logback/core/util/EnvUtil.java",
+        "commit_url": "https://github.com/qos-ch/logback/commit/bb095154be011267b64e37a1d401546e7cc2b7c3"
+      }
+    ],
+    "soot_signatures": [
+      "<ch.qos.logback.classic.spi.LoggingEventVO: void readObject(java.io.ObjectInputStream)>",
+      "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.lang.String[])>",
+      "<ch.qos.logback.core.net.HardenedObjectInputStream: void <init>(java.io.InputStream,java.util.List)>",
+      "<ch.qos.logback.core.net.HardenedObjectInputStream: java.lang.Class resolveClass(java.io.ObjectStreamClass)>",
+      "<ch.qos.logback.core.util.EnvUtil: boolean isJDK_N_OrHigher(int)>",
+      "<ch.qos.logback.core.util.EnvUtil: boolean isJaninoAvailable()>"
+    ],
+    "unverified_ast_methods": [],
+    "errors": [],
+    "maven_resolution_completeness": "COMPLETE",
+    "task_id": "apache-dubbo-1d1bb26-CVE-2023-6378",
+    "ground_truth": "not_exploitable",
+    "ground_truth_category": "code_not_reachable"
+  }
+]

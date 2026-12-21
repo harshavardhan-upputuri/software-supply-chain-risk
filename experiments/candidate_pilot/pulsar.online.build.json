@@ -1,0 +1,33 @@
+{
+  "schema": "maven-build-v1",
+  "status": "UNVERIFIED",
+  "revision": "137df29f85798b00de75460a1acb91c7bc25453f",
+  "module_path": "distribution/server",
+  "source_sha256": "83c2ee6ed9957db69d5241b4eb2f17bb077da0cdef3d4605793153637971468f",
+  "workspace": "miip7ibse",
+  "stage": "maven",
+  "command": [
+    "mvn",
+    "-V",
+    "-B",
+    "-ntp",
+    "-C",
+    "-Dmaven.repo.local=C:\\Final Projects\\Software-Supply-Chain\\experiments\\candidate_pilot\\target\\miip7ibse\\repo",
+    "-pl",
+    "distribution/server",
+    "-am",
+    "-DskipTests",
+    "clean",
+    "install",
+    "org.apache.maven.plugins:maven-dependency-plugin:3.7.0:tree",
+    "org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath",
+    "-Dscope=runtime",
+    "-DincludeScope=runtime",
+    "-DoutputFile=target/runtime.txt",
+    "-Dmdep.outputFile=target/runtime.cp"
+  ],
+  "jdk": "8387c31dfd5b853ec8b58a0c3b08b2ad6abed2d40d1aba46d125f8a2420d1c14",
+  "pom_sha256": "6f9fbef63980ba748e03daa24318910f297dc06c544198328d10cc56382103f6",
+  "error": "Command '['C:\\\\Program Files\\\\apache-maven-3.9.9\\\\bin\\\\mvn.cmd', '-V', '-B', '-ntp', '-C', '-Dmaven.repo.local=C:\\\\Final Projects\\\\Software-Supply-Chain\\\\experiments\\\\candidate_pilot\\\\target\\\\miip7ibse\\\\repo', '-pl', 'distribution/server', '-am', '-DskipTests', 'clean', 'install', 'org.apache.maven.plugins:maven-dependency-plugin:3.7.0:tree', 'org.apache.maven.plugins:maven-dependency-plugin:3.7.0:build-classpath', '-Dscope=runtime', '-DincludeScope=runtime', '-DoutputFile=target/runtime.txt', '-Dmdep.outputFile=target/runtime.cp']' timed out after 3600.0 seconds",
+  "seconds": 3611.625
+}

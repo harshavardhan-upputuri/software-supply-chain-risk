@@ -7,6 +7,7 @@ fallback) and preserves independent scope/role vs provenance evidence without
 relying on unverified package-name heuristics or regex POM scraping.
 """
 
+import os
 from pathlib import Path
 import re
 from typing import Dict, Any, List, Optional
@@ -43,9 +44,13 @@ class Layer1ScopeFilter:
         extra_properties: Optional[Dict[str, str]] = None,
         local_repo_dirs: Optional[List[Path]] = None,
         allow_maven_cli: bool = True,
-        offline: bool = True,
+        offline: Optional[bool] = None,
     ) -> MavenProjectResolution:
         """Resolve a Maven repository's POMs and dependency graph once for project-level reuse."""
+        # Keep offline the default. A caller can explicitly override the existing
+        # Maven cache-fill switch for reproducible, network-free replay.
+        if offline is None:
+            offline = os.getenv("REACHABILITY_ALLOW_MAVEN_DOWNLOAD", "").strip().lower() not in {"1", "true", "yes"}
         resolver = MavenDependencyResolver(
             local_repo_dirs=local_repo_dirs,
             allow_maven_cli=allow_maven_cli,
@@ -70,7 +75,7 @@ class Layer1ScopeFilter:
         extra_properties: Optional[Dict[str, str]] = None,
         local_repo_dirs: Optional[List[Path]] = None,
         allow_maven_cli: bool = True,
-        offline: bool = True,
+        offline: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Evaluates dependency role, scope, provenance, and evidence for a package."""
         eco = (ecosystem or "PYPI").upper()
@@ -171,7 +176,7 @@ class Layer1ScopeFilter:
         extra_properties: Optional[Dict[str, str]] = None,
         local_repo_dirs: Optional[List[Path]] = None,
         allow_maven_cli: bool = True,
-        offline: bool = True,
+        offline: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Evaluate Maven dependency scope and role using Maven model/graph resolution."""
         resolution = maven_resolution or cls.analyze_maven_project(

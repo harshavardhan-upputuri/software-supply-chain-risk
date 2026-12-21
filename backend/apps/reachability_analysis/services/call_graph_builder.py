@@ -618,6 +618,8 @@ class CallGraphBuilder:
                 elif ret_type_index[k] != rt:
                     ret_type_index[k] = None
 
+        all_declared_clss = {c for classes in declared_classes_by_pkg.values() for c in classes}
+
         # 2. Second pass: extract method calls and link internal vs external precisely
         unresolved_seen: Set[tuple[str, int, str]] = set()
         for file_path, decl in file_declarations.items():
@@ -725,6 +727,7 @@ class CallGraphBuilder:
                             explicit_imps=explicit_imps,
                             wildcards=wildcards,
                             declared_classes_by_pkg=declared_classes_by_pkg,
+                            all_declared_clss=all_declared_clss,
                             direct_parents=direct_parents,
                             super_map=super_map,
                             sub_map=sub_map,
@@ -810,10 +813,12 @@ class CallGraphBuilder:
         sub_map: Dict[str, Set[str]],
         method_records: Dict[str, Dict[str, Any]],
         nodes_by_cls_method: Dict[tuple[str, str], List[str]],
+        all_declared_clss: Optional[Set[str]] = None,
     ) -> List[str]:
         """Resolve an invocation strictly by receiver class, hierarchy, package, and arity."""
         sym_low = callee_name.split(".")[-1].lower()
-        all_declared_clss = {c for s in declared_classes_by_pkg.values() for c in s}
+        if all_declared_clss is None:
+            all_declared_clss = {c for s in declared_classes_by_pkg.values() for c in s}
 
         def _collect_for_classes(cls_names: List[str], allowed_pkgs: Optional[Set[str]] = None) -> List[str]:
             matched: List[str] = []

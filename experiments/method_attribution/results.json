@@ -1,0 +1,378 @@
+[
+  {
+    "errors": [
+      [
+        "https://lists.apache.org/thread/5xwcyr600mn074vgxq92tjssrchmc93c",
+        "no CVE in static page"
+      ]
+    ],
+    "input": "CVE-2023-42503 org.apache.commons:commons-compress:1.23.0",
+    "jar": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.23.0/commons-compress-1.23.0.jar",
+    "methods": [],
+    "reason": "no explicit method mention extracted",
+    "references": [
+      "https://github.com/CVEProject/cvelistV5/tree/main/cves/2023/42xxx/CVE-2023-42503.json",
+      "https://github.com/apache/commons-compress",
+      "https://github.com/apache/commons-compress/commit/aae38bfb820159ae7a0b792e779571f6a46b3889",
+      "https://lists.apache.org/thread/5xwcyr600mn074vgxq92tjssrchmc93c",
+      "https://nvd.nist.gov/vuln/detail/CVE-2023-42503",
+      "https://security.netapp.com/advisory/ntap-20231020-0003",
+      "https://security.netapp.com/advisory/ntap-20231020-0003/"
+    ],
+    "sha256": "c267f17160e9ef662b4d78b7f29dca7c82b15c5cff2cb6a9865ef4ab3dd5b787",
+    "sources": [
+      {
+        "kind": "osv",
+        "sha256": "fa4f390e253979e97afe436cb85b0da2dc054635ec06bed6900d64fec1e955db",
+        "url": "https://api.osv.dev/v1/vulns/CVE-2023-42503"
+      },
+      {
+        "kind": "osv",
+        "sha256": "8829a10aaa256636807c5f9cb5b7e7d9628f62b44ec675cca5e0d00c7e0d263e",
+        "url": "https://api.osv.dev/v1/vulns/GHSA-cgwf-w82q-5jrr"
+      },
+      {
+        "files": [
+          "src/site/xdoc/security.xml"
+        ],
+        "kind": "commit",
+        "revision": "aae38bfb820159ae7a0b792e779571f6a46b3889",
+        "sha256": "641ba5601c3d1cff7c8f7c7c02d91eba2bcde810f098f98ab90aafe7e5932e76",
+        "url": "https://api.github.com/repos/apache/commons-compress/commits/aae38bfb820159ae7a0b792e779571f6a46b3889"
+      }
+    ],
+    "status": "UNKNOWN"
+  },
+  {
+    "errors": [
+      [
+        "https://lists.apache.org/thread/n2bd4vdsgkqh2tm14l1wyc3jyol7s1om",
+        "no CVE in static page"
+      ]
+    ],
+    "input": "CVE-2022-42889 org.apache.commons:commons-text:1.9",
+    "jar": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-text/1.9/commons-text-1.9.jar",
+    "methods": [
+      {
+        "empty_args": true,
+        "matches": [
+          {
+            "descriptor": "()Lorg/apache/commons/text/StringSubstitutor;",
+            "signature": "<org.apache.commons.text.StringSubstitutor: org.apache.commons.text.StringSubstitutor createInterpolator()>"
+          }
+        ],
+        "name": "createInterpolator",
+        "owner": "StringSubstitutor",
+        "reason": "explicit mention and unique bytecode match only",
+        "sources": [
+          "https://securitylab.github.com/advisories/GHSL-2022-018_Apache_Commons_Text/"
+        ],
+        "status": "CANDIDATE"
+      },
+      {
+        "empty_args": true,
+        "matches": [],
+        "name": "replace",
+        "owner": "StringSubstitutor",
+        "reason": "0 compatible descriptors",
+        "sources": [
+          "https://securitylab.github.com/advisories/GHSL-2022-018_Apache_Commons_Text/"
+        ],
+        "status": "AMBIGUOUS"
+      },
+      {
+        "empty_args": true,
+        "matches": [],
+        "name": "replaceIn",
+        "owner": "StringSubstitutor",
+        "reason": "0 compatible descriptors",
+        "sources": [
+          "https://securitylab.github.com/advisories/GHSL-2022-018_Apache_Commons_Text/"
+        ],
+        "status": "AMBIGUOUS"
+      },
+      {
+        "empty_args": true,
+        "matches": [],
+        "name": "getRuntime",
+        "owner": "java.lang.Runtime",
+        "reason": "0 exact class matches",
+        "sources": [
+          "https://securitylab.github.com/advisories/GHSL-2022-018_Apache_Commons_Text/"
+        ],
+        "status": "AMBIGUOUS"
+      }
+    ],
+    "references": [
+      "http://packetstormsecurity.com/files/171003/OX-App-Suite-Cross-Site-Scripting-Server-Side-Request-Forgery.html",
+      "http://packetstormsecurity.com/files/176650/Apache-Commons-Text-1.9-Remote-Code-Execution.html",
+      "http://seclists.org/fulldisclosure/2023/Feb/3",
+      "http://www.openwall.com/lists/oss-security/2022/10/13/4",
+      "http://www.openwall.com/lists/oss-security/2022/10/18/1",
+      "https://arxiv.org/pdf/2306.05534",
+      "https://github.com/CVEProject/cvelistV5/tree/main/cves/2022/42xxx/CVE-2022-42889.json",
+      "https://github.com/apache/commons-text",
+      "https://lists.apache.org/thread/n2bd4vdsgkqh2tm14l1wyc3jyol7s1om",
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-42889",
+      "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2022-0022",
+      "https://security.gentoo.org/glsa/202301-05",
+      "https://security.netapp.com/advisory/ntap-20221020-0004",
+      "https://security.netapp.com/advisory/ntap-20221020-0004/",
+      "https://securitylab.github.com/advisories/GHSL-2022-018_Apache_Commons_Text"
+    ],
+    "sha256": "0812f284ac5dd0d617461d9a2ab6ac6811137f25122dfffd4788a4871e732d00",
+    "sources": [
+      {
+        "kind": "osv",
+        "sha256": "99f2ef042b076a3109723167059cea69188e00ab842ad5bb6ad86bd26a1ad1a8",
+        "url": "https://api.osv.dev/v1/vulns/CVE-2022-42889"
+      },
+      {
+        "kind": "osv",
+        "sha256": "4dd51845d0175e46abd1403ab81d4c02b7f18b198f79657c682375df87630ccc",
+        "url": "https://api.osv.dev/v1/vulns/GHSA-599f-7c49-w659"
+      },
+      {
+        "kind": "advisory",
+        "sha256": "eea3ae952ae46e6eada88bce92772fd17e0a76edc53be09655c8507e25577d10",
+        "url": "https://securitylab.github.com/advisories/GHSL-2022-018_Apache_Commons_Text/"
+      }
+    ],
+    "status": "CANDIDATE"
+  },
+  {
+    "errors": [
+      [
+        "https://issues.apache.org/jira/browse/IO-556",
+        "issue identifier missing from static page"
+      ]
+    ],
+    "input": "CVE-2021-29425 commons-io:commons-io:2.6",
+    "jar": "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.6/commons-io-2.6.jar",
+    "methods": [
+      {
+        "empty_args": false,
+        "matches": [],
+        "name": "normalize",
+        "owner": "FileNameUtils",
+        "reason": "0 exact class matches",
+        "sources": [
+          "https://api.osv.dev/v1/vulns/CVE-2021-29425",
+          "https://api.osv.dev/v1/vulns/GHSA-gwrp-pvrq-jmwv"
+        ],
+        "status": "AMBIGUOUS"
+      }
+    ],
+    "references": [
+      "https://arxiv.org/pdf/2306.05534.pdf",
+      "https://github.com/jensdietrich/xshady-release/tree/main/CVE-2021-29425",
+      "https://issues.apache.org/jira/browse/IO-556",
+      "https://lists.apache.org/thread.html/r01b4a1fcdf3311c936ce33d75a9398b6c255f00c1a2f312ac21effe1%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r01b4a1fcdf3311c936ce33d75a9398b6c255f00c1a2f312ac21effe1@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r0bfa8f7921abdfae788b1f076a12f73a92c93cc0a6e1083bce0027c5%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r0bfa8f7921abdfae788b1f076a12f73a92c93cc0a6e1083bce0027c5@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r0d73e2071d1f1afe1a15da14c5b6feb2cf17e3871168d5a3c8451436%40%3Ccommits.pulsar.apache.org%3E",
+      "https://lists.apache.org/thread.html/r0d73e2071d1f1afe1a15da14c5b6feb2cf17e3871168d5a3c8451436@%3Ccommits.pulsar.apache.org%3E",
+      "https://lists.apache.org/thread.html/r1c2f4683c35696cf6f863e3c107e37ec41305b1930dd40c17260de71%40%3Ccommits.pulsar.apache.org%3E",
+      "https://lists.apache.org/thread.html/r1c2f4683c35696cf6f863e3c107e37ec41305b1930dd40c17260de71@%3Ccommits.pulsar.apache.org%3E",
+      "https://lists.apache.org/thread.html/r20416f39ca7f7344e7d76fe4d7063bb1d91ad106926626e7e83fb346%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r20416f39ca7f7344e7d76fe4d7063bb1d91ad106926626e7e83fb346@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2345b49dbffa8a5c3c589c082fe39228a2c1d14f11b96c523da701db%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2345b49dbffa8a5c3c589c082fe39228a2c1d14f11b96c523da701db@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2721aba31a8562639c4b937150897e24f78f747cdbda8641c0f659fe%40%3Cusers.kafka.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2721aba31a8562639c4b937150897e24f78f747cdbda8641c0f659fe@%3Cusers.kafka.apache.org%3E",
+      "https://lists.apache.org/thread.html/r27b1eedda37468256c4bb768fde1e8b79b37ec975cbbfd0d65a7ac34%40%3Cdev.myfaces.apache.org%3E",
+      "https://lists.apache.org/thread.html/r27b1eedda37468256c4bb768fde1e8b79b37ec975cbbfd0d65a7ac34@%3Cdev.myfaces.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2bc986a070457daca457a54fe71ee09d2584c24dc262336ca32b6a19%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2bc986a070457daca457a54fe71ee09d2584c24dc262336ca32b6a19@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2df50af2641d38f432ef025cd2ba5858215cc0cf3fc10396a674ad2e%40%3Cpluto-scm.portals.apache.org%3E",
+      "https://lists.apache.org/thread.html/r2df50af2641d38f432ef025cd2ba5858215cc0cf3fc10396a674ad2e@%3Cpluto-scm.portals.apache.org%3E",
+      "https://lists.apache.org/thread.html/r345330b7858304938b7b8029d02537a116d75265a598c98fa333504a%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r345330b7858304938b7b8029d02537a116d75265a598c98fa333504a@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r4050f9f6b42ebfa47a98cbdee4aabed4bb5fb8093db7dbb88faceba2%40%3Ccommits.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r4050f9f6b42ebfa47a98cbdee4aabed4bb5fb8093db7dbb88faceba2@%3Ccommits.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r462db908acc1e37c455e11b1a25992b81efd18e641e7e0ceb1b6e046%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r462db908acc1e37c455e11b1a25992b81efd18e641e7e0ceb1b6e046@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r477c285126ada5c3b47946bb702cb222ac4e7fd3100c8549bdd6d3b2%40%3Cissues.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r477c285126ada5c3b47946bb702cb222ac4e7fd3100c8549bdd6d3b2@%3Cissues.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r47ab6f68cbba8e730f42c4ea752f3a44eb95fb09064070f2476bb401%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r47ab6f68cbba8e730f42c4ea752f3a44eb95fb09064070f2476bb401@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r5149f78be265be69d34eacb4e4b0fc7c9c697bcdfa91a1c1658d717b%40%3Cissues.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r5149f78be265be69d34eacb4e4b0fc7c9c697bcdfa91a1c1658d717b@%3Cissues.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r523a6ffad58f71c4f3761e3cee72df878e48cdc89ebdce933be1475c%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r523a6ffad58f71c4f3761e3cee72df878e48cdc89ebdce933be1475c@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r808be7d93b17a7055c1981a8453ae5f0d0fce5855407793c5d0ffffa%40%3Cuser.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/r808be7d93b17a7055c1981a8453ae5f0d0fce5855407793c5d0ffffa@%3Cuser.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/r8569a41d565ca880a4dee0e645dad1cd17ab4a92e68055ad9ebb7375%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r8569a41d565ca880a4dee0e645dad1cd17ab4a92e68055ad9ebb7375@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/r86528f4b7d222aed7891e7ac03d69a0db2a2dfa17b86ac3470d7f374%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r86528f4b7d222aed7891e7ac03d69a0db2a2dfa17b86ac3470d7f374@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r873d5ddafc0a68fd999725e559776dc4971d1ab39c0f5cc81bd9bc04%40%3Ccommits.pulsar.apache.org%3E",
+      "https://lists.apache.org/thread.html/r873d5ddafc0a68fd999725e559776dc4971d1ab39c0f5cc81bd9bc04@%3Ccommits.pulsar.apache.org%3E",
+      "https://lists.apache.org/thread.html/r8bfc7235e6b39d90e6f446325a5a44c3e9e50da18860fdabcee23e29%40%3Cissues.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r8bfc7235e6b39d90e6f446325a5a44c3e9e50da18860fdabcee23e29@%3Cissues.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r8efcbabde973ea72f5e0933adc48ef1425db5cde850bf641b3993f31%40%3Cdev.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/r8efcbabde973ea72f5e0933adc48ef1425db5cde850bf641b3993f31@%3Cdev.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/r92ea904f4bae190b03bd42a4355ce3c2fbe8f36ab673e03f6ca3f9fa%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/r92ea904f4bae190b03bd42a4355ce3c2fbe8f36ab673e03f6ca3f9fa@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/ra8ef65aedc086d2d3d21492b4c08ae0eb8a3a42cc52e29ba1bc009d8%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/ra8ef65aedc086d2d3d21492b4c08ae0eb8a3a42cc52e29ba1bc009d8@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/raa053846cae9d497606027816ae87b4e002b2e0eb66cb0dee710e1f5%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/raa053846cae9d497606027816ae87b4e002b2e0eb66cb0dee710e1f5@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/rad4ae544747df32ccd58fff5a86cd556640396aeb161aa71dd3d192a%40%3Cuser.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/rad4ae544747df32ccd58fff5a86cd556640396aeb161aa71dd3d192a@%3Cuser.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/rbebd3e19651baa7a4a5503a9901c95989df9d40602c8e35cb05d3eb5%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/rbebd3e19651baa7a4a5503a9901c95989df9d40602c8e35cb05d3eb5@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc10fa20ef4d13cbf6ebe0b06b5edb95466a1424a9b7673074ed03260%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc10fa20ef4d13cbf6ebe0b06b5edb95466a1424a9b7673074ed03260@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc2dd3204260e9227a67253ef68b6f1599446005bfa0e1ddce4573a80%40%3Cpluto-dev.portals.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc2dd3204260e9227a67253ef68b6f1599446005bfa0e1ddce4573a80@%3Cpluto-dev.portals.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc359823b5500e9a9a2572678ddb8e01d3505a7ffcadfa8d13b8780ab%40%3Cuser.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc5f3df5316c5237b78a3dff5ab95b311ad08e61d418cd992ca7e34ae%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc5f3df5316c5237b78a3dff5ab95b311ad08e61d418cd992ca7e34ae@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc65f9bc679feffe4589ea0981ee98bc0af9139470f077a91580eeee0%40%3Cpluto-dev.portals.apache.org%3E",
+      "https://lists.apache.org/thread.html/rc65f9bc679feffe4589ea0981ee98bc0af9139470f077a91580eeee0@%3Cpluto-dev.portals.apache.org%3E",
+      "https://lists.apache.org/thread.html/rca71a10ca533eb9bfac2d590533f02e6fb9064d3b6aa3ec90fdc4f51%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rca71a10ca533eb9bfac2d590533f02e6fb9064d3b6aa3ec90fdc4f51@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rd09d4ab3e32e4b3a480e2ff6ff118712981ca82e817f28f2a85652a6%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rd09d4ab3e32e4b3a480e2ff6ff118712981ca82e817f28f2a85652a6@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/re41e9967bee064e7369411c28f0f5b2ad28b8334907c9c6208017279%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/re41e9967bee064e7369411c28f0f5b2ad28b8334907c9c6208017279@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/red3aea910403d8620c73e1c7b9c9b145798d0469eb3298a7be7891af%40%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/red3aea910403d8620c73e1c7b9c9b145798d0469eb3298a7be7891af@%3Cnotifications.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rfa2f08b7c0caf80ca9f4a18bd875918fdd4e894e2ea47942a4589b9c%40%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/rfa2f08b7c0caf80ca9f4a18bd875918fdd4e894e2ea47942a4589b9c@%3Cdev.creadur.apache.org%3E",
+      "https://lists.apache.org/thread.html/rfcd2c649c205f12b72dde044f905903460669a220a2eb7e12652d19d%40%3Cdev.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rfcd2c649c205f12b72dde044f905903460669a220a2eb7e12652d19d@%3Cdev.zookeeper.apache.org%3E",
+      "https://lists.apache.org/thread.html/rfd01af05babc95b8949e6d8ea78d9834699e1b06981040dde419a330%40%3Cdev.commons.apache.org%3E",
+      "https://lists.apache.org/thread.html/rfd01af05babc95b8949e6d8ea78d9834699e1b06981040dde419a330@%3Cdev.commons.apache.org%3E",
+      "https://lists.debian.org/debian-lts-announce/2021/08/msg00016.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2021-29425",
+      "https://security.netapp.com/advisory/ntap-20220210-0004",
+      "https://security.netapp.com/advisory/ntap-20220210-0004/",
+      "https://www.oracle.com/security-alerts/cpuapr2022.html",
+      "https://www.oracle.com/security-alerts/cpujan2022.html",
+      "https://www.oracle.com/security-alerts/cpujul2022.html",
+      "https://www.oracle.com/security-alerts/cpuoct2021.html"
+    ],
+    "sha256": "f877d304660ac2a142f3865badfc971dec7ed73c747c7f8d5d2f5139ca736513",
+    "sources": [
+      {
+        "kind": "osv",
+        "sha256": "078ce13f37698807b3d0ed3fb9bfcde334d7e6c53cbf97ac76d2ef16938a0a6f",
+        "url": "https://api.osv.dev/v1/vulns/CVE-2021-29425"
+      },
+      {
+        "kind": "osv",
+        "sha256": "6bf9ae6eaa9f9650a336c219af1a031338e69250b7f691d206e351987c191ce6",
+        "url": "https://api.osv.dev/v1/vulns/GHSA-gwrp-pvrq-jmwv"
+      }
+    ],
+    "status": "AMBIGUOUS"
+  },
+  {
+    "errors": [],
+    "input": "CVE-2022-25647 com.google.code.gson:gson:2.8.8",
+    "jar": "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.8.8/gson-2.8.8.jar",
+    "methods": [
+      {
+        "empty_args": true,
+        "matches": [],
+        "name": "writeReplace",
+        "owner": "",
+        "reason": "missing declaring class",
+        "sources": [
+          "https://api.osv.dev/v1/vulns/CVE-2022-25647"
+        ],
+        "status": "AMBIGUOUS"
+      }
+    ],
+    "references": [
+      "https://github.com/CVEProject/cvelistV5/tree/main/cves/2022/25xxx/CVE-2022-25647.json",
+      "https://github.com/google/gson",
+      "https://github.com/google/gson/pull/1991",
+      "https://github.com/google/gson/pull/1991/commits",
+      "https://lists.debian.org/debian-lts-announce/2022/05/msg00015.html",
+      "https://lists.debian.org/debian-lts-announce/2022/09/msg00009.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-25647",
+      "https://security.netapp.com/advisory/ntap-20220901-0009",
+      "https://security.netapp.com/advisory/ntap-20220901-0009/",
+      "https://snyk.io/vuln/SNYK-JAVA-COMGOOGLECODEGSON-1730327",
+      "https://www.debian.org/security/2022/dsa-5227",
+      "https://www.oracle.com/security-alerts/cpujul2022.html"
+    ],
+    "sha256": "c6f3152b0c39c1b7ebe267e99604a750e9d5585b2f3f2e19d6fbd7ec9080d0fb",
+    "sources": [
+      {
+        "kind": "osv",
+        "sha256": "a0a8098fbc2560bbd200c30630d1183921544c2f2cbb8bc2122bc7a08278859c",
+        "url": "https://api.osv.dev/v1/vulns/CVE-2022-25647"
+      },
+      {
+        "kind": "osv",
+        "sha256": "8b0c87a9c96c8c423a7cf2783ec07f00a7a3cba7483494f3f5563278992a1244",
+        "url": "https://api.osv.dev/v1/vulns/GHSA-4jrv-ppp4-jm57"
+      },
+      {
+        "kind": "pull",
+        "merge_commit": "e6fae590cf2a758c47cd5a17f9bf3780ce62c986",
+        "sha256": "b879dd230cf32692b1a70368e4b1296ca7dd9da307eeac623d857cd268c8ce75",
+        "url": "https://api.github.com/repos/google/gson/pulls/1991"
+      }
+    ],
+    "status": "AMBIGUOUS"
+  },
+  {
+    "errors": [
+      [
+        "https://bitbucket.org/snakeyaml/snakeyaml/issues/525",
+        "HTTP 401"
+      ]
+    ],
+    "input": "CVE-2022-25857 org.yaml:snakeyaml:1.30",
+    "jar": "https://repo.maven.apache.org/maven2/org/yaml/snakeyaml/1.30/snakeyaml-1.30.jar",
+    "methods": [],
+    "reason": "no explicit method mention extracted",
+    "references": [
+      "https://bitbucket.org/snakeyaml/snakeyaml/commits/fc300780da21f4bb92c148bc90257201220cf174",
+      "https://bitbucket.org/snakeyaml/snakeyaml/issues/525",
+      "https://github.com/CVEProject/cvelistV5/tree/main/cves/2022/25xxx/CVE-2022-25857.json",
+      "https://github.com/snakeyaml/snakeyaml",
+      "https://github.com/snakeyaml/snakeyaml/commit/fc300780da21f4bb92c148bc90257201220cf174",
+      "https://lists.debian.org/debian-lts-announce/2022/10/msg00001.html",
+      "https://nvd.nist.gov/vuln/detail/CVE-2022-25857",
+      "https://security.netapp.com/advisory/ntap-20240315-0010",
+      "https://security.netapp.com/advisory/ntap-20240315-0010/",
+      "https://security.snyk.io/vuln/SNYK-JAVA-ORGYAML-2806360"
+    ],
+    "sha256": "f43a4e40a946b8cdfd0321bc1c9a839bc3f119c57e4ca84fb87c367f51c8b2b3",
+    "sources": [
+      {
+        "kind": "osv",
+        "sha256": "00b8938f03cf32f3bc1e20c26fa15a98b07f235fbd802a55ebda07d1e57c52f6",
+        "url": "https://api.osv.dev/v1/vulns/CVE-2022-25857"
+      },
+      {
+        "kind": "osv",
+        "sha256": "63a1e82dbeb61933cbe07fbb946ea4c62e6e1c1b30101c8a2fdb610b5994acf4",
+        "url": "https://api.osv.dev/v1/vulns/GHSA-3mc7-4q67-w48m"
+      },
+      {
+        "files": [
+          "src/changes/changes.xml",
+          "src/main/java/org/yaml/snakeyaml/LoaderOptions.java",
+          "src/main/java/org/yaml/snakeyaml/composer/Composer.java",
+          "src/test/java/org/yaml/snakeyaml/issues/issue377/ReferencesTest.java",
+          "src/test/java/org/yaml/snakeyaml/issues/issue525/FuzzyStackOverflowTest.java",
+          "src/test/java/org/yaml/snakeyaml/issues/issue526/Fuzzy47027Test.java",
+          "src/test/java/org/yaml/snakeyaml/issues/issue527/Fuzzy47047Test.java"
+        ],
+        "kind": "commit",
+        "revision": "fc300780da21f4bb92c148bc90257201220cf174",
+        "sha256": "6687f7c703f420c7d4e88ed5f1a20c7b493268995449c096309fb18f469344b2",
+        "url": "https://api.github.com/repos/snakeyaml/snakeyaml/commits/fc300780da21f4bb92c148bc90257201220cf174"
+      }
+    ],
+    "status": "UNKNOWN"
+  }
+]

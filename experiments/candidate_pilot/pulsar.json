@@ -1,0 +1,12 @@
+{
+  "task_id": "apache-pulsar-137df29-CVE-2024-51504",
+  "module": "distribution/server",
+  "module_label": "Pulsar :: Distribution :: Server 4.1.0-SNAPSHOT",
+  "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+  "project_evidence": ["bin/pulsar#L355","conf/zookeeper.conf#L34"],
+  "source_file": "org/apache/zookeeper/server/admin/JettyAdminServer.java",
+  "roots": [
+    "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+    "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>"
+  ]
+}

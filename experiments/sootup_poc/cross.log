@@ -1,0 +1,126 @@
+target/consumer-sources.jar SHA256 C29172936D06FC7BA0EB102F5356294FC776D848DCABFEA86579C7DF04283BDE
+target/consumer.pom SHA256 39BF67788E1AA771B189B6F6386D29AF0293A463CA1E05E26937BDC1895E7A2F
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/Program%20Files/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Program%20Files/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< org.codehaus.plexus:plexus-archiver >-----------------
+[INFO] Building Plexus Archiver Component 4.7.1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-cli) @ plexus-archiver ---
+[INFO] Deleting C:\Final Projects\Software-Supply-Chain\experiments\sootup_poc\target\consumer\target
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-cli) @ plexus-archiver ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 144 source files with javac [debug release 8] to target\classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /C:/Final Projects/Software-Supply-Chain/experiments/sootup_poc/target/consumer/src/main/java/org/codehaus/plexus/archiver/filters/JarSecurityFileFilter.java: Some input files use or override a deprecated API.
+[INFO] /C:/Final Projects/Software-Supply-Chain/experiments/sootup_poc/target/consumer/src/main/java/org/codehaus/plexus/archiver/filters/JarSecurityFileFilter.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Final Projects/Software-Supply-Chain/experiments/sootup_poc/target/consumer/src/main/java/org/codehaus/plexus/archiver/util/AbstractFileSet.java: C:\Final Projects\Software-Supply-Chain\experiments\sootup_poc\target\consumer\src\main\java\org\codehaus\plexus\archiver\util\AbstractFileSet.java uses unchecked or unsafe operations.
+[INFO] /C:/Final Projects/Software-Supply-Chain/experiments/sootup_poc/target/consumer/src/main/java/org/codehaus/plexus/archiver/util/AbstractFileSet.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ plexus-archiver ---
+[INFO] Wrote classpath file 'C:\Final Projects\Software-Supply-Chain\experiments\sootup_poc\target\consumer\target\cp.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:02 min
+[INFO] Finished at: 2026-12-18T16:26:43+05:30
+[INFO] ------------------------------------------------------------------------
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/Program%20Files/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Program%20Files/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< experiment:sootup-poc >------------------------
+[INFO] Building sootup-poc 1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ sootup-poc ---
+[INFO] skip non existing resourceDirectory C:\Final Projects\Software-Supply-Chain\experiments\sootup_poc\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ sootup-poc ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ sootup-poc ---
+[INFO] Skipped writing classpath file 'C:\Final Projects\Software-Supply-Chain\experiments\sootup_poc\target\cp.txt'.  No changes found.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.470 s
+[INFO] Finished at: 2026-12-18T16:27:00+05:30
+[INFO] ------------------------------------------------------------------------
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/Nikhil/.m2/repository/com/google/guava/guava/33.3.0-jre/guava-33.3.0-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+classpath javax.inject-1.jar
+classpath plexus-utils-3.5.1.jar
+classpath plexus-io-3.4.1.jar
+classpath commons-io-2.11.0.jar
+classpath commons-compress-1.23.0.jar
+classpath slf4j-api-1.7.36.jar
+classpath snappy-0.4.jar
+classpath jsr305-3.0.2.jar
+resolved <org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.ArchiveEntry)>
+resolved <org.apache.commons.compress.archivers.tar.TarArchiveEntry: java.time.Instant parseInstantFromDecimalSeconds(java.lang.String)>
+unresolved owners=57 [com.github.luben.zstd.ZstdInputStream, java.io.BufferedInputStream, java.io.ByteArrayInputStream, java.io.ByteArrayOutputStream, java.io.EOFException, java.io.File, java.io.FilterInputStream, java.io.IOException, java.io.InputStream, java.io.OutputStream, java.io.UncheckedIOException, java.lang.AssertionError, java.lang.Class, java.lang.ClassLoader, java.lang.IllegalArgumentException, java.lang.IndexOutOfBoundsException, java.lang.Integer, java.lang.Long, java.lang.Math, java.lang.NullPointerException, java.lang.Object, java.lang.RuntimeException, java.lang.String, java.lang.StringBuilder, java.lang.System, java.lang.ThreadLocal, java.lang.ref.SoftReference, java.lang.reflect.Field, java.math.BigDecimal, java.math.BigInteger, java.nio.ByteBuffer, java.nio.ByteOrder, java.nio.CharBuffer, java.nio.charset.Charset, java.nio.charset.CharsetDecoder, java.nio.file.Files, java.nio.file.attribute.FileTime, java.time.Instant, java.util.ArrayList, java.util.Arrays, java.util.Collections, java.util.Comparator, java.util.HashMap, java.util.Iterator, java.util.List, java.util.Map, java.util.Map$Entry, java.util.Objects, java.util.Set, java.util.concurrent.TimeUnit, java.util.stream.Collectors, java.util.stream.Stream, java.util.zip.GZIPInputStream, java.util.zip.ZipEntry, org.tukaani.xz.SingleXZInputStream, org.tukaani.xz.XZInputStream, sun.misc.Unsafe]
+missing declarations/bodies=1 [<org.apache.commons.compress.archivers.tar.TarArchiveInputStream: int read(byte[])>]
+nodes=366 calls=986
+line 123 opcode=182 -> <org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.tar.TarArchiveEntry)>
+line 148 opcode=183 -> <org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.tar.TarArchiveEntry,org.apache.commons.compress.archivers.tar.TarArchiveEntry)>
+line 168 opcode=183 -> <org.codehaus.plexus.archiver.tar.TarFile: boolean findEntry(org.apache.commons.compress.archivers.tar.TarArchiveEntry,org.apache.commons.compress.archivers.tar.TarArchiveEntry)>
+line 201 opcode=182 -> <org.apache.commons.compress.archivers.tar.TarArchiveInputStream: org.apache.commons.compress.archivers.tar.TarArchiveEntry getNextTarEntry()>
+line 509 opcode=183 -> <org.apache.commons.compress.archivers.tar.TarArchiveInputStream: void applyPaxHeadersToCurrentEntry(java.util.Map,java.util.List)>
+line 244 opcode=182 -> <org.apache.commons.compress.archivers.tar.TarArchiveEntry: void updateEntryFromPaxHeaders(java.util.Map)>
+line 2034 opcode=183 -> <org.apache.commons.compress.archivers.tar.TarArchiveEntry: void processPaxHeader(java.lang.String,java.lang.String,java.util.Map)>
+line 1691 opcode=184 -> <org.apache.commons.compress.archivers.tar.TarArchiveEntry: java.time.Instant parseInstantFromDecimalSeconds(java.lang.String)>
+graph_ms=2055.69 analysis_ms=2598.88
+PASS REACHABLE
+positive wall_ms=2864 observed_peak_working_set_bytes=260759552 exit=0
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/Nikhil/.m2/repository/com/google/guava/guava/33.3.0-jre/guava-33.3.0-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+classpath javax.inject-1.jar
+classpath plexus-utils-3.5.1.jar
+classpath plexus-io-3.4.1.jar
+classpath commons-io-2.11.0.jar
+classpath commons-compress-1.23.0.jar
+classpath slf4j-api-1.7.36.jar
+classpath snappy-0.4.jar
+classpath jsr305-3.0.2.jar
+resolved <org.codehaus.plexus.archiver.tar.TarFile: void close()>
+resolved <org.apache.commons.compress.archivers.tar.TarArchiveEntry: java.time.Instant parseInstantFromDecimalSeconds(java.lang.String)>
+unresolved owners=3 [java.io.InputStream, java.util.Iterator, java.util.List]
+missing declarations/bodies=0 []
+nodes=6 calls=6
+line 114 opcode=182 -> <org.apache.commons.compress.archivers.tar.TarArchiveInputStream: void close()>
+graph_ms=1189.67 analysis_ms=2107.56
+PASS UNVERIFIED (no sink path)
+negative wall_ms=2503 observed_peak_working_set_bytes=168570880 exit=0
+total_ms=218864

@@ -1,0 +1,5 @@
+CVE-2023-42503 org.apache.commons:commons-compress:1.23.0
+CVE-2022-42889 org.apache.commons:commons-text:1.9
+CVE-2021-29425 commons-io:commons-io:2.6
+CVE-2022-25647 com.google.code.gson:gson:2.8.8
+CVE-2022-25857 org.yaml:snakeyaml:1.30

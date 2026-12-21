@@ -1,0 +1,66 @@
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/Program%20Files/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Program%20Files/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< org.codehaus.plexus:plexus-archiver >-----------------
+[INFO] Building Plexus Archiver Component 4.7.1
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-cli) @ plexus-archiver ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 144 source files with javac [debug release 8] to target\classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /C:/Final Projects/Software-Supply-Chain/backend/apps/sootup_analysis/java/target/consumer/src/main/java/org/codehaus/plexus/archiver/filters/JarSecurityFileFilter.java: Some input files use or override a deprecated API.
+[INFO] /C:/Final Projects/Software-Supply-Chain/backend/apps/sootup_analysis/java/target/consumer/src/main/java/org/codehaus/plexus/archiver/filters/JarSecurityFileFilter.java: Recompile with -Xlint:deprecation for details.
+[INFO] /C:/Final Projects/Software-Supply-Chain/backend/apps/sootup_analysis/java/target/consumer/src/main/java/org/codehaus/plexus/archiver/util/AbstractFileSet.java: C:\Final Projects\Software-Supply-Chain\backend\apps\sootup_analysis\java\target\consumer\src\main\java\org\codehaus\plexus\archiver\util\AbstractFileSet.java uses unchecked or unsafe operations.
+[INFO] /C:/Final Projects/Software-Supply-Chain/backend/apps/sootup_analysis/java/target/consumer/src/main/java/org/codehaus/plexus/archiver/util/AbstractFileSet.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ plexus-archiver ---
+[INFO] Wrote classpath file 'C:\Final Projects\Software-Supply-Chain\backend\apps\sootup_analysis\java\target\consumer\target\cp.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  31.042 s
+[INFO] Finished at: 2026-12-18T16:36:29+05:30
+[INFO] ------------------------------------------------------------------------
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.fusesource.jansi.internal.JansiLoader in an unnamed module (file:/C:/Program%20Files/apache-maven-3.9.9/lib/jansi-2.4.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Program%20Files/apache-maven-3.9.9/lib/guava-33.2.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< local.supplychain:sootup-worker >-------------------
+[INFO] Building sootup-worker 1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ sootup-worker ---
+[INFO] skip non existing resourceDirectory C:\Final Projects\Software-Supply-Chain\backend\apps\sootup_analysis\java\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ sootup-worker ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 1 source file with javac [debug release 17] to target\classes
+[INFO] 
+[INFO] --- dependency:3.7.0:build-classpath (default-cli) @ sootup-worker ---
+[INFO] Wrote classpath file 'C:\Final Projects\Software-Supply-Chain\backend\apps\sootup_analysis\java\target\cp.txt'.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  17.593 s
+[INFO] Finished at: 2026-12-18T16:36:55+05:30
+[INFO] ------------------------------------------------------------------------

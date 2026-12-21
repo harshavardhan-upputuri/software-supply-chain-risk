@@ -11,6 +11,8 @@ dist/
 
 # Generated data outputs
 data
+/paper_artifacts/
+/results
 
 # DuckDB temporary / WAL files
 *.duckdb

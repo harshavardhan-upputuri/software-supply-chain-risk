@@ -1,6 +1,9 @@
 """Django management command to run end-to-end graph, OSV, and 4-layer reachability evaluation from a headerless CSV of GitHub URLs."""
 
 import csv
+import cProfile
+import pstats
+from contextlib import contextmanager
 import hashlib
 import json
 import time
@@ -392,9 +395,53 @@ class Command(BaseCommand):
             help="Optional CSV mapping repository_url,cve_id,ground_truth for precision/recall/F1 metrics.",
         )
 
+        parser.add_argument("--limit", type=int, default=0, help="Limit repositories (0 = all).")
+        parser.add_argument("--profile", action="store_true", help="Save function-level profiling results.")
+        parser.add_argument("--trusted-maven-build", action="store_true",
+                            help="Allow the pinned Docker build for explicitly trusted Maven inputs.")
+
+    @contextmanager
+    def _timed(self, label):
+        start = time.perf_counter()
+        self.stdout.write(f"    [START] {label}")
+        self.stdout.flush()
+        try:
+            yield
+        except BaseException:
+            self.stdout.write(f"    [FAILED] {label}: {time.perf_counter() - start:.3f}s")
+            self.stdout.flush()
+            raise
+        else:
+            self.stdout.write(f"    [DONE] {label}: {time.perf_counter() - start:.3f}s")
+            self.stdout.flush()
+
     def handle(self, *args, **options):
+        if not options.get("profile"):
+            return self._run(*args, **options)
+        profiler = cProfile.Profile()
+        try:
+            profiler.enable()
+            return self._run(*args, **options)
+        finally:
+            profiler.disable()
+            profile_dir = self._profile_dir
+            profiler.dump_stats(str(profile_dir / "reachability.prof"))
+            with (profile_dir / "profile_top.txt").open("w", encoding="utf-8") as fh:
+                stats = pstats.Stats(profiler, stream=fh).strip_dirs()
+                stats.sort_stats("cumulative").print_stats(60)
+                stats.sort_stats("tottime").print_stats(60)
+            self.stdout.write(f"Profile saved to {profile_dir}")
+
+    _profile_dir = Path.cwd()
+
+    def _run(self, *args, **options):
         input_path = Path(options["input"]).resolve()
         urls = read_headerless_github_csv(input_path)
+        limit = options.get("limit", 0)
+        if limit < 0:
+            raise CommandError("--limit must be non-negative")
+        if limit:
+            urls = urls[:limit]
         if not urls:
             raise CommandError(f"No GitHub URLs found in {input_path}")
 
@@ -405,6 +452,7 @@ class Command(BaseCommand):
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
             out_dir = Path.cwd() / "evaluation_results" / f"run_{ts}"
         out_dir.mkdir(parents=True, exist_ok=True)
+        self._profile_dir = out_dir
 
         gt_opt = (options.get("ground_truth") or "").strip()
         gt_map = load_ground_truth_map(Path(gt_opt).resolve() if gt_opt else None)
@@ -441,22 +489,24 @@ class Command(BaseCommand):
                 project_rows.append(
                     self._failed_project_row(canonical_url, elapsed)
                 )
-                self._write_outputs(
-                    out_dir=out_dir,
-                    project_rows=project_rows,
-                    cve_rows=cve_rows,
-                    graph_attempted=graph_attempted,
-                    graph_succeeded=graph_succeeded,
-                    code_hash=code_hash,
-                    cli_force_refresh=cli_force_refresh,
-                    input_path=input_path,
-                )
+                with self._timed('CSV and metrics export'):
+                    self._write_outputs(
+                        out_dir=out_dir,
+                        project_rows=project_rows,
+                        cve_rows=cve_rows,
+                        graph_attempted=graph_attempted,
+                        graph_succeeded=graph_succeeded,
+                        code_hash=code_hash,
+                        cli_force_refresh=cli_force_refresh,
+                        input_path=input_path,
+                    )
                 continue
 
             try:
                 self.stdout.write("  -> [1/4] Importing repository manifests...")
                 self.stdout.flush()
-                imp_res = importer.import_repository(canonical_url)
+                with self._timed('Manifest import'):
+                    imp_res = importer.import_repository(canonical_url)
                 if imp_res.get("status") == "skipped_duplicate":
                     projects = _find_existing_projects(canonical_url, owner, repo)
                 else:
@@ -470,16 +520,17 @@ class Command(BaseCommand):
                 project_rows.append(
                     self._failed_project_row(canonical_url, elapsed)
                 )
-                self._write_outputs(
-                    out_dir=out_dir,
-                    project_rows=project_rows,
-                    cve_rows=cve_rows,
-                    graph_attempted=graph_attempted,
-                    graph_succeeded=graph_succeeded,
-                    code_hash=code_hash,
-                    cli_force_refresh=cli_force_refresh,
-                    input_path=input_path,
-                )
+                with self._timed('CSV and metrics export'):
+                    self._write_outputs(
+                        out_dir=out_dir,
+                        project_rows=project_rows,
+                        cve_rows=cve_rows,
+                        graph_attempted=graph_attempted,
+                        graph_succeeded=graph_succeeded,
+                        code_hash=code_hash,
+                        cli_force_refresh=cli_force_refresh,
+                        input_path=input_path,
+                    )
                 continue
 
             # Evaluate each imported/discovered project (usually 1 per repo, or per ecosystem)
@@ -496,9 +547,10 @@ class Command(BaseCommand):
                         f"  -> [2/4] Building dependency graph ({proj.project_name}, refresh={should_refresh})..."
                     )
                     self.stdout.flush()
-                    project_graph, _, _ = graph_builder.build_project_graph(
-                        proj, force_rebuild=should_refresh
-                    )
+                    with self._timed('Dependency graph construction'):
+                        project_graph, _, _ = graph_builder.build_project_graph(
+                            proj, force_rebuild=should_refresh
+                        )
                     graph_nodes = ProjectGraphNode.objects.filter(project_graph=project_graph).count()
                     graph_edges = ProjectGraphEdge.objects.filter(project_graph=project_graph).count()
                     if project_graph.status in (ProjectGraph.STATUS_COMPLETE, ProjectGraph.STATUS_PARTIAL):
@@ -508,22 +560,24 @@ class Command(BaseCommand):
                     self.stderr.write(f"  FAILED graph build ({proj.project_name}): {exc}")
                     self.stderr.flush()
                     project_rows.append(self._failed_project_row(canonical_url, elapsed))
-                    self._write_outputs(
-                        out_dir=out_dir,
-                        project_rows=project_rows,
-                        cve_rows=cve_rows,
-                        graph_attempted=graph_attempted,
-                        graph_succeeded=graph_succeeded,
-                        code_hash=code_hash,
-                        cli_force_refresh=cli_force_refresh,
-                        input_path=input_path,
-                    )
+                    with self._timed('CSV and metrics export'):
+                        self._write_outputs(
+                            out_dir=out_dir,
+                            project_rows=project_rows,
+                            cve_rows=cve_rows,
+                            graph_attempted=graph_attempted,
+                            graph_succeeded=graph_succeeded,
+                            code_hash=code_hash,
+                            cli_force_refresh=cli_force_refresh,
+                            input_path=input_path,
+                        )
                     continue
 
                 try:
                     self.stdout.write(f"  -> [3/4] Scanning OSV vulnerabilities (nodes={graph_nodes})...")
                     self.stdout.flush()
-                    vuln_service.analyze_project_graph(proj.id)
+                    with self._timed('OSV vulnerability scan'):
+                        vuln_service.analyze_project_graph(proj.id)
                 except Exception as exc:
                     elapsed = round(time.perf_counter() - proj_t0, 3)
                     self.stderr.write(f"  FAILED OSV scan ({proj.project_name}): {exc}")
@@ -537,22 +591,28 @@ class Command(BaseCommand):
                             graph_edges=graph_edges,
                         )
                     )
-                    self._write_outputs(
-                        out_dir=out_dir,
-                        project_rows=project_rows,
-                        cve_rows=cve_rows,
-                        graph_attempted=graph_attempted,
-                        graph_succeeded=graph_succeeded,
-                        code_hash=code_hash,
-                        cli_force_refresh=cli_force_refresh,
-                        input_path=input_path,
-                    )
+                    with self._timed('CSV and metrics export'):
+                        self._write_outputs(
+                            out_dir=out_dir,
+                            project_rows=project_rows,
+                            cve_rows=cve_rows,
+                            graph_attempted=graph_attempted,
+                            graph_succeeded=graph_succeeded,
+                            code_hash=code_hash,
+                            cli_force_refresh=cli_force_refresh,
+                            input_path=input_path,
+                        )
                     continue
 
                 try:
                     self.stdout.write("  -> [4/4] Running 4-layer reachability analysis...")
                     self.stdout.flush()
-                    report = coordinator.analyze_project(proj, force_refresh=should_refresh)
+                    with self._timed('Four-layer reachability'):
+                        report = coordinator.analyze_project(
+                            proj, force_refresh=should_refresh,
+                            trusted_maven_build=options.get("trusted_maven_build", False),
+                            scan_resolved_maven=True,
+                        )
                 except Exception as exc:
                     elapsed = round(time.perf_counter() - proj_t0, 3)
                     self.stderr.write(f"  FAILED reachability ({proj.project_name}): {exc}")
@@ -566,18 +626,28 @@ class Command(BaseCommand):
                             graph_edges=graph_edges,
                         )
                     )
-                    self._write_outputs(
-                        out_dir=out_dir,
-                        project_rows=project_rows,
-                        cve_rows=cve_rows,
-                        graph_attempted=graph_attempted,
-                        graph_succeeded=graph_succeeded,
-                        code_hash=code_hash,
-                        cli_force_refresh=cli_force_refresh,
-                        input_path=input_path,
-                    )
+                    with self._timed('CSV and metrics export'):
+                        self._write_outputs(
+                            out_dir=out_dir,
+                            project_rows=project_rows,
+                            cve_rows=cve_rows,
+                            graph_attempted=graph_attempted,
+                            graph_succeeded=graph_succeeded,
+                            code_hash=code_hash,
+                            cli_force_refresh=cli_force_refresh,
+                            input_path=input_path,
+                        )
                     continue
 
+                detail = (report.get("layer_status_metadata") or {}).get("layer4", {})
+                if detail.get("stage_seconds"):
+                    self.stdout.write(f"  Stage seconds: {getattr(coordinator, 'stage_seconds', {})}")
+                    self.stdout.write(f"  Resolved OSV: {detail.get('resolved_osv', {})}")
+                    self.stdout.write(f"  UNVERIFIED reasons: {detail.get('unverified_reasons', {})}")
+                    bytecode = report["layer_status_metadata"].get("layer3", {})
+                    self.stdout.write(f"  Bytecode: {bytecode.get('bytecode_status', 'not run')}")
+                    if bytecode.get("first_failure"):
+                        self.stdout.write(f"  First failure: {str(bytecode['first_failure'])[:400]}")
                 # Persist pipeline_code_hash so subsequent runs reuse cached results unless code changes
                 metrics["pipeline_code_hash"] = code_hash
                 proj.run_metrics = metrics
@@ -662,27 +732,29 @@ class Command(BaseCommand):
                     f"DEAD_CODE={dead_code_cves} | UNVERIFIED={unverified_cves}"
                 )
                 self.stdout.flush()
-                self._write_outputs(
-                    out_dir=out_dir,
-                    project_rows=project_rows,
-                    cve_rows=cve_rows,
-                    graph_attempted=graph_attempted,
-                    graph_succeeded=graph_succeeded,
-                    code_hash=code_hash,
-                    cli_force_refresh=cli_force_refresh,
-                    input_path=input_path,
-                )
+                with self._timed('CSV and metrics export'):
+                    self._write_outputs(
+                        out_dir=out_dir,
+                        project_rows=project_rows,
+                        cve_rows=cve_rows,
+                        graph_attempted=graph_attempted,
+                        graph_succeeded=graph_succeeded,
+                        code_hash=code_hash,
+                        cli_force_refresh=cli_force_refresh,
+                        input_path=input_path,
+                    )
 
-        summary_csv, details_csv, metrics_json = self._write_outputs(
-            out_dir=out_dir,
-            project_rows=project_rows,
-            cve_rows=cve_rows,
-            graph_attempted=graph_attempted,
-            graph_succeeded=graph_succeeded,
-            code_hash=code_hash,
-            cli_force_refresh=cli_force_refresh,
-            input_path=input_path,
-        )
+        with self._timed('CSV and metrics export'):
+            summary_csv, details_csv, metrics_json = self._write_outputs(
+                out_dir=out_dir,
+                project_rows=project_rows,
+                cve_rows=cve_rows,
+                graph_attempted=graph_attempted,
+                graph_succeeded=graph_succeeded,
+                code_hash=code_hash,
+                cli_force_refresh=cli_force_refresh,
+                input_path=input_path,
+            )
 
         self.stdout.write(
             self.style.SUCCESS(

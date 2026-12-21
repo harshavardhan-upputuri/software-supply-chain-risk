@@ -15,6 +15,16 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 logger = logging.getLogger(__name__)
 
+
+def _windows_maven_path(path: str) -> str:
+    """cmd.exe rejects extended drive paths as UNC, unlike Python file APIs."""
+    if path.lower().startswith("\\\\?\\unc\\"):
+        return "\\\\" + path[8:]
+    if re.match(r"^\\\\\?\\[A-Za-z]:\\", path):
+        return path[4:]
+    return path
+
+
 _PROP_RE = re.compile(r"\$\{([A-Za-z0-9_.\-]+)\}")
 
 CODEGEN_PLUGIN_HINTS = (
@@ -146,6 +156,7 @@ class MavenModuleSourceRoots:
     production_source_roots: List[str] = field(default_factory=list)
     test_source_roots: List[str] = field(default_factory=list)
     production_generated_roots: List[str] = field(default_factory=list)
+    generated_inputs: Dict[str, str] = field(default_factory=dict)
     test_generated_roots: List[str] = field(default_factory=list)
     production_resource_roots: List[str] = field(default_factory=list)
     test_resource_roots: List[str] = field(default_factory=list)
@@ -208,6 +219,7 @@ class MavenSourceClassifier:
             # Inherit properties along workspace parent
             props: Dict[str, str] = {}
             parent_el = _child(root, "parent")
+            parent_pom = ""
             if parent_el is not None:
                 pg = _child_text(parent_el, "groupId").lower()
                 pa = _child_text(parent_el, "artifactId").lower()
@@ -280,6 +292,33 @@ class MavenSourceClassifier:
             mod_roots.test_generated_roots.append(f"{prefix}target/generated-test-sources")
 
             # Inspect <plugins> for build-helper-maven-plugin, codegen plugins, and scripted root plugins
+            # Only recognize checked-in generator outputs when the file trigger
+            # and add-source directory agree. Do not activate other profile settings.
+            candidates = [root]
+            if parent_pom in raw_trees:
+                parent = raw_trees[parent_pom]
+                if (_child_text(parent, "groupId") == _child_text(parent_el, "groupId")
+                        and _child_text(parent, "artifactId") == _child_text(parent_el, "artifactId")
+                        and _child_text(parent, "version") == _child_text(parent_el, "version")):
+                    candidates.append(parent)
+            for candidate in candidates:
+                for profile in _children(_child(candidate, "profiles"), "profile"):
+                    activation = _child(profile, "activation")
+                    trigger = _child_text(_child(activation, "file"), "exists")
+                    if not trigger.startswith("src/main/") or not trigger.endswith("-gen-java") or len(activation) != 1:
+                        continue
+                    for plugin in _children(_child(_child(profile, "build"), "plugins"), "plugin"):
+                        if (_child_text(plugin, "artifactId") != "build-helper-maven-plugin"
+                                or _child_text(plugin, "inherited") == "false"):
+                            continue
+                        for ex in _children(_child(plugin, "executions"), "execution"):
+                            if (_child_text(_child(ex, "goals"), "goal") == "add-source"
+                                    and _child_text(ex, "inherited") != "false"
+                                    and _child_text(ex, "phase") == "generate-sources"
+                                    and _child_text(_child(_child(ex, "configuration"), "sources"), "source") == trigger):
+                                mod_roots.production_generated_roots.append(prefix + trigger)
+            filtered = {}
+            added = set()
             plugins_containers = [_child(build_el, "plugins"), _child(_child(build_el, "pluginManagement"), "plugins")]
             for p_cont in plugins_containers:
                 for pl in _children(p_cont, "plugin"):
@@ -303,6 +342,14 @@ class MavenSourceClassifier:
                             pl_configs.append((ecfg, ex_goals))
 
                     for cfg_el, ex_goals in pl_configs:
+                        if (p_cont is plugins_containers[0] and p_aid == "maven-resources-plugin"
+                                and "copy-resources" in ex_goals):
+                            out, err = _resolve_dir_token(_child_text(cfg_el, "outputDirectory"), mod_dir, props)
+                            for resource in _children(_child(cfg_el, "resources"), "resource"):
+                                src, bad = _resolve_dir_token(_child_text(resource, "directory"), mod_dir, props)
+                                if (out and src and not err and not bad and _child_text(resource, "filtering") == "true"
+                                        and src.startswith(prefix + "src/main/") and out.startswith(prefix + "target/")):
+                                    filtered[src] = out
                         is_test_phase = any("test" in g.lower() for g in ex_goals)
                         for prod_tag in (
                             "outputDirectory",
@@ -364,7 +411,9 @@ class MavenSourceClassifier:
                                         if rs not in mod_roots.test_source_roots:
                                             mod_roots.test_source_roots.append(rs)
                                     else:
-                                        if "generated" in rs.lower():
+                                        if "add-source" in ex_goals and p_cont is plugins_containers[0]:
+                                            added.add(rs)
+                                        if "generated" in rs.lower() or rs.endswith("-gen-java"):
                                             if rs not in mod_roots.production_generated_roots:
                                                 mod_roots.production_generated_roots.append(rs)
                                         elif rs not in mod_roots.production_source_roots:
@@ -380,6 +429,10 @@ class MavenSourceClassifier:
                                     elif rr not in mod_roots.production_resource_roots:
                                         mod_roots.production_resource_roots.append(rr)
 
+            for src, out in filtered.items():
+                if out in added:
+                    mod_roots.generated_inputs[src] = out
+                    mod_roots.production_generated_roots.append(out)
             roots_out.append(mod_roots)
 
         return roots_out
@@ -449,13 +502,14 @@ class MavenSourceClassifier:
                     if not s_el.text:
                         continue
                     cand_abs = Path(s_el.text.strip())
+                    base = root_path
+                    if os.name == "nt":
+                        base = Path(_windows_maven_path(str(base)))
+                        cand_abs = Path(_windows_maven_path(str(cand_abs)))
                     try:
-                        rel = cand_abs.resolve().relative_to(root_path.resolve()).as_posix()
+                        rel = cand_abs.resolve().relative_to(base.resolve()).as_posix()
                     except Exception:
-                        try:
-                            rel = Path(os.path.relpath(cand_abs, root_path)).as_posix()
-                        except Exception:
-                            rel = _norm_rel(str(cand_abs))
+                        continue  # A root outside the snapshot is not source evidence.
                     rel = _norm_rel(rel).rstrip("/")
                     if rel and not rel.startswith(".."):
                         found_rels.append(rel)
@@ -468,12 +522,19 @@ class MavenSourceClassifier:
             if not pom_abs.is_file():
                 return False, "XML_ONLY", []
             mod_abs = pom_abs.parent
+            project_args = []
+            if os.name == "nt":
+                mod_abs = Path(_windows_maven_path(str(mod_abs)))
+                if str(mod_abs).startswith("\\\\"):
+                    # A real network share cannot be cmd.exe's current directory.
+                    project_args = ["-f", str(mod_abs / "pom.xml")]
+                    mod_abs = Path(os.environ["SystemRoot"])
             local_errors: List[str] = []
             local_method = "XML_ONLY"
             local_updated = False
 
             def _eval_expr(expr: str, with_gen: bool) -> Tuple[Optional[List[str]], str]:
-                cmd = [mvn_bin, "-o", "-B", "-N"]
+                cmd = [mvn_bin, "-o", "-B", "-N", *project_args]
                 if with_gen:
                     cmd.extend(["generate-sources", "generate-test-sources"])
                 cmd.extend(["help:evaluate", f"-Dexpression={expr}", "-DforceStdout", "-q"])
@@ -501,15 +562,15 @@ class MavenSourceClassifier:
                             except Exception:
                                 proc_p.kill()
                             return None, f"Maven help:evaluate timed out after {timeout_seconds}s"
-                        if rc == 0 and ("<list>" in (out_s or "") or "<strings>" in (out_s or "")):
-                            return _parse_strings_xml(out_s, mod_abs), ""
-                        return None, ((err_s or out_s or f"exit {rc}").strip())[:220]
-
-                    proc = subprocess.run(cmd, cwd=mod_abs, capture_output=True, text=True, timeout=timeout_seconds)
+                        proc = subprocess.CompletedProcess(cmd, rc, out_s, err_s)
+                    else:
+                        proc = subprocess.run(cmd, cwd=mod_abs, capture_output=True, text=True, timeout=timeout_seconds)
                     if proc.returncode == 0 and ("<list>" in (proc.stdout or "") or "<strings>" in (proc.stdout or "")):
                         return _parse_strings_xml(proc.stdout, mod_abs), ""
-                    err_txt = (proc.stderr or proc.stdout or f"exit {proc.returncode}").strip()
-                    return None, err_txt[:220]
+                    output = f"{proc.stdout or ''}\n{proc.stderr or ''}"
+                    errors = [line for line in output.splitlines() if "[ERROR]" in line or "[FATAL]" in line]
+                    err_txt = " ".join(errors) or output.strip() or f"exit {proc.returncode}"
+                    return None, err_txt[:650]
                 except Exception as exc:
                     return None, str(exc)[:220]
 
@@ -521,6 +582,7 @@ class MavenSourceClassifier:
                         "offline mode",
                         "has not been downloaded",
                         "non-resolvable parent pom",
+                        "non-resolvable import pom",
                         "could not find artifact",
                         "pluginresolutionexception",
                     )
@@ -592,7 +654,8 @@ class MavenSourceClassifier:
                 and errs0
                 and any(
                     tok in errs0[0].lower()
-                    for tok in ("offline mode", "has not been downloaded", "non-resolvable parent pom", "pluginresolutionexception", "timed out")
+                    for tok in ("offline mode", "has not been downloaded", "non-resolvable parent pom",
+                                "non-resolvable import pom", "pluginresolutionexception", "timed out")
                 )
             )
             if not fatal_probe:
@@ -624,7 +687,15 @@ class MavenSourceClassifier:
         # Pre-index roots longest-first so nested custom roots win over parent directories
         root_rules: List[Tuple[str, str, str]] = []  # (root_prefix_lower, category, owner_pom)
         unresolved_exprs: List[str] = []
+        templates = {}
+        inventory = {_norm_rel(p) for p in all_files}
         for mr in module_roots:
+            for src, out in mr.generated_inputs.items():
+                for name in inventory:
+                    if name.startswith(src + "/") and name.endswith(".java"):
+                        templates[name] = (src, mr.pom_path)
+                        if out + name[len(src):] not in inventory:
+                            unresolved_exprs.append("missing filtered output for " + name)
             unresolved_exprs.extend(mr.unresolved_root_expressions)
             for r in mr.test_generated_roots:
                 root_rules.append((r.lower().rstrip("/"), "TEST_GENERATED", mr.pom_path))
@@ -691,6 +762,11 @@ class MavenSourceClassifier:
                 )
             )
 
+            if rel in templates:
+                src, pom = templates[rel]
+                per_file_classification[rel] = dict(category="PRODUCTION_GENERATED_INPUT", root=src,
+                                                    pom=pom, is_production=False)
+                continue
             if matched is not None:
                 root_p, cat, owner_pom = matched
                 if cat == "TEST_SOURCE" or cat == "TEST_GENERATED":
@@ -774,6 +850,7 @@ class MavenSourceClassifier:
             "manifests": manifests,
             "production_java_files": production_java_files,
             "generated_java_files": generated_java_files,
+            "generated_input_java_files": sorted(templates),
             "test_java_files": test_java_files,
             "resource_files": resource_files,
             "test_resource_files": test_resource_files,

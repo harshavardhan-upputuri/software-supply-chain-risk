@@ -1,0 +1,7 @@
+{
+  "project": "pulsar.json",
+  "launcher": "bin/pulsar",
+  "commands": ["zookeeper","global-zookeeper","configuration-store"],
+  "runtime_groups": ["org.apache.zookeeper","org.apache.yetus","org.eclipse.jetty","javax.servlet","io.netty","org.slf4j","io.dropwizard.metrics","com.fasterxml.jackson.core","org.xerial.snappy","commons-io"],
+  "checkpoints": ["<org.apache.zookeeper.server.admin.AdminServerFactory: org.apache.zookeeper.server.admin.AdminServer createAdminServer()>","<org.apache.zookeeper.server.admin.JettyAdminServer: void start()>"]
+}

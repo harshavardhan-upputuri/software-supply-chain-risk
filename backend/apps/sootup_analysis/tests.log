@@ -1,0 +1,54 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+
+Found 5 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: corsheaders, messages, rest_framework, sootup_analysis, staticfiles
+  Apply all migrations: admin, auth, contenttypes, dependency_graph, reachability_analysis, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying auth.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying dependency_graph.0001_initial... OK
+  Applying dependency_graph.0002_packagevulnerabilitycache_vulnerabilityfinding... OK
+  Applying dependency_graph.0003_project_is_benchmark_project_run_metrics_and_more... OK
+  Applying dependency_graph.0004_backfill_vex_bench... OK
+  Applying dependency_graph.0005_remove_projectgraph_ml_features_and_more... OK
+  Applying reachability_analysis.0001_initial... OK
+  Applying reachability_analysis.0002_cvereachabilityfinding_call_chain_and_more... OK
+  Applying reachability_analysis.0003_projectreachabilityreport_dead_code_pruned_cves_and_more... OK
+  Applying reachability_analysis.0004_cvereachabilityfinding_layer1_metadata... OK
+  Applying reachability_analysis.0005_cvereachabilityfinding_layer2_metadata... OK
+  Applying reachability_analysis.0006_projectreachabilityreport_commit_sha_and_more... OK
+test_existing_endpoints (apps.sootup_analysis.tests.PlexusTests.test_existing_endpoints) ... ok
+test_failure_contract (apps.sootup_analysis.tests.PlexusTests.test_failure_contract) ... ok
+test_metadata (apps.sootup_analysis.tests.PlexusTests.test_metadata) ... ok
+test_permissions_and_input (apps.sootup_analysis.tests.PlexusTests.test_permissions_and_input) ... ok
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+{"project_id": 1, "repository": "https://github.com/codehaus-plexus/plexus-archiver", "release": "org.codehaus.plexus:plexus-archiver:4.7.1", "cve": "CVE-2023-42503", "dependency": "org.apache.commons:commons-compress:1.23.0", "entry_point": "<org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.ArchiveEntry)>", "vulnerable_method": "<org.apache.commons.compress.archivers.tar.TarArchiveEntry: java.time.Instant parseInstantFromDecimalSeconds(java.lang.String)>", "evidence": {"advisory": "https://nvd.nist.gov/vuln/detail/CVE-2023-42503", "verification": "javap -p -c: 1.23.0 directly constructs BigDecimal. 1.24.0 validates PAX timestamp length and format first."}, "classification": "REACHABLE", "reason": "VERIFIED_PATH", "call_path": ["<org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.ArchiveEntry)>", "<org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.tar.TarArchiveEntry)>", "<org.codehaus.plexus.archiver.tar.TarFile: java.io.InputStream getInputStream(org.apache.commons.compress.archivers.tar.TarArchiveEntry,org.apache.commons.compress.archivers.tar.TarArchiveEntry)>", "<org.codehaus.plexus.archiver.tar.TarFile: boolean findEntry(org.apache.commons.compress.archivers.tar.TarArchiveEntry,org.apache.commons.compress.archivers.tar.TarArchiveEntry)>", "<org.apache.commons.compress.archivers.tar.TarArchiveInputStream: org.apache.commons.compress.archivers.tar.TarArchiveEntry getNextTarEntry()>", "<org.apache.commons.compress.archivers.tar.TarArchiveInputStream: void applyPaxHeadersToCurrentEntry(java.util.Map,java.util.List)>", "<org.apache.commons.compress.archivers.tar.TarArchiveEntry: void updateEntryFromPaxHeaders(java.util.Map)>", "<org.apache.commons.compress.archivers.tar.TarArchiveEntry: void processPaxHeader(java.lang.String,java.lang.String,java.util.Map)>", "<org.apache.commons.compress.archivers.tar.TarArchiveEntry: java.time.Instant parseInstantFromDecimalSeconds(java.lang.String)>"], "caller_lines": [123, 148, 168, 201, 509, 244, 2034, 1691], "diagnostics": {"graph_complete": false, "scope": "COMPILE_CLASSPATH_WITHOUT_JDK", "nodes": 366, "calls": 986, "unresolved_classes": ["com.github.luben.zstd.ZstdInputStream", "java.io.BufferedInputStream", "java.io.ByteArrayInputStream", "java.io.ByteArrayOutputStream", "java.io.EOFException", "java.io.File", "java.io.FilterInputStream", "java.io.IOException", "java.io.InputStream", "java.io.OutputStream", "java.io.UncheckedIOException", "java.lang.AssertionError", "java.lang.Class", "java.lang.ClassLoader", "java.lang.IllegalArgumentException", "java.lang.IndexOutOfBoundsException", "java.lang.Integer", "java.lang.Long", "java.lang.Math", "java.lang.NullPointerException", "java.lang.Object", "java.lang.RuntimeException", "java.lang.String", "java.lang.StringBuilder", "java.lang.System", "java.lang.ThreadLocal", "java.lang.ref.SoftReference", "java.lang.reflect.Field", "java.math.BigDecimal", "java.math.BigInteger", "java.nio.ByteBuffer", "java.nio.ByteOrder", "java.nio.CharBuffer", "java.nio.charset.Charset", "java.nio.charset.CharsetDecoder", "java.nio.file.Files", "java.nio.file.attribute.FileTime", "java.time.Instant", "java.util.ArrayList", "java.util.Arrays", "java.util.Collections", "java.util.Comparator", "java.util.HashMap", "java.util.Iterator", "java.util.List", "java.util.Map", "java.util.Map$Entry", "java.util.Objects", "java.util.Set", "java.util.concurrent.TimeUnit", "java.util.stream.Collectors", "java.util.stream.Stream", "java.util.zip.GZIPInputStream", "java.util.zip.ZipEntry", "org.tukaani.xz.SingleXZInputStream", "org.tukaani.xz.XZInputStream", "sun.misc.Unsafe"], "missing_methods": ["<org.apache.commons.compress.archivers.tar.TarArchiveInputStream: int read(byte[])>"], "unresolved_class_count": 57, "unresolved_method_count": 1}, "graph_ms": 6087, "analysis_ms": 8538, "elapsed_ms": 9988.28}
+{"project_id": 1, "repository": "https://github.com/codehaus-plexus/plexus-archiver", "release": "org.codehaus.plexus:plexus-archiver:4.7.1", "cve": "CVE-2023-42503", "dependency": "org.apache.commons:commons-compress:1.23.0", "entry_point": "<org.codehaus.plexus.archiver.tar.TarFile: void close()>", "vulnerable_method": "<org.apache.commons.compress.archivers.tar.TarArchiveEntry: java.time.Instant parseInstantFromDecimalSeconds(java.lang.String)>", "evidence": {"advisory": "https://nvd.nist.gov/vuln/detail/CVE-2023-42503", "verification": "javap -p -c: 1.23.0 directly constructs BigDecimal. 1.24.0 validates PAX timestamp length and format first."}, "classification": "UNVERIFIED", "reason": "NO_PATH", "call_path": [], "caller_lines": [], "diagnostics": {"graph_complete": false, "scope": "COMPILE_CLASSPATH_WITHOUT_JDK", "nodes": 6, "calls": 6, "unresolved_classes": ["java.io.InputStream", "java.util.Iterator", "java.util.List"], "missing_methods": [], "unresolved_class_count": 3, "unresolved_method_count": 0}, "graph_ms": 2586, "analysis_ms": 4804, "elapsed_ms": 6486.72}
+test_real_worker (apps.sootup_analysis.tests.PlexusTests.test_real_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 19.564s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+

@@ -444,6 +444,7 @@ class MavenProjectResolution:
     resolution_method: str
     resolution_mode: str
     resolution_completeness: str  # COMPLETE, PARTIAL, FAILED
+    module_trees: Dict[str, Dict[str, Any]] = field(default_factory=dict, repr=False, init=False)
     maven_version: Optional[str] = None
     java_version: Optional[str] = None
     active_profiles: List[str] = field(default_factory=list)
@@ -1204,9 +1205,9 @@ class MavenDependencyResolver:
             )
         )
 
-        if cli_tree_ok and all_modules_eff_ok and no_structural_gaps:
+        if cli_tree_ok and all_modules_eff_ok:
             resolution_method = "MAVEN_CLI_TREE"
-            resolution_completeness = "COMPLETE"
+            resolution_completeness = "COMPLETE" if no_structural_gaps else "PARTIAL"
         elif all_modules_eff_ok and no_structural_gaps and not any_direct_deps:
             # Maven effective-pom authoritatively proved zero active <dependencies> across all modules
             resolution_method = "MAVEN_CLI_EFFECTIVE_POM"
@@ -1231,10 +1232,31 @@ class MavenDependencyResolver:
         # Deduplicate completeness issues preserving order
         dedup_issues = list(dict.fromkeys(completeness_issues))
 
+        def compiler_target(model):
+            root = cli_eff_poms.get(model.source_pom)
+            plugins = _child(_child(root, "build"), "plugins")
+            config = execution = None
+            for plugin in _children(plugins, "plugin"):
+                if _child_text(plugin, "artifactId") != "maven-compiler-plugin":
+                    continue
+                config = _child(plugin, "configuration")
+                for item in _children(_child(plugin, "executions"), "execution"):
+                    if _child_text(item, "id") == "default-compile":
+                        execution = _child(item, "configuration")
+            for name in ("release", "target"):
+                value = (_child_text(execution, name) or _child_text(config, name)
+                         or model.properties.get("maven.compiler." + name))
+                if value:
+                    value, unresolved = _interpolate_str(value, model.properties)
+                    value = value.removeprefix("1.")
+                    return int(value) if not unresolved and value.isdecimal() else -1
+            return None
+
         modules_summary = [
             {
                 "source_pom": m.source_pom,
                 "module": m.module_coord,
+                "java_target": compiler_target(m),
                 "packaging": m.packaging,
                 "effective_pom_used": m.effective_pom_used,
                 "direct_dependencies_count": len(m.direct_deps),
@@ -1244,7 +1266,7 @@ class MavenDependencyResolver:
             for m in module_models.values()
         ]
 
-        return MavenProjectResolution(
+        result = MavenProjectResolution(
             resolution_method=resolution_method,
             resolution_mode=resolution_mode,
             resolution_completeness=resolution_completeness,
@@ -1272,6 +1294,13 @@ class MavenDependencyResolver:
             profile_conditional_dependencies=profile_cond_only,
             has_clean_direct_models=has_clean_direct_models,
         )
+        if cli_tree_ok:
+            for model in module_models.values():
+                matches = [t for t in cli_tree_roots if
+                           ":".join(t[k] for k in ("group_id", "artifact_id", "version")) == model.module_coord]
+                if model.effective_pom_used and len(matches) == 1:
+                    result.module_trees[model.source_pom] = matches[0]
+        return result
 
     # ------------------------------------------------------------------
     # Maven CLI execution
@@ -1423,6 +1452,13 @@ class MavenDependencyResolver:
                         combined_t = f"{proc_t.stdout or ''}\n{proc_t.stderr or ''}"
                         extracted_tree_text = self._extract_tree_blocks_from_stdout(proc_t.stdout or "")
                         parsed_roots = self._parse_dependency_tree_text(extracted_tree_text) if extracted_tree_text else []
+                        # A successful reactor invocation can still yield only a
+                        # subset of the expected module trees. Never infer absence
+                        # from that subset, even when Maven returned zero.
+                        missing = self._missing_tree_modules(root_eff_map, parsed_roots)
+                        if missing:
+                            tree_ok = False
+                            issues.append("Missing dependency tree for: " + ", ".join(missing))
                         tree_warnings = self._extract_tree_warning_gaps(combined_t)
                         if tree_warnings:
                             tree_missing_poms.extend(tree_warnings)
@@ -1472,6 +1508,13 @@ class MavenDependencyResolver:
             "missing_poms": list(dict.fromkeys(tree_missing_poms)),
             "issues": issues,
         }
+
+    @staticmethod
+    def _missing_tree_modules(effective, trees):
+        observed = {(t["group_id"], t["artifact_id"], t["version"]) for t in trees if t["nodes"]}
+        return sorted(path for path, pom in effective.items()
+                      if _children(_child(pom, "dependencies"), "dependency")
+                      and tuple(_child_text(pom, k) for k in ("groupId", "artifactId", "version")) not in observed)
 
     @staticmethod
     def _extract_tree_warning_gaps(output: str) -> List[str]:

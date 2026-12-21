@@ -598,6 +598,9 @@ class MavenPackageResolver:
         self.repositories = list(repositories or [])
         self.timeout_seconds = timeout_seconds
         self._jar_cache: Dict[Path, Dict[str, Any]] = {}
+        # One resolver per project. Recheck local files on every lookup,
+        # but do not launch a second 90s Maven process for the same miss.
+        self._download_failures = {}
         self._resolved_cache: Dict[Tuple[str, str, str, str, str], MavenPackageMapping] = {}
 
     @staticmethod
@@ -1031,7 +1034,7 @@ class MavenPackageResolver:
         dtype = dep_type or parsed["dep_type"] or "jar"
 
         ga_key = f"{gid}:{aid}".lower() if gid and aid else package_name.strip().lower()
-        cache_key = (gid.lower(), aid.lower(), ver, clf.lower(), dtype.lower())
+        cache_key = (gid, aid, ver, clf, dtype.lower())
         # Reuse cached mapping only if caller supplied no new OSV raw_data or shade relocations
         if cache_key in self._resolved_cache and not raw_data and not pom_relocations:
             return self._resolved_cache[cache_key]
@@ -1065,7 +1068,12 @@ class MavenPackageResolver:
             mapping.artifact_resolution_status = "NON_ARCHIVE_TYPE"
             mapping.resolution_failures.append(f"Unsupported Maven packaging type '{dtype}' for JAR inspection.")
         elif self.allow_maven_download and gid and aid and ver:
-            dl_path, dl_err = self._try_maven_resolve_uncached_jar(gid, aid, ver, clf, dtype)
+            if cache_key in self._download_failures:
+                dl_path, dl_err = None, self._download_failures[cache_key]
+            else:
+                dl_path, dl_err = self._try_maven_resolve_uncached_jar(gid, aid, ver, clf, dtype)
+                if dl_path is None:
+                    self._download_failures[cache_key] = dl_err
             if dl_path is not None:
                 jar_path = dl_path
                 mapping.artifact_resolution_status = "MAVEN_DOWNLOADED"

@@ -1,0 +1,2526 @@
+{
+  "schema": 2,
+  "revision": "137df29f85798b00de75460a1acb91c7bc25453f",
+  "module": "org.apache.pulsar:pulsar-server-distribution:4.1.0-SNAPSHOT",
+  "module_path": "distribution/server",
+  "label": "Pulsar :: Distribution :: Server 4.1.0-SNAPSHOT",
+  "source_sha256": "83c2ee6ed9957db69d5241b4eb2f17bb077da0cdef3d4605793153637971468f",
+  "live_resolution": false,
+  "limit": null,
+  "seed": "0",
+  "tree_sha256": "7ce5b3780a38f8f63137107dc3c58daf1010e2023dce0854e5324372a0e8bb5e",
+  "export_sha256": "d1c30176938180a52226bb0a35a7c4a245c9b9ae4fb4fa229eb258bf1b9802d0",
+  "tasks_sha256": "06c58010defd28a3165598072b36fd56e986bc4c39c91f3c0095dc82b2800ddf",
+  "build_record_sha256": null,
+  "classpath": {
+    "commons-codec:commons-codec:1.15": "b3e9f6d63a790109bf0d056611fbed1cf69055826defeb9894a71369d246ed63",
+    "org.apache.commons:commons-collections4:4.4": "1df8b9430b5c8ed143d7815e403e33ef5371b2400aadbe9bda0883762e0846d1",
+    "org.apache.commons:commons-lang3:3.11": "4ee380259c068d1dbe9e84ab52186f2acd65de067ec09beff731fca1697fdb16",
+    "org.slf4j:slf4j-api:2.0.13": "e7c2a48e8515ba1f49fa637d57b4e2f590b3f5bd97407ac699c3aa5efb1204a9",
+    "io.netty:netty-transport:4.1.113.Final": "cb8b97ff77d7c5f1c591c84d2dee3389a0eaa63a3137b7b8c0c64e1dbada6688",
+    "com.google.protobuf:protobuf-java:3.25.5": "8540247fad9e06baefa8fb45eb313802d019f485f14300e0f9d6b556ed88e753",
+    "io.netty:netty-codec-socks:4.1.113.Final": "d871bfd5d9c648b640fa26fbe4bab82d05583f6f359f5428995cd4b91d3407cb",
+    "io.netty:netty-resolver-dns-classes-macos:4.1.113.Final": "a8ddb30f42d73a97914b5722697245ec80459f0c42d7d3e74793ee976e5c44d0",
+    "io.netty:netty-resolver-dns-native-macos:osx-x86_64:4.1.113.Final": "b7d7315be26491d9c2a6b84f197f893fde82d8d66afe11257c262956c0531bf8",
+    "net.jcip:jcip-annotations:1.0": "be5805392060c71474bf6c9a67a099471274d30b83eef84bfc4e0889a4f1dcc0",
+    "io.dropwizard.metrics:metrics-jmx:4.1.12.1": "527ad5ebd3162f102075cf1b96e760dd2eeda2ae2e9f25061793119066dd9c43",
+    "org.apache.curator:curator-recipes:5.1.0": "b027a5f661808d9b72a77fde34429225b51e3dd19ab2b171ccc4a9fde7f569c1",
+    "org.apache.curator:curator-framework:5.1.0": "9272468a46f88757d21a523f492560ca39716757d5c4cbabc9710adb933fa79f",
+    "org.apache.curator:curator-client:5.1.0": "76b4eb2cea4f710552283ef7a11a37972d88e414e00658cd59ea7302b7669995",
+    "com.google.auth:google-auth-library-oauth2-http:1.4.0": "bbf99bba3394c699c48b2e67257dfa96b84c6ee54c348bd426c94207b84254ba",
+    "com.google.http-client:google-http-client:1.41.0": "4a42d2c383373bf61c798f1882745989b9836bb032a8a4019890ecb6cd903ef3",
+    "io.opencensus:opencensus-api:0.28.0": "0c1723f3f6d3061323845ce8b88b35fdda500812e0a75b8eb5fcc4ad8c871a95",
+    "io.opencensus:opencensus-contrib-http-util:0.28.0": "49c3db2a29f1fdb2f73928cbea969bd1d40fab7cc5bb6273022babd96f7a789b",
+    "com.google.http-client:google-http-client-gson:1.41.0": "18766d1bbeb6d363763ef725bc82ed3c8c45f88eadbf149965e6e8c8d9b70d9f",
+    "javax.servlet:javax.servlet-api:3.1.0": "af456b2dd41c4e82cf54f3e743bc678973d9fe35bd4d3071fa05c7e5333b8482",
+    "io.jsonwebtoken:jjwt-impl:0.11.1": "bcc7be8c93ace868d3e6f3c8d37602aa5629a73b67cdc9671a96267f28b368a4",
+    "io.jsonwebtoken:jjwt-api:0.11.1": "47e5b5d7996f5d5617997bd80f93ae217b1e640ef41deddddcd8612c749c739b",
+    "io.jsonwebtoken:jjwt-jackson:0.11.1": "29cd28683ea32bd0fb7c717e69bb2ec383baf3a67423e0f0af341d6622b1d961",
+    "org.eclipse.jetty:jetty-server:9.4.56.v20240826": "afb44ddcd73a6f31f518af69c4ca6af0f0d43a8f3bf67b842ff954891ca77e65",
+    "org.eclipse.jetty:jetty-http:9.4.56.v20240826": "203bb49644f2be0aea6a6adb320e64808156588b854ff231a756f65847fcd493",
+    "org.eclipse.jetty:jetty-io:9.4.56.v20240826": "62a3f852e56e3fff74705bd84dbaa4f5fc5dd2182c980042c35731bcaceac287",
+    "org.eclipse.jetty:jetty-alpn-conscrypt-server:9.4.56.v20240826": "a41cc3d45e8afe7d046db8eb967933d37c23cd5f229c3a6be67e340c8a92a6ef",
+    "org.eclipse.jetty:jetty-alpn-server:9.4.56.v20240826": "b88f278ac88a08afb1beb9ed0566373f3cb623cead34af924cab4f2fd3c8262c",
+    "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826": "6761b175f9ce2efad5cdfe5952dee6b9ee673739a9d758f3a7abba5b8403757e",
+    "org.eclipse.jetty:jetty-security:9.4.56.v20240826": "df7bb3cac6279d20e22add135b7046bfebdf158ced6b5454ccd70096bd22deb4",
+    "org.eclipse.jetty:jetty-util-ajax:9.4.56.v20240826": "cfb248aab6fbb4e5acfe4beed6a694471713d9ad4107d8f10ed9d59b9c254fed",
+    "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826": "d6556e7285ba45a58d1a7a2731b18376e62937d32fd3bf916d99c19141a0fd49",
+    "org.eclipse.jetty:jetty-continuation:9.4.56.v20240826": "9c477faa5b4a7abf10f7553f5f93e79063470eb53b1ea28f223077d68041b24b",
+    "org.eclipse.jetty:jetty-util:9.4.56.v20240826": "08d10469827064960b00807963a0d221f1b706054c4559bca9c74c92f8906aaa",
+    "org.glassfish.hk2:osgi-resource-locator:1.0.3": "aab5d7849f7cfcda2cc7c541ba1bd365151d42276f151c825387245dfde3dd74",
+    "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6": "4cea299c846c8a6e6470cbfc2f7c391bc29b9caa2f9264ac1064ba91691f4adf",
+    "jakarta.annotation:jakarta.annotation-api:1.3.5": "85fb03fc054cdf4efca8efd9b6712bbb418e1ab98241c4539c8585bbc23e1b8a",
+    "org.glassfish.hk2.external:jakarta.inject:2.6.1": "5e88c123b3e41bca788b2683118867d9b6dec714247ea91c588aed46a36ee24f",
+    "jakarta.validation:jakarta.validation-api:2.0.2": "b42d42428f3d922c892a909fa043287d577c0c5b165ad9b7d568cebf87fc9ea4",
+    "com.fasterxml.jackson.core:jackson-annotations:2.17.2": "873a606e23507969f9bbbea939d5e19274a88775ea5a169ba7e2d795aa5156e1",
+    "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3": "c04539f472e9a6dd0c7685ea82d677282269ab8e7baca2e14500e381e0c6cec5",
+    "org.glassfish.hk2:hk2-locator:2.6.1": "febc668deb9f2000c76bd4918d8086c0a4c74d07bd0c60486b72c6bd38b62874",
+    "org.glassfish.hk2.external:aopalliance-repackaged:2.6.1": "bad77f9278d753406360af9e4747bd9b3161554ea9cd3d62411a0ae1f2c141fd",
+    "org.glassfish.hk2:hk2-api:2.6.1": "c2cb80a01e58440ae57d5ee59af4d4d94e5180e04aff112b0cb611c07d61e773",
+    "org.glassfish.hk2:hk2-utils:2.6.1": "30727f79086452fdefdab08451d982c2082aa239d9f75cdeb1ba271e3c887036",
+    "javax.validation:validation-api:1.1.0.Final": "f39d7ba7253e35f5ac48081ec1bc28c5df9b32ac4b7db20853e5a8e76bf7b0ed",
+    "org.slf4j:jcl-over-slf4j:2.0.13": "c53560fa3a0837964207dd1f7835d0e6cea0835bd110e94696f2dc65f27e6f5a",
+    "com.google.guava:guava:32.1.2-jre": "bc65dea7cfd9e4dacf8419d8af0e741655857d27885bb35d943d7187fc3a8fce",
+    "com.google.guava:failureaccess:1.0.1": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26",
+    "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+    "com.google.code.findbugs:jsr305:3.0.2": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+    "org.checkerframework:checker-qual:3.33.0": "e316255bbfcd9fe50d165314b85abb2b33cb2a66a93c491db648e498a82c2de1",
+    "com.google.j2objc:j2objc-annotations:1.3": "21af30c92267bd6122c0e0b4d20cccb6641a37eaf956c6540ec471d584e64a7b",
+    "io.prometheus:simpleclient:0.16.0": "22c374f237f7bc4fdb1f0ec2da379c0ba00e69ad2ffe8b6ade543d73062d377f",
+    "io.prometheus:simpleclient_tracer_otel:0.16.0": "a2a84c59bef3796bb7f9c6f2ae8b7de8b905313ef28180ac3de7ff61dd68df3f",
+    "io.prometheus:simpleclient_tracer_common:0.16.0": "e84a784ac8e24f182ee62da80b6b5c8140774b75bfa4bf9cc3d3b8390db625f6",
+    "io.prometheus:simpleclient_tracer_otel_agent:0.16.0": "7ad2bb40df74a772d9f5445a3d03579b49d6b37a47d5e90f6cf3f59ecf41ad06",
+    "org.hdrhistogram:HdrHistogram:2.1.9": "95d40913be28dfd439cefea9170c40898ea84f11f25e6ff8de50339b8a7b5e3e",
+    "com.google.code.gson:gson:2.8.9": "d3999291855de495c94c743761b8ab5176cfeabe281a5ab0d8e8d45326fd703e",
+    "com.github.zafarkhaja:java-semver:0.9.0": "2218c73b40f9af98b570d084420c1b4a81332297bd7fc27ddd552e903be8e93c",
+    "org.apache.avro:avro:1.11.4": "eeba11b77070b9aa6337d886fdf778f6695f6c4c3dcfd2a02389925c885079fa",
+    "org.apache.commons:commons-compress:1.26.0": "051aceb8bbcc62d0f5b2b8ac72c53767f9c59bfbd050151e65bef6f51c8ed9c9",
+    "javax.xml.bind:jaxb-api:2.3.1": "88b955a0df57880a26a74708bc34f74dcaf8ebf4e78843a28b50eae945732b06",
+    "com.sun.activation:javax.activation:1.2.0": "993302b16cd7056f21e779cc577d175a810bb4900ef73cd8fbf2b50f928ba9ce",
+    "com.fasterxml.jackson.module:jackson-module-parameter-names:2.17.2": "1ee5e2f3593d44726b900868c6f64d1a50636a5683d6d40427f5984a61de53c0",
+    "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2": "9b80024a9822e70b07f6bb13824c76c137c1064a1b5eb518374ab141870fdbcc",
+    "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.17.2": "aaa98d3edabf50426bd822fad1442fbdada6e470969326cbcab5c2798f1738d9",
+    "io.netty:netty-transport-native-unix-common:4.1.113.Final": "804640095390c1284a1ad537207c6d5b391cfb798a7ef976e5b238fcd9c08ea3",
+    "io.airlift:aircompressor:0.27": "fdbef3137a28f63bb0cb93487803080ede746a4ec3d421e36c6f0c305c35e5e4",
+    "io.netty:netty-codec-haproxy:4.1.113.Final": "ca58cd3bf11a0b40484c5217cea9a25e60d6fdb7da67d5f77df7314f4f303675",
+    "com.google.re2j:re2j:1.7": "4f657af51ab8bb0909bcc3eb40862d26125af8cbcf92aaaba595fed77f947bc0",
+    "org.apache.zookeeper:zookeeper:3.9.2": "07c403484808b7308529835f9ddcb5d6683a4eda5d384132c3f32d86ca282964",
+    "org.apache.zookeeper:zookeeper-jute:3.9.2": "df8c31a5f3d87a8f56a8aa03eeb35fece6a9ca2dfc4c57ee491213c7f51cc5c5",
+    "org.apache.yetus:audience-annotations:0.12.0": "ffb101fc066360ff3c77457c927fd7967fb096a6ee9e046ab7071447d8208efc",
+    "net.openhft:zero-allocation-hashing:0.16": "3bc39c640cc8314575de4ebcb1a0bca540516d3c60d49f8de7d638b09868553d",
+    "com.github.ben-manes.caffeine:caffeine:2.9.1": "fbbdb8bce0aa7140271a3a48e0b2ebfa9cec6f0e0c0ebab9031b740bd137f49a",
+    "com.google.protobuf:protobuf-java-util:3.25.5": "dacc58b2c3d2fa8d4bddc1acb881e78d6cf7c137dd78bc1d67f6aca732436a8d",
+    "org.codehaus.mojo:animal-sniffer-annotations:1.23": "9ffe526bf43a6348e9d8b33b9cd6f580a7f5eed0cf055913007eda263de974d0",
+    "io.swagger:swagger-annotations:1.6.2": "68d68a3d0b55ab68372b90f9b8d93787a8ebcc368b7c4d8d7ee5fb92d57fb11b",
+    "io.swagger:swagger-core:1.6.2": "ce829e38ec9cd7c6d676e60d08a32c165684a9bd921936ffbdef576722055163",
+    "io.swagger:swagger-models:1.6.2": "ad2d24d7687e24c80548819e8d9984ed9e9a98dcc67c336c99835246a480be05",
+    "org.eclipse.jetty:jetty-proxy:9.4.56.v20240826": "8721f548e419f64290a9e2b0b0504063dfec56a6c76a23f634e021e054b7b677",
+    "org.eclipse.jetty:jetty-client:9.4.56.v20240826": "e894bc56bbdeb8680cf084637b4df23a0fc9dcf31049ae6e68b2f2ae2cd81e1e",
+    "io.prometheus:simpleclient_common:0.16.0": "eba6ec26ce7e40cbb8725e05fb83247a9f4f44945b9e7522e3375dde67b9f059",
+    "org.asynchttpclient:async-http-client:2.12.1": "cb05127f64f14d8c196e105d8a1e02e7d0525cf7baa1952e3d0794ea9526cdfc",
+    "org.asynchttpclient:async-http-client-netty-utils:2.12.1": "0a34d74c696547fb434633b1d8cf16ede52aa88aabd15a1ade404f90b61e0227",
+    "org.reactivestreams:reactive-streams:1.0.3": "1dee0481072d19c929b623e155e14d2f6085dc011529a0a0dbefc84cf571d865",
+    "com.squareup.okhttp3:okhttp:4.9.3": "93ecd6cba19d87dccfe566ec848d91aae799e3cf16c00709358ea69bd9227219",
+    "org.jetbrains:annotations:13.0": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "io.gsonfire:gson-fire:1.8.5": "b542cc6976461524ea2afc097e6b714edade1eb50b3a65ca53644fff981cae12",
+    "org.bitbucket.b_c:jose4j:0.9.4": "9012aa4c20319d35159030c3bdecade66863030a98338bfdf73a5238849fb9d9",
+    "javax.ws.rs:javax.ws.rs-api:2.1": "1a4295889416c6972addcd425dfeeee6e6ede110e8b2dc8b49044e9b400ad5db",
+    "jline:jline:2.14.6": "97d1acaac82409be42e622d7a54d3ae9d08517e8aefdea3d2ba9791150c2f02d",
+    "org.apache.zookeeper:zookeeper-prometheus-metrics:3.9.2": "b291dca2139fac243094faf498d25dd920e5f2c398390ce6dd995bc2fb04e50d",
+    "org.apache.thrift:libthrift:0.14.2": "a10526fe196f6bb3614c85e6c0b5e04a99dfd1bb748b1997586b0d0e8426f159",
+    "commons-io:commons-io:2.14.0": "e35d1df7232568ed4b81d9a9ed94a0159b3ff6cf1915cc21eef5cb55d7b157a2",
+    "org.conscrypt:conscrypt-openjdk-uber:2.5.2": "eaf537d98e033d0f0451cd1b8cc74e02d7b55ec882da63c88060d806ba89c348",
+    "javax.websocket:javax.websocket-client-api:1.0": "0102ee41121ed7b8834f1efc6ef1a0dbaf610c1ad8f0d941ad721662b17bd27e",
+    "org.jline:jline:3.21.0": "1e7d63a2bd1c26354ca1987e55469ea4327c4a3845c10d7a7790ca9729c49c02",
+    "net.java.dev.jna:jna:5.12.1": "91a814ac4f40d60dee91d842e1a8ad874c62197984403d0e3c30d39e55cf53b3",
+    "org.apache.commons:commons-text:1.10.0": "770cd903fa7b604d1f7ef7ba17f84108667294b2b478be8ed1af3bffb4ae0018",
+    "commons-configuration:commons-configuration:1.10": "95d4e6711e88ce78992c82c25bc03c8df9ecf5a357f0de0bec72a26db3399374",
+    "commons-lang:commons-lang:2.6": "50f11b09f877c294d56f24463f47d28f929cf5044f648661c0f0cfbae9a2f49c",
+    "com.fasterxml.jackson.core:jackson-databind:2.17.2": "c04993f33c0f845342653784f14f38373d005280e6359db5f808701cfae73c0c",
+    "org.apache.logging.log4j:log4j-api:2.23.1": "92ec1fd36ab3bc09de6198d2d7c0914685c0f7127ea931acc32fd2ecdd82ea89",
+    "io.dropwizard.metrics:metrics-core:4.1.12.1": "cec34936faa625039f4e46123eccaa10a9eb9d9a40c6075830cd81330e259cf9",
+    "io.dropwizard.metrics:metrics-graphite:4.1.12.1": "93013b07514e4c2f9e05d208f859cd5937d1504f44b7f12db168f9d7a10c89c7",
+    "io.dropwizard.metrics:metrics-jvm:4.1.12.1": "1bcf3646f114de9ffa9cc746e1d5f10e80f2d7f588e5bb5780926e2e19147615",
+    "org.xerial.snappy:snappy-java:1.1.10.5": "0f3f1857ed33116583f480b4df5c0218836c47bfbc9c6221c0d73f356decf37b",
+    "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.2": "941bcd8b1381bb3b0d726fab41624fa8ece0ee7b6cf2860ad95e8157ce673376",
+    "org.yaml:snakeyaml:2.0": "880c9d896e4b74a06c549c15ca496450165d6909fa15d7e662bee8f6a66d7afa",
+    "com.fasterxml.jackson.core:jackson-core:2.17.2": "721a189241dab0525d9e858e5cb604d3ecc0ede081e2de77d6f34fa5779a5b46",
+    "io.netty:netty-common:4.1.113.Final": "c0fb22d47111cb06aac2af67fe55e2e216a49fd00e767f4acb7488b280f8c327",
+    "com.yahoo.datasketches:sketches-core:0.8.3": "b0e4858922f9ffaeedc8237bc6579da890c8946980b931b96989d0ae75bcad8e",
+    "com.yahoo.datasketches:memory:0.8.3": "44349516bd56797ec40041026b4d372a0de40dca6736fd33d92236ddf4e49a82",
+    "org.bouncycastle:bcprov-jdk18on:1.78.1": "add5915e6acfc6ab5836e1fd8a5e21c6488536a8c1f21f386eeb3bf280b702d7",
+    "net.jodah:typetools:0.5.0": "c43b35f43379dae9dacbb010cd759655e64ddcd6893af75ef55aaea26eeec73c",
+    "com.google.auth:google-auth-library-credentials:1.4.0": "6ad4416d9360a1df3a660c43493e9605416ddd4de953ffbb14dd582a591b09a1",
+    "com.google.android:annotations:4.1.1.4": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15",
+    "io.opencensus:opencensus-proto:0.2.0": "0c192d451e9dd74e98721b27d02f0e2b6bca44b51563b5dabf2e211f7a3ebf13",
+    "org.bouncycastle:bcpkix-jdk18on:1.78.1": "4b48ea084e5232b9d79ebca1887b9de037b124931807cd60710748c2aee08cc9",
+    "org.bouncycastle:bcutil-jdk18on:1.78.1": "d9fa56f97b0f761ce3bc8d9d74c5d7137a987bf5bd3abfe1003f9bafa45a1d2f",
+    "io.perfmark:perfmark-api:0.26.0": "b7d23e93a34537ce332708269a0d1404788a5b5e1949e82f5535fce51b3ea95b",
+    "io.netty:netty-buffer:4.1.113.Final": "a85c198180a8de997e8f64a62e054946a39af0708466c1bd67747d393d2feee1",
+    "io.netty:netty-handler:4.1.113.Final": "7a583c4fe5880504d1257a4a6bfe6a635cd34ffe18aab0e4caabbf17d104f172",
+    "io.netty:netty-codec:4.1.113.Final": "c7669cbeda2b5c6284627b7ffafd6f1014a96639013b26ebb9d6bcb828f76542",
+    "io.netty:netty-handler-proxy:4.1.113.Final": "78e7890ca04255785fb441c4ba7bc4954536b4aa58622fa86f6dc8b6004cca59",
+    "io.netty:netty-codec-http:4.1.113.Final": "bd5ebc6435d78d6fc96b36545d7e5ef00ec1045fd87ef367a9bc951c76400490",
+    "io.netty:netty-codec-http2:4.1.113.Final": "15e37fe28b31d92b77edb804ffe6d194bce330be194b77b3911afad03b21a07c",
+    "io.netty:netty-resolver:4.1.113.Final": "b2c110a547e7dc6e2b27017ea4ef98416d7d832d2cf40625d0273b90e61df8ab",
+    "io.netty:netty-resolver-dns:4.1.113.Final": "65c3bd4569bbe7d3d9b7b9991ac5fd2b1336d6f7a19e76fc60aa23a9bfe3b8f9",
+    "io.netty:netty-codec-dns:4.1.113.Final": "65d9690298403ada696a7cbf9ebab2106e9d6a9056ae51d5fda7c4c553d9a21a"
+  },
+  "missing": [
+    "org.apache.pulsar:pulsar-broker:4.1.0-SNAPSHOT",
+    "it.unimi.dsi:fastutil:8.5.14",
+    "org.apache.pulsar:pulsar-client-original:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-client-api:4.1.0-SNAPSHOT",
+    "io.opentelemetry:opentelemetry-api-incubator:1.41.0-alpha",
+    "io.netty:netty-resolver-dns-native-macos:osx-aarch_64:4.1.113.Final",
+    "org.apache.avro:avro-protobuf:1.11.4",
+    "org.apache.pulsar:pulsar-websocket:4.1.0-SNAPSHOT",
+    "org.eclipse.jetty.websocket:websocket-api:9.4.56.v20240826",
+    "org.eclipse.jetty.websocket:websocket-server:9.4.56.v20240826",
+    "org.eclipse.jetty.websocket:websocket-common:9.4.56.v20240826",
+    "org.eclipse.jetty.websocket:websocket-servlet:9.4.56.v20240826",
+    "org.apache.pulsar:pulsar-client-admin-original:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-cli-utils:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:managed-ledger:4.1.0-SNAPSHOT",
+    "org.apache.bookkeeper.stats:codahale-metrics-provider:4.17.1",
+    "org.apache.bookkeeper:stream-storage-server:4.17.1",
+    "org.apache.bookkeeper:stream-storage-service-impl:4.17.1",
+    "org.apache.bookkeeper:stream-storage-service-api:4.17.1",
+    "org.apache.bookkeeper:stream-storage-proto:4.17.1",
+    "org.apache.bookkeeper:stream-storage-java-client-base:4.17.1",
+    "org.apache.bookkeeper:stream-storage-api:4.17.1",
+    "org.apache.bookkeeper:statelib:4.17.1",
+    "org.apache.bookkeeper:stream-storage-common:4.17.1",
+    "org.apache.distributedlog:distributedlog-core:tests:4.17.1",
+    "org.apache.bookkeeper:stream-storage-java-client:4.17.1",
+    "org.apache.bookkeeper:bookkeeper-tools-framework:4.17.1",
+    "org.apache.pulsar:pulsar-broker-common:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-transaction-common:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-opentelemetry:4.1.0-SNAPSHOT",
+    "io.opentelemetry.instrumentation:opentelemetry-resources:1.33.6-alpha",
+    "io.opentelemetry.instrumentation:opentelemetry-instrumentation-api:1.33.6",
+    "io.opentelemetry.instrumentation:opentelemetry-instrumentation-api-semconv:1.33.6-alpha",
+    "io.opentelemetry.semconv:opentelemetry-semconv:1.28.0-alpha",
+    "io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry-java17:1.33.6-alpha",
+    "io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry-java8:1.33.6-alpha",
+    "org.apache.pulsar:pulsar-client-messagecrypto-bc:4.1.0-SNAPSHOT",
+    "org.glassfish.jersey.core:jersey-server:2.42",
+    "org.glassfish.jersey.core:jersey-common:2.42",
+    "org.glassfish.jersey.containers:jersey-container-servlet-core:2.42",
+    "org.glassfish.jersey.containers:jersey-container-servlet:2.42",
+    "org.glassfish.jersey.media:jersey-media-json-jackson:2.42",
+    "org.glassfish.jersey.ext:jersey-entity-filtering:2.42",
+    "com.fasterxml.jackson.module:jackson-module-jaxb-annotations:2.17.2",
+    "jakarta.activation:jakarta.activation-api:1.2.2",
+    "com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:2.17.2",
+    "com.fasterxml.jackson.jaxrs:jackson-jaxrs-base:2.17.2",
+    "org.glassfish.jersey.inject:jersey-hk2:2.42",
+    "com.fasterxml.jackson.module:jackson-module-jsonSchema:2.17.2",
+    "com.google.errorprone:error_prone_annotations:2.24.0",
+    "info.picocli:picocli:4.7.5",
+    "io.prometheus:simpleclient_jetty:0.16.0",
+    "io.prometheus:simpleclient_hotspot:0.16.0",
+    "io.prometheus:simpleclient_caffeine:0.16.0",
+    "com.carrotsearch:hppc:0.9.1",
+    "org.roaringbitmap:RoaringBitmap:1.2.0",
+    "com.github.oshi:oshi-core-java11:6.4.0",
+    "net.java.dev.jna:jna-jpms:5.12.1",
+    "net.java.dev.jna:jna-platform-jpms:5.12.1",
+    "org.apache.pulsar:pulsar-transaction-coordinator:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-package-core:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-metadata:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-common:4.1.0-SNAPSHOT",
+    "io.netty.incubator:netty-incubator-transport-classes-io_uring:0.0.24.Final",
+    "com.spotify:completable-futures:0.3.6",
+    "io.streamnative.oxia:oxia-client:0.4.7",
+    "io.streamnative.oxia:oxia-client-api:0.4.7",
+    "org.apache.bookkeeper:bookkeeper-server:4.17.1",
+    "io.grpc:grpc-netty-shaded:1.56.1",
+    "org.apache.pulsar:jetcd-core-shaded:shaded:4.1.0-SNAPSHOT",
+    "dev.failsafe:failsafe:3.3.2",
+    "io.grpc:grpc-protobuf:1.56.1",
+    "com.google.api.grpc:proto-google-common-protos:2.17.0",
+    "io.grpc:grpc-protobuf-lite:1.56.1",
+    "io.grpc:grpc-stub:1.56.1",
+    "io.grpc:grpc-grpclb:1.56.1",
+    "io.grpc:grpc-util:1.60.0",
+    "org.apache.pulsar:pulsar-docs-tools:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-proxy:4.1.0-SNAPSHOT",
+    "io.prometheus:simpleclient_servlet:0.16.0",
+    "io.prometheus:simpleclient_servlet_common:0.16.0",
+    "com.github.seancfoley:ipaddress:5.5.0",
+    "org.apache.pulsar:pulsar-broker-auth-oidc:4.1.0-SNAPSHOT",
+    "com.auth0:java-jwt:4.3.0",
+    "com.auth0:jwks-rsa:0.22.0",
+    "io.kubernetes:client-java:18.0.0",
+    "io.kubernetes:client-java-api:18.0.0",
+    "com.squareup.okio:okio:3.4.0",
+    "com.squareup.okio:okio-jvm:3.4.0",
+    "org.jetbrains.kotlin:kotlin-stdlib:1.8.20",
+    "org.jetbrains.kotlin:kotlin-stdlib-common:1.8.20",
+    "com.squareup.okhttp3:logging-interceptor:4.9.3",
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.20",
+    "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.20",
+    "io.kubernetes:client-java-proto:18.0.0",
+    "org.apache.pulsar:pulsar-broker-auth-sasl:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-client-auth-sasl:4.1.0-SNAPSHOT",
+    "org.glassfish.jersey.core:jersey-client:2.42",
+    "org.apache.pulsar:pulsar-package-bookkeeper-storage:4.1.0-SNAPSHOT",
+    "org.apache.distributedlog:distributedlog-core:4.17.1",
+    "org.apache.distributedlog:distributedlog-protocol:4.17.1",
+    "org.apache.distributedlog:distributedlog-common:4.17.1",
+    "org.apache.pulsar:testmocks:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-package-filesystem-storage:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-client-tools:4.1.0-SNAPSHOT",
+    "info.picocli:picocli-shell-jline3:4.7.5",
+    "org.apache.pulsar:pulsar-client-admin-api:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-client-tools-api:4.1.0-SNAPSHOT",
+    "com.typesafe.netty:netty-reactive-streams:2.0.6",
+    "org.javassist:javassist:3.25.0-GA",
+    "org.eclipse.jetty.websocket:javax-websocket-client-impl:9.4.56.v20240826",
+    "org.eclipse.jetty.websocket:websocket-client:9.4.56.v20240826",
+    "org.apache.pulsar:pulsar-testclient:4.1.0-SNAPSHOT",
+    "commons-logging:commons-logging:1.1.1",
+    "io.opentelemetry:opentelemetry-exporter-prometheus:1.41.0-alpha",
+    "io.opentelemetry:opentelemetry-sdk-metrics:1.41.0",
+    "io.opentelemetry:opentelemetry-exporter-common:1.41.0",
+    "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure-spi:1.41.0",
+    "io.prometheus:prometheus-metrics-exporter-httpserver:1.3.1",
+    "io.prometheus:prometheus-metrics-exporter-common:1.3.1",
+    "io.prometheus:prometheus-metrics-model:1.3.1",
+    "io.prometheus:prometheus-metrics-exposition-formats:1.3.1",
+    "io.prometheus:prometheus-metrics-config:1.3.1",
+    "io.prometheus:prometheus-metrics-shaded-protobuf:1.3.1",
+    "io.opentelemetry:opentelemetry-exporter-otlp:1.41.0",
+    "io.opentelemetry:opentelemetry-sdk-trace:1.41.0",
+    "io.opentelemetry:opentelemetry-sdk-logs:1.41.0",
+    "io.opentelemetry:opentelemetry-exporter-otlp-common:1.41.0",
+    "io.opentelemetry:opentelemetry-exporter-sender-okhttp:1.41.0",
+    "io.opentelemetry:opentelemetry-sdk:1.41.0",
+    "io.opentelemetry:opentelemetry-sdk-common:1.41.0",
+    "io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:1.41.0",
+    "org.apache.logging.log4j:log4j-core:2.23.1",
+    "org.apache.logging.log4j:log4j-web:2.23.1",
+    "org.apache.logging.log4j:log4j-slf4j2-impl:2.23.1",
+    "org.apache.bookkeeper.stats:prometheus-metrics-provider:4.17.1",
+    "org.apache.bookkeeper.stats:bookkeeper-stats-api:4.17.1",
+    "io.prometheus:simpleclient_log4j2:0.16.0",
+    "org.apache.pulsar:bouncy-castle-bc:pkg:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-functions-worker:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-functions-runtime:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-functions-instance:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-functions-utils:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-config-validation:4.1.0-SNAPSHOT",
+    "org.zeroturnaround:zt-zip:1.17",
+    "org.apache.pulsar:pulsar-io-core:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-functions-api:4.1.0-SNAPSHOT",
+    "io.prometheus:simpleclient_httpserver:0.16.0",
+    "io.prometheus.jmx:collector:0.16.1",
+    "org.apache.pulsar:pulsar-functions-secrets:4.1.0-SNAPSHOT",
+    "org.apache.pulsar:pulsar-functions-proto:4.1.0-SNAPSHOT",
+    "org.glassfish.jersey.media:jersey-media-multipart:2.42",
+    "org.jvnet.mimepull:mimepull:1.9.15",
+    "org.apache.pulsar:pulsar-functions-local-runner-original:4.1.0-SNAPSHOT",
+    "io.grpc:grpc-all:1.56.1",
+    "io.grpc:grpc-api:1.56.1",
+    "io.grpc:grpc-auth:1.56.1",
+    "io.grpc:grpc-context:1.56.1",
+    "io.grpc:grpc-core:1.56.1",
+    "io.grpc:grpc-rls:1.56.1",
+    "com.google.auto.value:auto-value-annotations:1.10.1",
+    "io.grpc:grpc-services:1.56.1",
+    "io.grpc:grpc-servlet:1.56.1",
+    "io.grpc:grpc-servlet-jakarta:1.56.1",
+    "io.grpc:grpc-xds:1.56.1",
+    "io.grpc:grpc-alts:1.56.1",
+    "org.apache.bookkeeper.http:vertx-http-server:4.17.1",
+    "org.apache.bookkeeper.http:http-server:4.17.1",
+    "io.vertx:vertx-core:4.5.10",
+    "io.vertx:vertx-web:4.5.10",
+    "io.vertx:vertx-web-common:4.5.10",
+    "io.vertx:vertx-auth-common:4.5.10",
+    "io.vertx:vertx-bridge-common:4.5.10"
+  ],
+  "tasks": {
+    "apache-pulsar-137df29-CVE-2024-51504": {
+      "exported": 2,
+      "excluded": [],
+      "eligible": [
+        {
+          "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+          "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+          "confirmation": [
+            "UNCONFIRMED_DIFF_ONLY"
+          ],
+          "observed_owners": [
+            "org.apache.zookeeper:zookeeper:3.9.2"
+          ]
+        },
+        {
+          "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+          "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+          "confirmation": [
+            "UNCONFIRMED_DIFF_ONLY"
+          ],
+          "observed_owners": [
+            "org.apache.zookeeper:zookeeper:3.9.2"
+          ]
+        }
+      ],
+      "application": {
+        "roots": [],
+        "skipped": 0,
+        "results": []
+      },
+      "library": {
+        "roots": [],
+        "skipped": 0,
+        "results": []
+      },
+      "dependency": {
+        "roots": [
+          "<org.apache.zookeeper.ZooKeeperMain: void main(java.lang.String[])>",
+          "<org.apache.zookeeper.server.quorum.QuorumPeerMain: void main(java.lang.String[])>"
+        ],
+        "skipped": 0,
+        "results": [
+          {
+            "root": "<org.apache.zookeeper.ZooKeeperMain: void main(java.lang.String[])>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.ZooKeeperMain: void main(java.lang.String[])>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.server.quorum.QuorumPeerMain: void main(java.lang.String[])>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.server.quorum.QuorumPeerMain: void main(java.lang.String[])>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          }
+        ]
+      },
+      "callback": {
+        "roots": [
+          "<org.apache.thrift.server.TExtensibleServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.apache.thrift.server.TExtensibleServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.apache.thrift.server.TServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.apache.thrift.server.TServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.DefaultServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.DefaultServlet: void doHead(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.DefaultServlet: void doOptions(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.DefaultServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.DefaultServlet: void doTrace(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.NoJspServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.ServletHandler$Default404Servlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.StatisticsServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlet.StatisticsServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlets.ConcatServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlets.DataRateLimitedServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+          "<org.eclipse.jetty.servlets.EventSourceServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>"
+        ],
+        "skipped": 0,
+        "results": [
+          {
+            "root": "<org.apache.thrift.server.TExtensibleServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TExtensibleServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TExtensibleServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TExtensibleServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.thrift.server.TServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.thrift:libthrift:0.14.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doHead(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doHead(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doOptions(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doOptions(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doTrace(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.DefaultServlet: void doTrace(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.NoJspServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.NoJspServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.ServletHandler$Default404Servlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.ServletHandler$Default404Servlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.StatisticsServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.StatisticsServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.StatisticsServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlet.StatisticsServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlets.ConcatServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlets.ConcatServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlets.DataRateLimitedServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlets.DataRateLimitedServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlets.EventSourceServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          },
+          {
+            "root": "<org.eclipse.jetty.servlets.EventSourceServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+            "root_owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+            "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+            "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "classpath or provenance incomplete; see issues"
+          }
+        ]
+      }
+    }
+  },
+  "tools": {
+    "runner": "2e9c967d85b753e9a8579e90a9d55bf58b82a9f7c5afe37263faa00e87032c6f",
+    "analyzer": "29694e285b4d7d6c352803c9187c9ac587b6148221c50e709dbbb045750f2db1",
+    "jdk": "8387c31dfd5b853ec8b58a0c3b08b2ad6abed2d40d1aba46d125f8a2420d1c14",
+    "jars": [
+      "d8489670850d661caa256b3c95f3f1a14e4855b217f6c76457546505c9198472",
+      "f6c63ea7fe8fbf2a029f687b3ba9d6d27cf4da6f60c38f897faff915972a1fd5",
+      "6b28d9d60e71e165d933414ea09cc8694a099eeeceaed7ed4f7d904105600dc9",
+      "9b7fe714de22a6bd8e6f3e72f55bf5516d6b80e43113853da9bb03bafa17a42e",
+      "f885be71b5c90556f5f1ad1c4f9276b29b96057c497d46666fe4ddbec3cb43c6",
+      "8cadd43ac5eb6d09de05faecca38b917a040bb9139c7edeb4cc81c740b713281",
+      "9929881f59eb6b840e86d54570c77b59ce721d104e6dfd7a40978991c2d3b41f",
+      "85b29371884ba31bb76edf22323c2c24e172c3267a67152eba3d1ccc2e041ef2",
+      "9a579b54d292ad9be171d4313fd4739c635592c2b5ac3a459bbd1049cddec6a0",
+      "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+      "e7c2a48e8515ba1f49fa637d57b4e2f590b3f5bd97407ac699c3aa5efb1204a9",
+      "dfadc3bce3101eff1452aae47d7c833fee443b47bdf9ef13311b6c7cab663ddf",
+      "8a8f81cf9b359e3f6dfa691a1e776985c061ef2f223c9b2c80753e1b458e8064",
+      "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+      "3fbc2e98f05854c3df16df9abaa955b91b15b3ecac33623208ed6424640ef0f6",
+      "f3fc8a3a0a4020706a373b00e7f57c2512dd26d1f83d28c7d38768f8682b231e",
+      "88241573467ddca44ffd4d74aa04c2bbfd11bf7c17e0c342c94c9de7a70a7c64",
+      "7b96bf3ee68949abb5bc465559ac270e0551596fa34523fddf890ec418dde13c",
+      "d3999291855de495c94c743761b8ab5176cfeabe281a5ab0d8e8d45326fd703e",
+      "9489c1c69283655ae4ce8d966969ecbedfcf7872046d071c34accd7ae3acb4de",
+      "a6cdc05a88ba12baba8b8a3b51f8f92d0ede76b7669755fa6a6ce0b5b99ded24",
+      "71dc44221c43ae89e59e42d024cce9d1dfaef844afb544ca1cdbf96a4bdf2736",
+      "1c04ab9ed8bb649fe70baa9996dae58c987da87b91ee21b82db023d98b2af59f",
+      "f877d304660ac2a142f3865badfc971dec7ed73c747c7f8d5d2f5139ca736513"
+    ]
+  },
+  "unmatched_launchers": [
+    "org.apache.bookkeeper.bookie.BookieShell",
+    "org.apache.bookkeeper.bookie.FileSystemUpgrade",
+    "org.apache.bookkeeper.replication.AutoRecoveryMain",
+    "org.apache.bookkeeper.server.Main",
+    "org.apache.bookkeeper.util.LocalBookKeeper",
+    "org.apache.pulsar.PulsarBrokerStarter",
+    "org.apache.pulsar.PulsarClusterMetadataSetup",
+    "org.apache.pulsar.PulsarClusterMetadataTeardown",
+    "org.apache.pulsar.PulsarInitialNamespaceSetup",
+    "org.apache.pulsar.PulsarStandaloneStarter",
+    "org.apache.pulsar.PulsarTransactionCoordinatorMetadataSetup",
+    "org.apache.pulsar.PulsarVersionStarter",
+    "org.apache.pulsar.admin.cli.PulsarAdminTool",
+    "org.apache.pulsar.broker.tools.BrokerTool",
+    "org.apache.pulsar.client.cli.PulsarClientTool",
+    "org.apache.pulsar.compaction.CompactorTool",
+    "org.apache.pulsar.functions.worker.FunctionWorkerStarter",
+    "org.apache.pulsar.proxy.server.ProxyServiceStarter",
+    "org.apache.pulsar.shell.PulsarShell",
+    "org.apache.pulsar.testclient.PulsarPerfTestTool",
+    "org.apache.pulsar.utils.auth.tokens.TokensCliUtils",
+    "org.apache.pulsar.websocket.service.WebSocketServiceStarter"
+  ],
+  "discovered": {
+    "application": {},
+    "library": {},
+    "dependency": {
+      "<org.apache.zookeeper.ZooKeeperMain: void main(java.lang.String[])>": {
+        "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+        "origin": "dependency",
+        "evidence": [
+          "bin/pulsar#L390"
+        ]
+      },
+      "<org.apache.zookeeper.server.quorum.QuorumPeerMain: void main(java.lang.String[])>": {
+        "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+        "origin": "dependency",
+        "evidence": [
+          "bin/pulsar#L355",
+          "bin/pulsar#L360",
+          "bin/pulsar#L365"
+        ]
+      }
+    },
+    "callback": {
+      "<org.apache.thrift.server.TExtensibleServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.apache.thrift:libthrift:0.14.2",
+        "origin": "dependency",
+        "evidence": [
+          "org.apache.thrift:libthrift:0.14.2 org.apache.thrift.server.TExtensibleServlet overrides HttpServlet.doGet (bytecode line 148)"
+        ]
+      },
+      "<org.apache.thrift.server.TExtensibleServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.apache.thrift:libthrift:0.14.2",
+        "origin": "dependency",
+        "evidence": [
+          "org.apache.thrift:libthrift:0.14.2 org.apache.thrift.server.TExtensibleServlet overrides HttpServlet.doPost (bytecode line 112)"
+        ]
+      },
+      "<org.apache.thrift.server.TServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.apache.thrift:libthrift:0.14.2",
+        "origin": "dependency",
+        "evidence": [
+          "org.apache.thrift:libthrift:0.14.2 org.apache.thrift.server.TServlet overrides HttpServlet.doGet (bytecode line 96)"
+        ]
+      },
+      "<org.apache.thrift.server.TServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.apache.thrift:libthrift:0.14.2",
+        "origin": "dependency",
+        "evidence": [
+          "org.apache.thrift:libthrift:0.14.2 org.apache.thrift.server.TServlet overrides HttpServlet.doPost (bytecode line 62)"
+        ]
+      },
+      "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+        "origin": "dependency",
+        "evidence": [
+          "org.apache.zookeeper:zookeeper:3.9.2 org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet overrides HttpServlet.doGet (bytecode line 248)"
+        ]
+      },
+      "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+        "origin": "dependency",
+        "evidence": [
+          "org.apache.zookeeper:zookeeper:3.9.2 org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet overrides HttpServlet.doPost (bytecode line 299)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.DefaultServlet overrides HttpServlet.doGet (bytecode line 447)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doHead(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.DefaultServlet overrides HttpServlet.doHead (bytecode line 462)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doOptions(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.DefaultServlet overrides HttpServlet.doOptions (bytecode line 479)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.DefaultServlet overrides HttpServlet.doPost (bytecode line 455)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doTrace(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.DefaultServlet overrides HttpServlet.doTrace (bytecode line 472)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.NoJspServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.NoJspServlet overrides HttpServlet.doGet (bytecode line 37)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.ServletHandler$Default404Servlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.ServletHandler$Default404Servlet overrides HttpServlet.doGet (bytecode line 1608)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.StatisticsServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.StatisticsServlet overrides HttpServlet.doGet (bytecode line 113)"
+        ]
+      },
+      "<org.eclipse.jetty.servlet.StatisticsServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlet:9.4.56.v20240826 org.eclipse.jetty.servlet.StatisticsServlet overrides HttpServlet.doPost (bytecode line 107)"
+        ]
+      },
+      "<org.eclipse.jetty.servlets.ConcatServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826 org.eclipse.jetty.servlets.ConcatServlet overrides HttpServlet.doGet (bytecode line 89)"
+        ]
+      },
+      "<org.eclipse.jetty.servlets.DataRateLimitedServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826 org.eclipse.jetty.servlets.DataRateLimitedServlet overrides HttpServlet.doGet (bytecode line 98)"
+        ]
+      },
+      "<org.eclipse.jetty.servlets.EventSourceServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>": {
+        "owner": "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826",
+        "origin": "dependency",
+        "evidence": [
+          "org.eclipse.jetty:jetty-servlets:9.4.56.v20240826 org.eclipse.jetty.servlets.EventSourceServlet overrides HttpServlet.doGet (bytecode line 81)"
+        ]
+      }
+    }
+  },
+  "issues": [
+    "unverified build revision or runtime tree",
+    "org.slf4j:slf4j-api:2.0.13: unsupported versioned classes",
+    "com.google.protobuf:protobuf-java:3.25.5: unverified JAR identity",
+    "io.netty:netty-resolver-dns-native-macos:osx-x86_64:4.1.113.Final: unpinned classifier or snapshot",
+    "net.jcip:jcip-annotations:1.0: unverified JAR identity",
+    "io.opencensus:opencensus-api:0.28.0: unverified JAR identity",
+    "io.opencensus:opencensus-contrib-http-util:0.28.0: unverified JAR identity",
+    "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3: unsupported versioned classes",
+    "org.slf4j:jcl-over-slf4j:2.0.13: unsupported versioned classes",
+    "org.checkerframework:checker-qual:3.33.0: unverified JAR identity",
+    "org.apache.commons:commons-compress:1.26.0: unsupported versioned classes",
+    "javax.xml.bind:jaxb-api:2.3.1: unsupported versioned classes",
+    "com.fasterxml.jackson.module:jackson-module-parameter-names:2.17.2: unsupported versioned classes",
+    "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.17.2: unsupported versioned classes",
+    "com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.17.2: unsupported versioned classes",
+    "com.google.re2j:re2j:1.7: unverified JAR identity",
+    "com.github.ben-manes.caffeine:caffeine:2.9.1: unverified JAR identity",
+    "com.google.protobuf:protobuf-java-util:3.25.5: unverified JAR identity",
+    "org.reactivestreams:reactive-streams:1.0.3: unverified JAR identity",
+    "com.squareup.okhttp3:okhttp:4.9.3: unverified JAR identity",
+    "org.apache.thrift:libthrift:0.14.2: unverified JAR identity",
+    "commons-io:commons-io:2.14.0: unsupported versioned classes",
+    "org.conscrypt:conscrypt-openjdk-uber:2.5.2: unverified JAR identity",
+    "net.java.dev.jna:jna:5.12.1: unverified JAR identity",
+    "com.fasterxml.jackson.core:jackson-databind:2.17.2: unsupported versioned classes",
+    "org.apache.logging.log4j:log4j-api:2.23.1: unsupported versioned classes",
+    "org.xerial.snappy:snappy-java:1.1.10.5: unverified JAR identity",
+    "com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.2: unsupported versioned classes",
+    "org.yaml:snakeyaml:2.0: unsupported versioned classes",
+    "com.fasterxml.jackson.core:jackson-core:2.17.2: unsupported versioned classes",
+    "org.bouncycastle:bcprov-jdk18on:1.78.1: unsupported versioned classes",
+    "org.bouncycastle:bcprov-jdk18on:1.78.1: unverified JAR identity",
+    "io.opencensus:opencensus-proto:0.2.0: unverified JAR identity",
+    "org.bouncycastle:bcpkix-jdk18on:1.78.1: unsupported versioned classes",
+    "org.bouncycastle:bcpkix-jdk18on:1.78.1: unverified JAR identity",
+    "org.bouncycastle:bcutil-jdk18on:1.78.1: unsupported versioned classes",
+    "org.bouncycastle:bcutil-jdk18on:1.78.1: unverified JAR identity",
+    "io.perfmark:perfmark-api:0.26.0: unverified JAR identity",
+    "missing or unsupported runtime entries",
+    "duplicate class definitions"
+  ],
+  "duplicate_classes": {
+    "javax.ws.rs.ApplicationPath": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.BadRequestException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.BeanParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ClientErrorException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ConstrainedTo": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.Consumes": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.CookieParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.DELETE": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.DefaultValue": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.Encoded": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ForbiddenException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.FormParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.GET": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.HEAD": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.HeaderParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.HttpMethod": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.InternalServerErrorException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.MatrixParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.NameBinding": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.NotAcceptableException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.NotAllowedException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.NotAuthorizedException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.NotFoundException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.NotSupportedException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.OPTIONS": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.PATCH": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.POST": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.PUT": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.Path": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.PathParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.Priorities": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ProcessingException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.Produces": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.QueryParam": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.RedirectionException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.RuntimeType": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ServerErrorException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ServiceUnavailableException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.WebApplicationException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.AsyncInvoker": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.Client": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.ClientBuilder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.ClientRequestContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.ClientRequestFilter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.ClientResponseContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.ClientResponseFilter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.CompletionStageRxInvoker": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.Entity": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.FactoryFinder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.Invocation$Builder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.Invocation": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.InvocationCallback": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.ResponseProcessingException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.RxInvoker": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.RxInvokerProvider": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.SyncInvoker": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.client.WebTarget": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.AsyncResponse": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.CompletionCallback": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ConnectionCallback": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ContainerRequestContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ContainerRequestFilter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ContainerResponseContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ContainerResponseFilter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.DynamicFeature": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.PreMatching": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ResourceContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.ResourceInfo": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.Suspended": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.container.TimeoutHandler": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.AbstractMultivaluedMap": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Application": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.CacheControl": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Configurable": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Configuration": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Context": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Cookie": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.EntityTag": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Feature": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.FeatureContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Form$1": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Form": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.GenericEntity": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.GenericType": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.HttpHeaders": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Link$Builder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Link$JaxbAdapter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Link$JaxbLink": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Link": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.MediaType$1": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.MediaType$2": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.MediaType": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.MultivaluedHashMap": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.MultivaluedMap": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.NewCookie": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.NoContentException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.PathSegment": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Request": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Response$ResponseBuilder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Response$Status$Family": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Response$Status": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Response$StatusType": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Response": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.SecurityContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.StreamingOutput": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.UriBuilder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.UriBuilderException": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.UriInfo": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Variant$VariantListBuilder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.core.Variant": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ContextResolver": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ExceptionMapper": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.FactoryFinder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.InterceptorContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.MessageBodyReader": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.MessageBodyWriter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ParamConverter$Lazy": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ParamConverter": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ParamConverterProvider": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.Provider": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.Providers": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ReaderInterceptor": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.ReaderInterceptorContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.RuntimeDelegate$HeaderDelegate": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.RuntimeDelegate": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.WriterInterceptor": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.ext.WriterInterceptorContext": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.FactoryFinder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.InboundSseEvent": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.OutboundSseEvent$Builder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.OutboundSseEvent": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.Sse": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.SseBroadcaster": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.SseEvent": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.SseEventSink": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.SseEventSource$Builder": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.ws.rs.sse.SseEventSource": [
+      "jakarta.ws.rs:jakarta.ws.rs-api:2.1.6",
+      "javax.ws.rs:javax.ws.rs-api:2.1"
+    ],
+    "javax.validation.constraints.DecimalMin$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.DecimalMin": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Null$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Digits$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.DecimalMax": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Max": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Future$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Size$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.AssertFalse$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Pattern$Flag": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Pattern": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Past": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Min": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.AssertTrue": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.NotNull": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Payload": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder$LeafNodeBuilderDefinedContext": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder$LeafNodeContextBuilder": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder$NodeBuilderCustomizableContext": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.bootstrap.GenericBootstrap": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ValidationProviderResolver": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.spi.ValidationProvider": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.spi.ConfigurationState": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.MessageInterpolator": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$MethodNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$ReturnValueNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$CrossParameterNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$PropertyNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorFactory": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ValidatorFactory": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.executable.ExecutableType": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.executable.ValidateOnExecution": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ValidatorContext": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.BeanDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ElementDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.PropertyDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ExecutableDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ConstructorDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.CrossParameterDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.Scope": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintTarget": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ValidationException": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraintvalidation.ValidationTarget": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintDeclarationException": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintViolationException": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validation$GenericBootstrapImpl": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validation$GetValidationProviderListAction": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validation": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.groups.ConvertGroup$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.OverridesAttribute$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.UnexpectedTypeException": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.GroupSequence": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Null": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Digits": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.DecimalMax$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Max$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Future": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Size": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.AssertFalse": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Pattern$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Past$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.Min$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.AssertTrue$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraints.NotNull$List": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Constraint": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidator": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder$LeafNodeBuilderCustomizableContext": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder$NodeBuilderDefinedContext": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder$NodeContextBuilder": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintValidatorContext$ConstraintViolationBuilder": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.bootstrap.ProviderSpecificBootstrap": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Configuration": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.spi.BootstrapState": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.MessageInterpolator$Context": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$Node": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$ConstructorNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$ParameterNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Path$BeanNode": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.TraversableResolver": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ParameterNameProvider": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.BootstrapConfiguration": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ElementKind": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.executable.ExecutableValidator": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validator": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ConstraintDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ElementDescriptor$ConstraintFinder": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.CascadableDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.MethodDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.MethodType": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.GroupConversionDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ParameterDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.metadata.ReturnValueDescriptor": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintViolation": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ConstraintDefinitionException": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.constraintvalidation.SupportedValidationTarget": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.ReportAsSingleViolation": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validation$ProviderSpecificBootstrapImpl": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validation$DefaultValidationProviderResolver": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Validation$1": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.groups.Default": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.groups.ConvertGroup": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.OverridesAttribute": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.Valid": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.validation.GroupDefinitionException": [
+      "jakarta.validation:jakarta.validation-api:2.0.2",
+      "javax.validation:validation-api:1.1.0.Final"
+    ],
+    "javax.xml.bind.helpers.ValidationEventImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.Messages": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.PrintConversionEventImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.NotIdentifiableEventImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.ValidationEventLocatorImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.AbstractUnmarshallerImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.ParseConversionEventImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.AbstractMarshallerImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.helpers.DefaultValidationEventHandler": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.util.JAXBResult": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.util.Messages": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.util.ValidationEventCollector": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.util.JAXBSource$1": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.util.JAXBSource": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBContextFactory": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBContext$1": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBContext": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Unmarshaller$Listener": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Unmarshaller": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Marshaller$Listener": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Marshaller": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Validator": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Binder": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBIntrospector": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.SchemaOutputResolver": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBElement$GlobalScope": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBElement": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ValidationEventHandler": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.PropertyException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ValidationEvent": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ValidationEventLocator": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.XmlAdapter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.NormalizedStringAdapter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter$DEFAULT": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.XmlJavaTypeAdapter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.HexBinaryAdapter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.CollapsedStringAdapter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.adapters.XmlJavaTypeAdapters": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlTransient": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElementDecl$GLOBAL": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElementDecl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlEnumValue": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElementRefs": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElementRef$DEFAULT": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElementRef": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAccessOrder": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElements": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElement$DEFAULT": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElement": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlValue": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAttribute": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAnyAttribute": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlSchemaTypes": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlSchemaType$DEFAULT": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlSchemaType": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlRootElement": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlSchema": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlNs": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlNsForm": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlRegistry": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlID": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlMimeType": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlSeeAlso": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.W3CDomHandler": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.DomHandler": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAccessorOrder": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlElementWrapper": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAccessType": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlType$DEFAULT": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlType": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAccessorType": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlInlineBinaryData": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlEnum": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAnyElement": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlMixed": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlAttachmentRef": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlIDREF": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.annotation.XmlList": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.attachment.AttachmentMarshaller": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.attachment.AttachmentUnmarshaller": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.UnmarshallerHandler": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.DatatypeConverterImpl$CalendarFormatter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.DatatypeConverterImpl": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.DatatypeConverterInterface": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ParseConversionEvent": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.PrintConversionEvent": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Messages": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.NotIdentifiableEvent": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.Element": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.WhiteSpaceProcessor": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.UnmarshalException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.DataBindingException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.GetPropertyAction": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXB$Cache": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXB": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.JAXBPermission": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.TypeConstraintException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ValidationException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.DatatypeConverter": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.MarshalException": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ServiceLoaderUtil$ExceptionHandler": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ServiceLoaderUtil": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ContextFinder$1": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ContextFinder$2": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ContextFinder$3": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ContextFinder$4": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ContextFinder$5": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ContextFinder": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ],
+    "javax.xml.bind.ModuleUtil": [
+      "jakarta.xml.bind:jakarta.xml.bind-api:2.3.3",
+      "javax.xml.bind:jaxb-api:2.3.1"
+    ]
+  },
+  "selected": {
+    "application": [],
+    "library": [],
+    "dependency": [
+      "<org.apache.zookeeper.ZooKeeperMain: void main(java.lang.String[])>",
+      "<org.apache.zookeeper.server.quorum.QuorumPeerMain: void main(java.lang.String[])>"
+    ],
+    "callback": [
+      "<org.apache.thrift.server.TExtensibleServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.apache.thrift.server.TExtensibleServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.apache.thrift.server.TServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.apache.thrift.server.TServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doHead(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doOptions(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.DefaultServlet: void doTrace(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.NoJspServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.ServletHandler$Default404Servlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.StatisticsServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlet.StatisticsServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlets.ConcatServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlets.DataRateLimitedServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "<org.eclipse.jetty.servlets.EventSourceServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>"
+    ]
+  },
+  "classpath_verified": false
+}

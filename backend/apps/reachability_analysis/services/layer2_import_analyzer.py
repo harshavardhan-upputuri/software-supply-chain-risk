@@ -125,27 +125,17 @@ class Layer2ImportAnalyzer:
         if not norm:
             return False
 
-        # Candidate package names that `imported_fqn` might represent:
-        # For `a.b.c.*` -> `a.b.c`
-        # For `a.b.c.Cls` or `a.b.c.Outer.Inner` -> check progressive parent packages too
-        parts = norm.split(".")
-        pkg_forms: List[str] = []
-        if is_wildcard:
-            pkg_forms.append(norm)
-        else:
-            for cut in range(len(parts), 0, -1):
-                pkg_forms.append(".".join(parts[:cut]))
-
-        for pform in pkg_forms:
-            if pform in exact_packages:
+        # Walk segment boundaries once; avoid building every parent string
+        # and scanning every candidate prefix for every reference.
+        if is_wildcard and norm in exact_packages:
+            return True
+        if not isinstance(prefix_candidates, frozenset):
+            prefix_candidates = frozenset(p.lower().rstrip(".") for p in prefix_candidates if p.rstrip("."))
+        parent = norm
+        while parent:
+            if parent in prefix_candidates or (not is_wildcard and parent in exact_packages):
                 return True
-
-        for prefix in prefix_candidates:
-            pref = prefix.lower().rstrip(".")
-            if not pref:
-                continue
-            if norm == pref or norm.startswith(pref + "."):
-                return True
+            parent = parent.rpartition(".")[0]
         return False
 
     @classmethod
@@ -168,6 +158,7 @@ class Layer2ImportAnalyzer:
         pom_relocations: Optional[List[Dict[str, str]]] = None,
         class_ownership_registry: Optional[ClassOwnershipRegistry] = None,
         source_root_classification: Optional[Dict[str, Any]] = None,
+        ancestor_scan_cache: Optional[Dict[Any, Any]] = None,
     ) -> Dict[str, Any]:
         """Analyze in-memory source files (and Maven resources when supplied) for dependency usage."""
         eco = (ecosystem or "PYPI").upper()
@@ -384,6 +375,7 @@ class Layer2ImportAnalyzer:
                 parsed_java_by_path=parsed_java_by_path,
                 package_resolver=maven_resolver,
                 pom_relocations=pom_relocations if pom_relocations is not None else (extract_pom_shade_relocations(manifests) if manifests else []),
+                ancestor_scan_cache=ancestor_scan_cache,
             )
             module_summary = cls._build_module_import_summary(
                 l1_result=l1_result,
@@ -397,13 +389,14 @@ class Layer2ImportAnalyzer:
             is_parse_complete = (len(parse_failed_files) == 0 and len(fallback_parsed_files) == 0)
             has_spi_or_config = len(spi_and_config_refs) > 0
             has_dynamic_loading = len(dynamic_loading_files) > 0
-            has_ambiguous_ownership = bool(ambiguous_same_pkg_refs) or has_ambiguous_roots
+            has_ambiguous_ownership = bool(ambiguous_same_pkg_refs)
             is_scan_complete_for_absence = bool(
                 scan_complete
                 and is_parse_complete
                 and not has_spi_or_config
                 and not has_dynamic_loading
                 and not has_ambiguous_ownership
+                and not has_ambiguous_roots
             )
             is_import_absence_proven = bool(
                 not is_imported and is_mapping_verified and is_scan_complete_for_absence
@@ -662,7 +655,8 @@ class Layer2ImportAnalyzer:
         """Match parsed CST imports, FQNs, same-package references, and literal dynamic calls."""
         matches: List[Dict[str, Any]] = []
         seen_keys: Set[Tuple[int, str, str]] = set()
-        relocs = relocated_prefixes or set()
+        prefix_candidates = frozenset(p.lower().rstrip(".") for p in prefix_candidates if p.rstrip("."))
+        relocs = frozenset(p.lower().rstrip(".") for p in (relocated_prefixes or set()) if p.rstrip("."))
 
         def _is_reloc(fqn: str, is_wild: bool = False) -> bool:
             return bool(relocs and cls._matches_java_target(fqn, set(), relocs, is_wildcard=is_wild))
@@ -923,6 +917,7 @@ class Layer2ImportAnalyzer:
         parsed_java_by_path: Dict[str, ParsedJavaFile],
         package_resolver: MavenPackageResolver,
         pom_relocations: List[Dict[str, str]],
+        ancestor_scan_cache: Optional[Dict[Any, Any]] = None,
     ) -> Dict[str, Any]:
         """Determine whether direct dependency ancestor(s) of a transitive package are imported in app code."""
         if not isinstance(l1_result, dict) or not l1_result.get("is_transitive"):
@@ -950,17 +945,26 @@ class Layer2ImportAnalyzer:
             )
             exact_p = anc_map.all_match_packages()
             pref_p = anc_map.all_match_prefixes(include_heuristic=True)
-            hit_files: List[str] = []
-            for jpath, p_java in parsed_java_by_path.items():
-                matched, _ = cls._match_parsed_java_file(
-                    parsed=p_java,
-                    exact_packages=exact_p,
-                    prefix_candidates=pref_p,
-                    maven_mapping=anc_map,
-                    project_declared_by_pkg={},
-                )
-                if matched:
-                    hit_files.append(jpath)
+            # Cache only within one immutable project scan. Include the
+            # namespace and class inventory used by the ancestor matcher.
+            key = (ga, ver, frozenset(exact_p), frozenset(pref_p),
+                   tuple(sorted((p, tuple(sorted(v))) for p, v in anc_map.jar_classes_by_package.items())))
+            if ancestor_scan_cache is not None and key in ancestor_scan_cache:
+                hit_files = ancestor_scan_cache[key]
+            else:
+                hit_files: List[str] = []
+                for jpath, p_java in parsed_java_by_path.items():
+                    matched, _ = cls._match_parsed_java_file(
+                        parsed=p_java,
+                        exact_packages=exact_p,
+                        prefix_candidates=pref_p,
+                        maven_mapping=anc_map,
+                        project_declared_by_pkg={},
+                    )
+                    if matched:
+                        hit_files.append(jpath)
+                if ancestor_scan_cache is not None:
+                    ancestor_scan_cache[key] = hit_files
             if hit_files:
                 imported_anc.append({"coordinate": ga, "version": ver, "files": hit_files[:10]})
             else:

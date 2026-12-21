@@ -1,0 +1,2238 @@
+{
+  "revision": "e4ea3d81948efab5ef94d31ab3f6b84c92efb793",
+  "module": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+  "label": "Flink : Core 2.0-SNAPSHOT",
+  "source_sha256": "12d40ee652ff19c89abe800b2e420143aaaf534532df8f168cfc3424dcf3305a",
+  "limit": 2,
+  "subjects_only": false,
+  "tree_sha256": "e3bb9ae39c4bf389f8687fa1b72e874711209b40da4d593fc95b12618baca27a",
+  "export_sha256": "d1c30176938180a52226bb0a35a7c4a245c9b9ae4fb4fa229eb258bf1b9802d0",
+  "missing": [],
+  "tasks": {
+    "apache-flink-e4ea3d8-CVE-2025-48924": {
+      "exported": 2,
+      "excluded": [],
+      "eligible": [
+        {
+          "owner": "org.apache.commons:commons-lang3:3.12.0",
+          "signature": "<org.apache.commons.lang3.ClassUtils: java.lang.Class getClass(java.lang.ClassLoader,java.lang.String,boolean)>",
+          "confirmation": [
+            "UNCONFIRMED_DIFF_ONLY"
+          ]
+        },
+        {
+          "owner": "org.apache.commons:commons-lang3:3.12.0",
+          "signature": "<org.apache.commons.lang3.ClassUtils: java.lang.String toCanonicalName(java.lang.String)>",
+          "confirmation": [
+            "UNCONFIRMED_DIFF_ONLY"
+          ]
+        }
+      ],
+      "application": {
+        "roots": [],
+        "skipped": 0,
+        "results": []
+      },
+      "library": {
+        "roots": [
+          "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID fromByteArray(byte[])>",
+          "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID generate()>"
+        ],
+        "skipped": 346,
+        "results": [
+          {
+            "root": "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID fromByteArray(byte[])>",
+            "owner": "org.apache.commons:commons-lang3:3.12.0",
+            "signature": "<org.apache.commons.lang3.ClassUtils: java.lang.Class getClass(java.lang.ClassLoader,java.lang.String,boolean)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "incomplete classpath or graph",
+            "common": [],
+            "cha": [],
+            "asm": [],
+            "resolved": true,
+            "unresolved_declarations": 2
+          },
+          {
+            "root": "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID fromByteArray(byte[])>",
+            "owner": "org.apache.commons:commons-lang3:3.12.0",
+            "signature": "<org.apache.commons.lang3.ClassUtils: java.lang.String toCanonicalName(java.lang.String)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "incomplete classpath or graph",
+            "common": [],
+            "cha": [],
+            "asm": [],
+            "resolved": true,
+            "unresolved_declarations": 2
+          },
+          {
+            "root": "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID generate()>",
+            "owner": "org.apache.commons:commons-lang3:3.12.0",
+            "signature": "<org.apache.commons.lang3.ClassUtils: java.lang.Class getClass(java.lang.ClassLoader,java.lang.String,boolean)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "incomplete classpath or graph",
+            "common": [],
+            "cha": [],
+            "asm": [],
+            "resolved": true,
+            "unresolved_declarations": 3
+          },
+          {
+            "root": "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID generate()>",
+            "owner": "org.apache.commons:commons-lang3:3.12.0",
+            "signature": "<org.apache.commons.lang3.ClassUtils: java.lang.String toCanonicalName(java.lang.String)>",
+            "confirmation": [
+              "UNCONFIRMED_DIFF_ONLY"
+            ],
+            "status": "UNVERIFIED",
+            "reason": "incomplete classpath or graph",
+            "common": [],
+            "cha": [],
+            "asm": [],
+            "resolved": true,
+            "unresolved_declarations": 3
+          }
+        ]
+      },
+      "callback": {
+        "roots": [],
+        "skipped": 0,
+        "results": []
+      }
+    }
+  },
+  "omitted": [],
+  "classpath": {
+    "org.apache.flink:flink-core:2.0-SNAPSHOT": {
+      "classes": 1114
+    },
+    "org.apache.flink:flink-core-api:2.0-SNAPSHOT": {
+      "classes": 147
+    },
+    "org.apache.flink:flink-metrics-core:2.0-SNAPSHOT": {
+      "classes": 42
+    },
+    "org.apache.flink:flink-annotations:2.0-SNAPSHOT": {
+      "classes": 18
+    },
+    "org.apache.flink:flink-shaded-asm-9:9.6-19.0": "88dd78a114ebd8371faef106ecc0df697483c4824d591d0ab5de6230523fcbe6",
+    "org.apache.flink:flink-shaded-jackson:2.15.3-19.0": "c77feeffce308d5e5de7b40cda5e1ff6ab083bc677a6471ecf177053a13613d8",
+    "org.apache.commons:commons-lang3:3.12.0": "d919d904486c037f8d193412da0c92e22a9fa24230b9d67a57855c5c31c7e94e",
+    "org.snakeyaml:snakeyaml-engine:2.6": "2652199af40c9aa2f1782400d2dfbbf4e5226208c4e05ddd4059c3d6d9cd1505",
+    "org.apache.commons:commons-text:1.10.0": "770cd903fa7b604d1f7ef7ba17f84108667294b2b478be8ed1af3bffb4ae0018",
+    "com.esotericsoftware:kryo:5.6.2": "4e8b1d2f4977187af8a51a957329722dc1cdc56a7c94fbb5a791e82897629cff",
+    "com.esotericsoftware:reflectasm:1.11.9": "712b44da79a5b7f47a28cbfcb3d8ecfc872fae349c48aa4d3e38a5d69956afce",
+    "org.objenesis:objenesis:3.4": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251",
+    "com.esotericsoftware:minlog:1.3.1": "5d4d632cfbebfe0a7644501cc303570b691406181bee65e9916b921c767d7c72",
+    "commons-collections:commons-collections:3.2.2": "eeeae917917144a68a741d4c0dff66aa5c5c5fd85593ff217bced3fc8ca783b8",
+    "org.apache.commons:commons-compress:1.26.0": "051aceb8bbcc62d0f5b2b8ac72c53767f9c59bfbd050151e65bef6f51c8ed9c9",
+    "commons-io:commons-io:2.15.1": "a58af12ee1b68cfd2ebb0c27caef164f084381a00ec81a48cc275fd7ea54e154",
+    "org.apache.flink:flink-shaded-guava:32.1.3-jre-19.0": "d325a265bae4b256287c5be3821200b67b7075d18d0eed05bb0a0275ca101029",
+    "org.apache.flink:flink-shaded-force-shading:19.0": "3c6bcacdced16621d6bb9a01b831f37def9df5a9384f2bd83c66bdff00c83d85",
+    "org.slf4j:slf4j-api:1.7.36": "d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+    "com.google.code.findbugs:jsr305:1.3.9": "905721a0eea90a81534abb7ee6ef4ea2e5e645fa1def0a5cd88402df1b46c9ed"
+  },
+  "unmatched_launchers": [],
+  "discovered": {
+    "application": {},
+    "library": {
+      "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID fromByteArray(byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/JobID.java#L79"
+        ]
+      },
+      "<org.apache.flink.api.common.JobID: org.apache.flink.api.common.JobID generate()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/JobID.java#L70"
+        ]
+      },
+      "<org.apache.flink.api.common.RestartStrategyDescriptionUtils: java.lang.String getRestartStrategyDescription(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/RestartStrategyDescriptionUtils.java#L32"
+        ]
+      },
+      "<org.apache.flink.api.common.accumulators.AccumulatorHelper: java.util.Map deserializeAndUnwrapAccumulators(java.util.Map,java.lang.ClassLoader)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/accumulators/AccumulatorHelper.java#L218"
+        ]
+      },
+      "<org.apache.flink.api.common.accumulators.AccumulatorHelper: java.util.Map toResultMap(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/accumulators/AccumulatorHelper.java#L130"
+        ]
+      },
+      "<org.apache.flink.api.common.cache.DistributedCache: java.util.List parseCachedFilesFromString(java.util.List)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/cache/DistributedCache.java#L215"
+        ]
+      },
+      "<org.apache.flink.api.common.io.FileOutputFormat: void initDefaultsFromConfiguration(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/io/FileOutputFormat.java#L71"
+        ]
+      },
+      "<org.apache.flink.api.common.io.FilePathFilter: org.apache.flink.api.common.io.FilePathFilter createDefaultFilter()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/io/FilePathFilter.java#L49"
+        ]
+      },
+      "<org.apache.flink.api.common.io.SinkUtils: void tryAcquire(int,int,java.time.Duration,java.util.concurrent.Semaphore)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/io/SinkUtils.java#L33"
+        ]
+      },
+      "<org.apache.flink.api.common.operators.Operator: org.apache.flink.api.common.operators.Operator createUnionCascade(java.util.List)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/operators/Operator.java#L205"
+        ]
+      },
+      "<org.apache.flink.api.common.operators.Operator: org.apache.flink.api.common.operators.Operator createUnionCascade(org.apache.flink.api.common.operators.Operator[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/operators/Operator.java#L218"
+        ]
+      },
+      "<org.apache.flink.api.common.time.Deadline: org.apache.flink.api.common.time.Deadline fromNow(java.time.Duration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/time/Deadline.java#L95"
+        ]
+      },
+      "<org.apache.flink.api.common.time.Deadline: org.apache.flink.api.common.time.Deadline fromNowWithClock(java.time.Duration,org.apache.flink.util.clock.Clock)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/time/Deadline.java#L102"
+        ]
+      },
+      "<org.apache.flink.api.common.time.Deadline: org.apache.flink.api.common.time.Deadline now()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/time/Deadline.java#L87"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.TypeInformation: org.apache.flink.api.common.typeinfo.TypeInformation of(org.apache.flink.api.common.typeinfo.TypeHint)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/TypeInformation.java#L220"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation EITHER(org.apache.flink.api.common.typeinfo.TypeInformation,org.apache.flink.api.common.typeinfo.TypeInformation)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L474"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation ENUM(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L465"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation GENERIC(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L337"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation LIST(org.apache.flink.api.common.typeinfo.TypeInformation)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L433"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation MAP(org.apache.flink.api.common.typeinfo.TypeInformation,org.apache.flink.api.common.typeinfo.TypeInformation)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L415"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation POJO(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L262"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation POJO(java.lang.Class,java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L294"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation ROW(org.apache.flink.api.common.typeinfo.TypeInformation[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L161"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation ROW_NAMED(java.lang.String[],org.apache.flink.api.common.typeinfo.TypeInformation[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L182"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation SET(org.apache.flink.api.common.typeinfo.TypeInformation)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L449"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation TUPLE(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L219"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation TUPLE(org.apache.flink.api.common.typeinfo.TypeInformation[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L203"
+        ]
+      },
+      "<org.apache.flink.api.common.typeinfo.Types: org.apache.flink.api.common.typeinfo.TypeInformation VALUE(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/Types.java#L394"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.CompositeTypeSerializerUtil: org.apache.flink.api.common.typeutils.CompositeTypeSerializerUtil$IntermediateCompatibilityResult constructIntermediateCompatibilityResult(org.apache.flink.api.common.typeutils.TypeSerializerSnapshot[],org.apache.flink.api.common.typeutils.TypeSerializerSnapshot[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/CompositeTypeSerializerUtil.java#L70"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.CompositeTypeSerializerUtil: org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility delegateCompatibilityCheckToNewSnapshot(org.apache.flink.api.common.typeutils.TypeSerializerSnapshot,org.apache.flink.api.common.typeutils.CompositeTypeSerializerSnapshot,org.apache.flink.api.common.typeutils.TypeSerializerSnapshot[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/CompositeTypeSerializerUtil.java#L32"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.CompositeTypeSerializerUtil: void setNestedSerializersSnapshots(org.apache.flink.api.common.typeutils.CompositeTypeSerializerSnapshot,org.apache.flink.api.common.typeutils.TypeSerializerSnapshot[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/CompositeTypeSerializerUtil.java#L54"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.NestedSerializersSnapshotDelegate: org.apache.flink.api.common.typeutils.NestedSerializersSnapshotDelegate readNestedSerializerSnapshots(org.apache.flink.core.memory.DataInputView,java.lang.ClassLoader)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/NestedSerializersSnapshotDelegate.java#L115"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility: org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility compatibleAfterMigration()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerSchemaCompatibility.java#L86"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility: org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility compatibleAsIs()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerSchemaCompatibility.java#L76"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility: org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility compatibleWithReconfiguredSerializer(org.apache.flink.api.common.typeutils.TypeSerializer)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerSchemaCompatibility.java#L98"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility: org.apache.flink.api.common.typeutils.TypeSerializerSchemaCompatibility incompatible()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerSchemaCompatibility.java#L113"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerSnapshotSerializationUtil: org.apache.flink.api.common.typeutils.TypeSerializerSnapshot readSerializerSnapshot(org.apache.flink.core.memory.DataInputView,java.lang.ClassLoader)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerSnapshotSerializationUtil.java#L49"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerSnapshotSerializationUtil: void writeSerializerSnapshot(org.apache.flink.core.memory.DataOutputView,org.apache.flink.api.common.typeutils.TypeSerializerSnapshot)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerSnapshotSerializationUtil.java#L34"
+        ]
+      },
+      "<org.apache.flink.api.common.typeutils.TypeSerializerUtils: org.apache.flink.api.common.typeutils.TypeSerializerSnapshot[] snapshot(org.apache.flink.api.common.typeutils.TypeSerializer[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/common/typeutils/TypeSerializerUtils.java#L26"
+        ]
+      },
+      "<org.apache.flink.api.connector.dsv2.DataStreamV2SinkUtils: org.apache.flink.api.connector.dsv2.Sink wrapSink(org.apache.flink.api.connector.sink2.Sink)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/connector/dsv2/DataStreamV2SinkUtils.java#L26"
+        ]
+      },
+      "<org.apache.flink.api.connector.dsv2.DataStreamV2SourceUtils: org.apache.flink.api.connector.dsv2.Source fromData(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/connector/dsv2/DataStreamV2SourceUtils.java#L40"
+        ]
+      },
+      "<org.apache.flink.api.connector.dsv2.DataStreamV2SourceUtils: org.apache.flink.api.connector.dsv2.Source wrapSource(org.apache.flink.api.connector.source.Source)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/connector/dsv2/DataStreamV2SourceUtils.java#L29"
+        ]
+      },
+      "<org.apache.flink.api.java.ClosureCleaner: void clean(java.lang.Object,org.apache.flink.api.common.ExecutionConfig$ClosureCleanerLevel,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/ClosureCleaner.java#L55"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.ObjectArrayTypeInfo: org.apache.flink.api.java.typeutils.ObjectArrayTypeInfo getInfoFor(org.apache.flink.api.common.typeinfo.TypeInformation)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/ObjectArrayTypeInfo.java#L141"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.RowTypeInfo: org.apache.flink.api.java.typeutils.RowTypeInfo projectFields(org.apache.flink.api.java.typeutils.RowTypeInfo,int[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/RowTypeInfo.java#L387"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractionUtils: boolean hasSuperclass(java.lang.Class,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractionUtils.java#L322"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractionUtils: boolean isClassType(java.lang.reflect.Type)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractionUtils.java#L287"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractionUtils: boolean sameTypeVars(java.lang.reflect.Type,java.lang.reflect.Type)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractionUtils.java#L294"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractionUtils: java.lang.reflect.Type extractTypeFromLambda(java.lang.Class,org.apache.flink.api.java.typeutils.TypeExtractionUtils$LambdaExecutable,int[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractionUtils.java#L168"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractionUtils: java.util.List getAllDeclaredMethods(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractionUtils.java#L265"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractor: boolean isRecord(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractor.java#L2253"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractor: java.util.List getAllDeclaredFields(java.lang.Class,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractor.java#L2267"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractor: org.apache.flink.api.common.typeinfo.TypeInformation getBinaryOperatorReturnType(org.apache.flink.api.common.functions.Function,java.lang.Class,int,int,int,int[],org.apache.flink.api.common.typeinfo.TypeInformation,org.apache.flink.api.common.typeinfo.TypeInformation,java.lang.String,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractor.java#L626"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractor: org.apache.flink.api.common.typeinfo.TypeInformation getForClass(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractor.java#L1859"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractor: org.apache.flink.api.common.typeinfo.TypeInformation getUnaryOperatorReturnType(org.apache.flink.api.common.functions.Function,java.lang.Class,int,int,int[],org.apache.flink.api.common.typeinfo.TypeInformation,java.lang.String,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractor.java#L492"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.TypeExtractor: void registerFactory(java.lang.reflect.Type,java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/TypeExtractor.java#L143"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.runtime.KryoUtils: void applyRegistrations(com.esotericsoftware.kryo.Kryo,java.util.Collection,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/runtime/KryoUtils.java#L89"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.runtime.NullableSerializer: boolean checkIfNullSupported(org.apache.flink.api.common.typeutils.TypeSerializer)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/runtime/NullableSerializer.java#L97"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.runtime.NullableSerializer: org.apache.flink.api.common.typeutils.TypeSerializer wrap(org.apache.flink.api.common.typeutils.TypeSerializer,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/runtime/NullableSerializer.java#L144"
+        ]
+      },
+      "<org.apache.flink.api.java.typeutils.runtime.NullableSerializer: org.apache.flink.api.common.typeutils.TypeSerializer wrapIfNullIsNotSupported(org.apache.flink.api.common.typeutils.TypeSerializer,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/api/java/typeutils/runtime/NullableSerializer.java#L80"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigOptions: org.apache.flink.configuration.ConfigOptions$OptionBuilder key(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigOptions.java#L72"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigUtils: java.util.List decodeListFromConfig(org.apache.flink.configuration.ReadableConfig,org.apache.flink.configuration.ConfigOption,org.apache.flink.util.function.FunctionWithException)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigUtils.java#L108"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigUtils: void encodeArrayToConfig(org.apache.flink.configuration.WritableConfig,org.apache.flink.configuration.ConfigOption,java.lang.Object[],java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigUtils.java#L43"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigUtils: void encodeCollectionToConfig(org.apache.flink.configuration.WritableConfig,org.apache.flink.configuration.ConfigOption,java.util.Collection,java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigUtils.java#L71"
+        ]
+      },
+      "<org.apache.flink.configuration.Configuration: org.apache.flink.configuration.Configuration fromMap(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/Configuration.java#L99"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationFileMigrationUtils: java.util.Map loadLegacyYAMLResource(java.io.File)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationFileMigrationUtils.java#L99"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: boolean canBePrefixMap(org.apache.flink.configuration.ConfigOption)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L599"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: boolean filterPrefixMapKey(java.lang.String,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L619"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.io.File getRandomTempDirectory(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L75"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.lang.String assembleDynamicConfigsStr(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L258"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.lang.String[] parseLocalStateDirectories(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L96"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.lang.String[] parseTempDirectories(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L63"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.util.Map getPrefixedKeyValuePairs(java.lang.String,org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L340"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.util.Map hideSensitiveValues(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L171"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: java.util.Map parseStringToMap(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L111"
+        ]
+      },
+      "<org.apache.flink.configuration.ConfigurationUtils: org.apache.flink.configuration.Configuration createConfiguration(java.util.Properties)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ConfigurationUtils.java#L151"
+        ]
+      },
+      "<org.apache.flink.configuration.CoreOptions: org.apache.flink.configuration.ConfigOption fileSystemConnectionLimit(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/CoreOptions.java#L525"
+        ]
+      },
+      "<org.apache.flink.configuration.CoreOptions: org.apache.flink.configuration.ConfigOption fileSystemConnectionLimitIn(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/CoreOptions.java#L533"
+        ]
+      },
+      "<org.apache.flink.configuration.CoreOptions: org.apache.flink.configuration.ConfigOption fileSystemConnectionLimitOut(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/CoreOptions.java#L541"
+        ]
+      },
+      "<org.apache.flink.configuration.CoreOptions: org.apache.flink.configuration.ConfigOption fileSystemConnectionLimitStreamInactivityTimeout(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/CoreOptions.java#L558"
+        ]
+      },
+      "<org.apache.flink.configuration.CoreOptions: org.apache.flink.configuration.ConfigOption fileSystemConnectionLimitTimeout(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/CoreOptions.java#L549"
+        ]
+      },
+      "<org.apache.flink.configuration.ExternalResourceOptions: java.lang.String genericKeyWithSuffix(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ExternalResourceOptions.java#L126"
+        ]
+      },
+      "<org.apache.flink.configuration.ExternalResourceOptions: java.lang.String getAmountConfigOptionForResource(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ExternalResourceOptions.java#L155"
+        ]
+      },
+      "<org.apache.flink.configuration.ExternalResourceOptions: java.lang.String getExternalResourceDriverFactoryConfigOptionForResource(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ExternalResourceOptions.java#L169"
+        ]
+      },
+      "<org.apache.flink.configuration.ExternalResourceOptions: java.lang.String getExternalResourceParamConfigPrefixForResource(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ExternalResourceOptions.java#L178"
+        ]
+      },
+      "<org.apache.flink.configuration.ExternalResourceOptions: java.lang.String getSystemConfigKeyConfigOptionForResource(java.lang.String,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/ExternalResourceOptions.java#L160"
+        ]
+      },
+      "<org.apache.flink.configuration.GlobalConfiguration: boolean isSensitive(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/GlobalConfiguration.java#L261"
+        ]
+      },
+      "<org.apache.flink.configuration.GlobalConfiguration: org.apache.flink.configuration.Configuration loadConfiguration()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/GlobalConfiguration.java#L72"
+        ]
+      },
+      "<org.apache.flink.configuration.GlobalConfiguration: org.apache.flink.configuration.Configuration loadConfiguration(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/GlobalConfiguration.java#L99"
+        ]
+      },
+      "<org.apache.flink.configuration.GlobalConfiguration: org.apache.flink.configuration.Configuration loadConfiguration(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/GlobalConfiguration.java#L84"
+        ]
+      },
+      "<org.apache.flink.configuration.MetricOptions: org.apache.flink.configuration.Configuration forReporter(org.apache.flink.configuration.Configuration,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/MetricOptions.java#L71"
+        ]
+      },
+      "<org.apache.flink.configuration.SecurityOptions: boolean isInternalSSLEnabled(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/SecurityOptions.java#L621"
+        ]
+      },
+      "<org.apache.flink.configuration.SecurityOptions: boolean isRestSSLAuthenticationEnabled(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/SecurityOptions.java#L633"
+        ]
+      },
+      "<org.apache.flink.configuration.SecurityOptions: boolean isRestSSLEnabled(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/SecurityOptions.java#L628"
+        ]
+      },
+      "<org.apache.flink.configuration.SecurityOptions: org.apache.flink.configuration.Configuration forProvider(org.apache.flink.configuration.Configuration,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/SecurityOptions.java#L186"
+        ]
+      },
+      "<org.apache.flink.configuration.TraceOptions: org.apache.flink.configuration.Configuration forTraceReporter(org.apache.flink.configuration.Configuration,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/TraceOptions.java#L73"
+        ]
+      },
+      "<org.apache.flink.configuration.description.LineBreakElement: org.apache.flink.configuration.description.LineBreakElement linebreak()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/LineBreakElement.java#L27"
+        ]
+      },
+      "<org.apache.flink.configuration.description.LinkElement: org.apache.flink.configuration.description.LinkElement link(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/LinkElement.java#L40"
+        ]
+      },
+      "<org.apache.flink.configuration.description.LinkElement: org.apache.flink.configuration.description.LinkElement link(java.lang.String,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/LinkElement.java#L29"
+        ]
+      },
+      "<org.apache.flink.configuration.description.ListElement: org.apache.flink.configuration.description.ListElement list(org.apache.flink.configuration.description.InlineElement[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/ListElement.java#L32"
+        ]
+      },
+      "<org.apache.flink.configuration.description.TextElement: org.apache.flink.configuration.description.InlineElement wrap(org.apache.flink.configuration.description.InlineElement[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/TextElement.java#L61"
+        ]
+      },
+      "<org.apache.flink.configuration.description.TextElement: org.apache.flink.configuration.description.TextElement code(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/TextElement.java#L66"
+        ]
+      },
+      "<org.apache.flink.configuration.description.TextElement: org.apache.flink.configuration.description.TextElement text(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/TextElement.java#L51"
+        ]
+      },
+      "<org.apache.flink.configuration.description.TextElement: org.apache.flink.configuration.description.TextElement text(java.lang.String,org.apache.flink.configuration.description.InlineElement[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/configuration/description/TextElement.java#L37"
+        ]
+      },
+      "<org.apache.flink.core.execution.JobStatusChangedListenerUtils: java.util.List createJobStatusChangedListeners(java.lang.ClassLoader,org.apache.flink.configuration.Configuration,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/execution/JobStatusChangedListenerUtils.java#L36"
+        ]
+      },
+      "<org.apache.flink.core.fs.ConnectionLimitingFactory: org.apache.flink.core.fs.FileSystemFactory decorateIfLimited(org.apache.flink.core.fs.FileSystemFactory,java.lang.String,org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/ConnectionLimitingFactory.java#L76"
+        ]
+      },
+      "<org.apache.flink.core.fs.EntropyInjector: org.apache.flink.core.fs.OutputStreamAndPath createEntropyAware(org.apache.flink.core.fs.FileSystem,org.apache.flink.core.fs.Path,org.apache.flink.core.fs.FileSystem$WriteMode)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/EntropyInjector.java#L57"
+        ]
+      },
+      "<org.apache.flink.core.fs.EntropyInjector: org.apache.flink.core.fs.Path addEntropy(org.apache.flink.core.fs.FileSystem,org.apache.flink.core.fs.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/EntropyInjector.java#L40"
+        ]
+      },
+      "<org.apache.flink.core.fs.EntropyInjector: org.apache.flink.core.fs.Path removeEntropyMarkerIfPresent(org.apache.flink.core.fs.FileSystem,org.apache.flink.core.fs.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/EntropyInjector.java#L80"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystem: java.net.URI getDefaultFsUri()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystem.java#L557"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystem: org.apache.flink.core.fs.FileSystem get(java.net.URI)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystem.java#L397"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystem: org.apache.flink.core.fs.FileSystem getLocalFileSystem()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystem.java#L387"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystem: void initialize(org.apache.flink.configuration.Configuration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystem.java#L273"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystem: void initialize(org.apache.flink.configuration.Configuration,org.apache.flink.core.plugin.PluginManager)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystem.java#L300"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystemSafetyNet: void closeSafetyNetAndGuardedResourcesForThread()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystemSafetyNet.java#L97"
+        ]
+      },
+      "<org.apache.flink.core.fs.FileSystemSafetyNet: void initializeSafetyNetForThread()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/FileSystemSafetyNet.java#L73"
+        ]
+      },
+      "<org.apache.flink.core.fs.Path: org.apache.flink.core.fs.Path deserializeFromDataInputView(org.apache.flink.core.memory.DataInputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/Path.java#L500"
+        ]
+      },
+      "<org.apache.flink.core.fs.Path: org.apache.flink.core.fs.Path fromLocalFile(java.io.File)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/Path.java#L485"
+        ]
+      },
+      "<org.apache.flink.core.fs.Path: void serializeToDataOutputView(org.apache.flink.core.fs.Path,org.apache.flink.core.memory.DataOutputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/Path.java#L529"
+        ]
+      },
+      "<org.apache.flink.core.fs.local.LocalFileSystem: java.net.URI getLocalFsURI()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/local/LocalFileSystem.java#L318"
+        ]
+      },
+      "<org.apache.flink.core.fs.local.LocalFileSystem: org.apache.flink.core.fs.local.LocalFileSystem getSharedInstance()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/fs/local/LocalFileSystem.java#L328"
+        ]
+      },
+      "<org.apache.flink.core.io.SimpleVersionedSerialization: byte[] writeVersionAndSerialize(org.apache.flink.core.io.SimpleVersionedSerializer,java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/io/SimpleVersionedSerialization.java#L153"
+        ]
+      },
+      "<org.apache.flink.core.io.SimpleVersionedSerialization: java.lang.Object readVersionAndDeSerialize(org.apache.flink.core.io.SimpleVersionedSerializer,byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/io/SimpleVersionedSerialization.java#L195"
+        ]
+      },
+      "<org.apache.flink.core.io.SimpleVersionedSerialization: java.lang.Object readVersionAndDeSerialize(org.apache.flink.core.io.SimpleVersionedSerializer,org.apache.flink.core.memory.DataInputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/io/SimpleVersionedSerialization.java#L97"
+        ]
+      },
+      "<org.apache.flink.core.io.SimpleVersionedSerialization: java.util.List readVersionAndDeserializeList(org.apache.flink.core.io.SimpleVersionedSerializer,org.apache.flink.core.memory.DataInputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/io/SimpleVersionedSerialization.java#L124"
+        ]
+      },
+      "<org.apache.flink.core.io.SimpleVersionedSerialization: void writeVersionAndSerialize(org.apache.flink.core.io.SimpleVersionedSerializer,java.lang.Object,org.apache.flink.core.memory.DataOutputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/io/SimpleVersionedSerialization.java#L37"
+        ]
+      },
+      "<org.apache.flink.core.io.SimpleVersionedSerialization: void writeVersionAndSerializeList(org.apache.flink.core.io.SimpleVersionedSerializer,java.util.List,org.apache.flink.core.memory.DataOutputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/io/SimpleVersionedSerialization.java#L66"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment allocateOffHeapUnsafeMemory(int,java.lang.Object,java.lang.Runnable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L153"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment allocateUnpooledOffHeapMemory(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L105"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment allocateUnpooledOffHeapMemory(int,java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L116"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment allocateUnpooledSegment(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L78"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment allocateUnpooledSegment(int,java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L91"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment wrap(byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L39"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment wrapCopy(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L51"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment wrapInt(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L69"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemorySegmentFactory: org.apache.flink.core.memory.MemorySegment wrapOffHeapMemory(java.nio.ByteBuffer)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemorySegmentFactory.java#L175"
+        ]
+      },
+      "<org.apache.flink.core.memory.MemoryUtils: long getByteBufferAddress(java.nio.ByteBuffer)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/memory/MemoryUtils.java#L151"
+        ]
+      },
+      "<org.apache.flink.core.security.FlinkSecurityManager: void forceProcessExit(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/security/FlinkSecurityManager.java#L205"
+        ]
+      },
+      "<org.apache.flink.core.state.StateFutureUtils: org.apache.flink.api.common.state.v2.StateFuture combineAll(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/state/StateFutureUtils.java#L47"
+        ]
+      },
+      "<org.apache.flink.core.state.StateFutureUtils: org.apache.flink.api.common.state.v2.StateFuture completedFuture(java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/state/StateFutureUtils.java#L42"
+        ]
+      },
+      "<org.apache.flink.core.state.StateFutureUtils: org.apache.flink.api.common.state.v2.StateFuture completedVoidFuture()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/state/StateFutureUtils.java#L37"
+        ]
+      },
+      "<org.apache.flink.core.state.StateFutureUtils: org.apache.flink.api.common.state.v2.StateFuture toIterable(org.apache.flink.api.common.state.v2.StateFuture)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/core/state/StateFutureUtils.java#L111"
+        ]
+      },
+      "<org.apache.flink.management.jmx.JMXService: java.util.Optional getInstance()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/management/jmx/JMXService.java#L35"
+        ]
+      },
+      "<org.apache.flink.types.Either: org.apache.flink.types.Either Left(java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Either.java#L39"
+        ]
+      },
+      "<org.apache.flink.types.Either: org.apache.flink.types.Either Right(java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Either.java#L44"
+        ]
+      },
+      "<org.apache.flink.types.NullValue: org.apache.flink.types.NullValue getInstance()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/NullValue.java#L36"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row join(org.apache.flink.types.Row,org.apache.flink.types.Row[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L545"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row of(java.lang.Object[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L425"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row ofKind(org.apache.flink.types.RowKind,java.lang.Object[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L456"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row project(org.apache.flink.types.Row,int[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L511"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row project(org.apache.flink.types.Row,java.lang.String[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L528"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row withNames()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L190"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row withNames(org.apache.flink.types.RowKind)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L175"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row withPositions(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L158"
+        ]
+      },
+      "<org.apache.flink.types.Row: org.apache.flink.types.Row withPositions(org.apache.flink.types.RowKind,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/Row.java#L142"
+        ]
+      },
+      "<org.apache.flink.types.RowUtils: boolean compareRows(java.util.List,java.util.List)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/RowUtils.java#L47"
+        ]
+      },
+      "<org.apache.flink.types.RowUtils: org.apache.flink.types.Row createRowWithNamedPositions(org.apache.flink.types.RowKind,java.lang.Object[],java.util.LinkedHashMap)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/RowUtils.java#L85"
+        ]
+      },
+      "<org.apache.flink.types.parser.BigDecParser: java.math.BigDecimal parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/BigDecParser.java#L79"
+        ]
+      },
+      "<org.apache.flink.types.parser.BigIntParser: java.math.BigInteger parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/BigIntParser.java#L70"
+        ]
+      },
+      "<org.apache.flink.types.parser.BigIntParser: java.math.BigInteger parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/BigIntParser.java#L85"
+        ]
+      },
+      "<org.apache.flink.types.parser.ByteParser: byte parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/ByteParser.java#L89"
+        ]
+      },
+      "<org.apache.flink.types.parser.ByteParser: byte parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/ByteParser.java#L104"
+        ]
+      },
+      "<org.apache.flink.types.parser.DoubleParser: double parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/DoubleParser.java#L68"
+        ]
+      },
+      "<org.apache.flink.types.parser.DoubleParser: double parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/DoubleParser.java#L83"
+        ]
+      },
+      "<org.apache.flink.types.parser.FieldParser: java.lang.Class getParserForType(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/FieldParser.java#L260"
+        ]
+      },
+      "<org.apache.flink.types.parser.FloatParser: float parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/FloatParser.java#L65"
+        ]
+      },
+      "<org.apache.flink.types.parser.FloatParser: float parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/FloatParser.java#L80"
+        ]
+      },
+      "<org.apache.flink.types.parser.IntParser: int parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/IntParser.java#L97"
+        ]
+      },
+      "<org.apache.flink.types.parser.IntParser: int parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/IntParser.java#L112"
+        ]
+      },
+      "<org.apache.flink.types.parser.LongParser: long parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/LongParser.java#L105"
+        ]
+      },
+      "<org.apache.flink.types.parser.LongParser: long parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/LongParser.java#L120"
+        ]
+      },
+      "<org.apache.flink.types.parser.ShortParser: short parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/ShortParser.java#L96"
+        ]
+      },
+      "<org.apache.flink.types.parser.ShortParser: short parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/ShortParser.java#L111"
+        ]
+      },
+      "<org.apache.flink.types.parser.SqlDateParser: java.sql.Date parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/SqlDateParser.java#L69"
+        ]
+      },
+      "<org.apache.flink.types.parser.SqlDateParser: java.sql.Date parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/SqlDateParser.java#L84"
+        ]
+      },
+      "<org.apache.flink.types.parser.SqlTimeParser: java.sql.Time parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/SqlTimeParser.java#L62"
+        ]
+      },
+      "<org.apache.flink.types.parser.SqlTimeParser: java.sql.Time parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/SqlTimeParser.java#L77"
+        ]
+      },
+      "<org.apache.flink.types.parser.SqlTimestampParser: java.sql.Timestamp parseField(byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/SqlTimestampParser.java#L70"
+        ]
+      },
+      "<org.apache.flink.types.parser.SqlTimestampParser: java.sql.Timestamp parseField(byte[],int,int,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/types/parser/SqlTimestampParser.java#L85"
+        ]
+      },
+      "<org.apache.flink.util.ClassLoaderUtil: java.lang.String formatURL(java.net.URL)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ClassLoaderUtil.java#L81"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: boolean isNullOrEmpty(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L59"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.Collection partition(java.util.Collection,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L89"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.Collection subTypeCast(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L229"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.HashMap newHashMapWithExpectedSize(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L155"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.HashSet newHashSetWithExpectedSize(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L185"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.LinkedHashMap newLinkedHashMapWithExpectedSize(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L170"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.LinkedHashSet newLinkedHashSetWithExpectedSize(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L199"
+        ]
+      },
+      "<org.apache.flink.util.CollectionUtil: java.util.Map$Entry entry(java.lang.Object,java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CollectionUtil.java#L137"
+        ]
+      },
+      "<org.apache.flink.util.CompressedSerializedValue: org.apache.flink.util.CompressedSerializedValue fromBytes(byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CompressedSerializedValue.java#L70"
+        ]
+      },
+      "<org.apache.flink.util.CompressedSerializedValue: org.apache.flink.util.CompressedSerializedValue fromObject(java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/CompressedSerializedValue.java#L58"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: boolean isDirectOutOfMemoryError(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L210"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: boolean isJvmFatalError(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L81"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: boolean isJvmFatalOrOutOfMemoryError(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L101"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: boolean isMetaspaceOutOfMemoryError(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L200"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: java.lang.Throwable firstOrSuppressed(java.lang.Throwable,java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L263"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: java.lang.Throwable returnExceptionIfUnexpected(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L683"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: java.lang.Throwable stripCompletionException(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L619"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: java.lang.Throwable stripException(java.lang.Throwable,java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L630"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: java.lang.Throwable stripExecutionException(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L608"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: void tryDeserializeAndThrow(java.lang.Throwable,java.lang.ClassLoader)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L648"
+        ]
+      },
+      "<org.apache.flink.util.ExceptionUtils: void tryEnrichOutOfMemoryError(java.lang.Throwable,java.lang.String,java.lang.String,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExceptionUtils.java#L117"
+        ]
+      },
+      "<org.apache.flink.util.ExecutorUtils: java.util.concurrent.CompletableFuture nonBlockingShutdown(long,java.util.concurrent.TimeUnit,java.util.concurrent.ExecutorService[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ExecutorUtils.java#L87"
+        ]
+      },
+      "<org.apache.flink.util.FileLock: org.apache.flink.util.FileLock inTempFolder(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileLock.java#L67"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: boolean isJarFile(java.nio.file.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L655"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: byte[] read(java.io.InputStream,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L185"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: byte[] readAllBytes(java.nio.file.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L156"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: java.lang.String getRandomFilename(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L116"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: java.lang.String stripFileExtension(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L667"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: java.net.URL toURL(java.nio.file.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L706"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: java.nio.file.Path getCurrentWorkingDirectory()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L646"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: java.nio.file.Path getTargetPathIfContainsSymbolicPath(java.nio.file.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L683"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: java.util.Collection listFilesInDirectory(java.nio.file.Path,java.util.function.Predicate)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L556"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: org.apache.flink.core.fs.Path expandDirectory(org.apache.flink.core.fs.Path,org.apache.flink.core.fs.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L512"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: void cleanDirectory(java.io.File)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L290"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: void copy(org.apache.flink.core.fs.Path,org.apache.flink.core.fs.Path,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L426"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: void deleteDirectory(java.io.File)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L252"
+        ]
+      },
+      "<org.apache.flink.util.FileUtils: void deleteFileOrDirectory(java.io.File)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/FileUtils.java#L234"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: int tryReadFully(java.io.InputStream,byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L131"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void closeAll(java.lang.AutoCloseable[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L221"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void closeAll(java.lang.Iterable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L228"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void closeAllQuietly(java.lang.AutoCloseable[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L275"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void closeStream(java.io.Closeable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L196"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void copyBytes(java.io.InputStream,java.io.OutputStream)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L78"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void copyBytes(java.io.InputStream,java.io.OutputStream,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L90"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void copyBytes(java.io.InputStream,java.io.OutputStream,int,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L44"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void deleteFilesRecursively(java.nio.file.Path)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L303"
+        ]
+      },
+      "<org.apache.flink.util.IOUtils: void readFully(java.io.InputStream,byte[],int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IOUtils.java#L108"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: boolean hasPublicNullaryConstructor(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L334"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: boolean isNonStaticInnerClass(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L369"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: boolean isProperClass(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L355"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: boolean isPublic(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L345"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: java.lang.Class resolveClassByName(org.apache.flink.core.memory.DataInputView,java.lang.ClassLoader)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L623"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: java.lang.Class resolveClassByName(org.apache.flink.core.memory.DataInputView,java.lang.ClassLoader,java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L639"
+        ]
+      },
+      "<org.apache.flink.util.InstantiationUtil: void checkForInstantiation(java.lang.Class)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/InstantiationUtil.java#L381"
+        ]
+      },
+      "<org.apache.flink.util.IterableUtils: java.lang.Iterable flatMap(java.lang.Iterable,java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IterableUtils.java#L50"
+        ]
+      },
+      "<org.apache.flink.util.IterableUtils: java.util.stream.Stream toStream(java.lang.Iterable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/IterableUtils.java#L35"
+        ]
+      },
+      "<org.apache.flink.util.LinkedOptionalMap: org.apache.flink.util.LinkedOptionalMap optionalMapOf(java.util.Map,java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/LinkedOptionalMap.java#L50"
+        ]
+      },
+      "<org.apache.flink.util.LinkedOptionalMap: org.apache.flink.util.LinkedOptionalMap$MergeResult mergeRightIntoLeft(org.apache.flink.util.LinkedOptionalMap,org.apache.flink.util.LinkedOptionalMap)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/LinkedOptionalMap.java#L78"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: boolean isPowerOf2(long)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L94"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int bitMix(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L187"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int checkedDownCast(long)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L73"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int divideRoundUp(int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L213"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int jenkinsHash(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L104"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int longToIntWithBitMixing(long)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L173"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int murmurHash(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L127"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int roundDownToPowerOf2(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L62"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: int roundUpToPowerOfTwo(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L157"
+        ]
+      },
+      "<org.apache.flink.util.MathUtils: long flipSignBit(long)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MathUtils.java#L203"
+        ]
+      },
+      "<org.apache.flink.util.MdcUtils: java.util.concurrent.Executor scopeToJob(org.apache.flink.api.common.JobID,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MdcUtils.java#L88"
+        ]
+      },
+      "<org.apache.flink.util.MdcUtils: java.util.concurrent.ExecutorService scopeToJob(org.apache.flink.api.common.JobID,java.util.concurrent.ExecutorService)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MdcUtils.java#L97"
+        ]
+      },
+      "<org.apache.flink.util.MdcUtils: java.util.concurrent.ScheduledExecutorService scopeToJob(org.apache.flink.api.common.JobID,java.util.concurrent.ScheduledExecutorService)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MdcUtils.java#L106"
+        ]
+      },
+      "<org.apache.flink.util.MdcUtils: org.apache.flink.util.MdcUtils$MdcCloseable withContext(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MdcUtils.java#L39"
+        ]
+      },
+      "<org.apache.flink.util.MultipleParameterTool: org.apache.flink.util.MultipleParameterTool fromArgs(java.lang.String[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MultipleParameterTool.java#L50"
+        ]
+      },
+      "<org.apache.flink.util.MultipleParameterTool: org.apache.flink.util.MultipleParameterTool fromMultiMap(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/MultipleParameterTool.java#L89"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: boolean isValidClientPort(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L527"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: boolean isValidHostPort(int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L537"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.lang.String getWildcardIPAddress()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L512"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.lang.String hostAndPortToUrlString(java.lang.String,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L316"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.lang.String ipAddressAndPortToUrlString(java.net.InetAddress,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L289"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.lang.String unresolvedHostAndPortToNormalizedString(java.lang.String,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L256"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.net.InetSocketAddress parseHostPortAddress(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L84"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.net.Socket acceptWithoutTimeout(java.net.ServerSocket)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L151"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.net.URL getCorrectHostnamePort(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L74"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.net.URL socketToUrl(java.net.InetSocketAddress)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L130"
+        ]
+      },
+      "<org.apache.flink.util.NetUtils: java.util.Iterator getPortRangeFromString(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/NetUtils.java#L404"
+        ]
+      },
+      "<org.apache.flink.util.OperatingSystem: boolean isFreeBSD()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OperatingSystem.java#L76"
+        ]
+      },
+      "<org.apache.flink.util.OperatingSystem: boolean isLinux()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OperatingSystem.java#L56"
+        ]
+      },
+      "<org.apache.flink.util.OperatingSystem: boolean isMac()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OperatingSystem.java#L66"
+        ]
+      },
+      "<org.apache.flink.util.OperatingSystem: boolean isSolaris()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OperatingSystem.java#L86"
+        ]
+      },
+      "<org.apache.flink.util.OperatingSystem: boolean isWindows()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OperatingSystem.java#L46"
+        ]
+      },
+      "<org.apache.flink.util.OperatingSystem: org.apache.flink.util.OperatingSystem getCurrentOperatingSystem()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OperatingSystem.java#L35"
+        ]
+      },
+      "<org.apache.flink.util.OptionalUtils: java.util.stream.Stream stream(java.util.Optional)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/OptionalUtils.java#L30"
+        ]
+      },
+      "<org.apache.flink.util.ParameterTool: org.apache.flink.util.ParameterTool fromArgs(java.lang.String[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ParameterTool.java#L53"
+        ]
+      },
+      "<org.apache.flink.util.ParameterTool: org.apache.flink.util.ParameterTool fromMap(java.util.Map)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ParameterTool.java#L139"
+        ]
+      },
+      "<org.apache.flink.util.ParameterTool: org.apache.flink.util.ParameterTool fromPropertiesFile(java.io.InputStream)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ParameterTool.java#L125"
+        ]
+      },
+      "<org.apache.flink.util.ParameterTool: org.apache.flink.util.ParameterTool fromPropertiesFile(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ParameterTool.java#L94"
+        ]
+      },
+      "<org.apache.flink.util.ParameterTool: org.apache.flink.util.ParameterTool fromSystemProperties()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ParameterTool.java#L150"
+        ]
+      },
+      "<org.apache.flink.util.Preconditions: void checkCompletedNormally(java.util.concurrent.CompletableFuture)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/Preconditions.java#L254"
+        ]
+      },
+      "<org.apache.flink.util.Preconditions: void checkElementIndex(int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/Preconditions.java#L219"
+        ]
+      },
+      "<org.apache.flink.util.Preconditions: void checkElementIndex(int,int,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/Preconditions.java#L235"
+        ]
+      },
+      "<org.apache.flink.util.ProcessorArchitecture: org.apache.flink.util.ProcessorArchitecture getProcessorArchitecture()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ProcessorArchitecture.java#L93"
+        ]
+      },
+      "<org.apache.flink.util.ProcessorArchitecture: org.apache.flink.util.ProcessorArchitecture$MemoryAddressSize getMemoryAddressSize()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ProcessorArchitecture.java#L98"
+        ]
+      },
+      "<org.apache.flink.util.PropertiesUtil: boolean getBoolean(java.util.Properties,java.lang.String,boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/PropertiesUtil.java#L103"
+        ]
+      },
+      "<org.apache.flink.util.PropertiesUtil: int getInt(java.util.Properties,java.lang.String,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/PropertiesUtil.java#L28"
+        ]
+      },
+      "<org.apache.flink.util.PropertiesUtil: java.util.Properties flatten(java.util.Properties)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/PropertiesUtil.java#L120"
+        ]
+      },
+      "<org.apache.flink.util.PropertiesUtil: long getLong(java.util.Properties,java.lang.String,long)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/PropertiesUtil.java#L57"
+        ]
+      },
+      "<org.apache.flink.util.SerializedValue: org.apache.flink.util.SerializedValue fromBytes(byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/SerializedValue.java#L79"
+        ]
+      },
+      "<org.apache.flink.util.ShutdownHookUtil: boolean addShutdownHookThread(java.lang.Thread,java.lang.String,org.slf4j.Logger)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ShutdownHookUtil.java#L52"
+        ]
+      },
+      "<org.apache.flink.util.ShutdownHookUtil: java.lang.Thread addShutdownHook(java.lang.AutoCloseable,java.lang.String,org.slf4j.Logger)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/ShutdownHookUtil.java#L28"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: byte[] hexStringToByte(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L88"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String byteToHexString(byte[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L77"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String generateRandomAlphanumericString(java.util.Random,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L196"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String getRandomString(java.util.Random,int,int)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L153"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String getRandomString(java.util.Random,int,int,char,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L172"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String readString(org.apache.flink.core.memory.DataInputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L239"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String showControlCharacters(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L114"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: java.lang.String toQuotedListString(java.lang.Object[])>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L323"
+        ]
+      },
+      "<org.apache.flink.util.StringUtils: void writeString(java.lang.String,org.apache.flink.core.memory.DataOutputView)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringUtils.java#L226"
+        ]
+      },
+      "<org.apache.flink.util.StringValueUtils: void replaceNonWordChars(org.apache.flink.types.StringValue,char)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringValueUtils.java#L51"
+        ]
+      },
+      "<org.apache.flink.util.StringValueUtils: void toLowerCase(org.apache.flink.types.StringValue)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/StringValueUtils.java#L37"
+        ]
+      },
+      "<org.apache.flink.util.TaskManagerExceptionUtils: void tryEnrichTaskManagerError(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TaskManagerExceptionUtils.java#L54"
+        ]
+      },
+      "<org.apache.flink.util.TemporaryClassLoaderContext: org.apache.flink.util.TemporaryClassLoaderContext of(java.lang.ClassLoader)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TemporaryClassLoaderContext.java#L47"
+        ]
+      },
+      "<org.apache.flink.util.TernaryBoolean: org.apache.flink.util.TernaryBoolean fromBoolean(boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TernaryBoolean.java#L94"
+        ]
+      },
+      "<org.apache.flink.util.TernaryBoolean: org.apache.flink.util.TernaryBoolean fromBoxedBoolean(java.lang.Boolean)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TernaryBoolean.java#L101"
+        ]
+      },
+      "<org.apache.flink.util.TimeUtils: java.lang.String formatWithHighestUnit(java.time.Duration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TimeUtils.java#L142"
+        ]
+      },
+      "<org.apache.flink.util.TimeUtils: java.lang.String getStringInMillis(java.time.Duration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TimeUtils.java#L134"
+        ]
+      },
+      "<org.apache.flink.util.TimeUtils: java.time.Duration parseDuration(java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/TimeUtils.java#L43"
+        ]
+      },
+      "<org.apache.flink.util.Utils: java.lang.String getSerializerTree(org.apache.flink.api.common.typeinfo.TypeInformation)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/Utils.java#L262"
+        ]
+      },
+      "<org.apache.flink.util.Utils: java.util.Optional resolveFactory(java.lang.ThreadLocal,java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/Utils.java#L322"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.Executors: java.util.concurrent.Executor directExecutor()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/Executors.java#L29"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.Executors: java.util.concurrent.ExecutorService newDirectExecutorService()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/Executors.java#L39"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.Executors: java.util.concurrent.ExecutorService newDirectExecutorServiceWithNoOpShutdown()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/Executors.java#L44"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: boolean isCompletedNormally(java.util.concurrent.CompletableFuture)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1084"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.lang.Object checkStateAndGet(java.util.concurrent.CompletableFuture)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1091"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.lang.Object getOrDefault(java.util.concurrent.CompletableFuture,java.lang.Object)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1122"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture completedExceptionally(java.lang.Throwable)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L917"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture completedVoidFuture()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L64"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture composeAfterwards(java.util.concurrent.CompletableFuture,java.util.function.Supplier)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L578"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture composeAfterwardsAsync(java.util.concurrent.CompletableFuture,java.util.function.Supplier,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L593"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture handleAsyncIfNotDone(java.util.concurrent.CompletableFuture,java.util.concurrent.Executor,java.util.function.BiFunction)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1062"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture handleException(java.util.concurrent.CompletableFuture,java.lang.Class,java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1184"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture orTimeout(java.util.concurrent.CompletableFuture,long,java.util.concurrent.TimeUnit,java.lang.String)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L417"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture retry(java.util.function.Supplier,int,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L107"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture retry(java.util.function.Supplier,int,java.util.function.Predicate,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L124"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture retrySuccessfulWithDelay(java.util.function.Supplier,java.time.Duration,org.apache.flink.api.common.time.Deadline,java.util.function.Predicate,org.apache.flink.util.concurrent.ScheduledExecutor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L310"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture retryWithDelay(java.util.function.Supplier,org.apache.flink.util.concurrent.RetryStrategy,java.util.function.Predicate,org.apache.flink.util.concurrent.ScheduledExecutor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L210"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture retryWithDelay(java.util.function.Supplier,org.apache.flink.util.concurrent.RetryStrategy,org.apache.flink.util.concurrent.ScheduledExecutor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L235"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture runAfterwards(java.util.concurrent.CompletableFuture,org.apache.flink.util.function.RunnableWithException)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L514"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture runAfterwardsAsync(java.util.concurrent.CompletableFuture,org.apache.flink.util.function.RunnableWithException)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L529"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture runAfterwardsAsync(java.util.concurrent.CompletableFuture,org.apache.flink.util.function.RunnableWithException,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L544"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture runAsync(org.apache.flink.util.function.RunnableWithException,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L952"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture supplyAsync(org.apache.flink.util.function.SupplierWithException,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L931"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture switchExecutor(java.util.concurrent.CompletableFuture,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1321"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture thenAcceptAsyncIfNotDone(java.util.concurrent.CompletableFuture,java.util.concurrent.Executor,java.util.function.Consumer)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1041"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture thenApplyAsyncIfNotDone(java.util.concurrent.CompletableFuture,java.util.concurrent.Executor,java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L976"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture thenComposeAsyncIfNotDone(java.util.concurrent.CompletableFuture,java.util.concurrent.Executor,java.util.function.Function)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L998"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture unsupportedOperationFuture()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L77"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: java.util.concurrent.CompletableFuture whenCompleteAsyncIfNotDone(java.util.concurrent.CompletableFuture,java.util.concurrent.Executor,java.util.function.BiConsumer)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1020"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: org.apache.flink.util.concurrent.FutureUtils$ConjunctFuture combineAll(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L645"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: org.apache.flink.util.concurrent.FutureUtils$ConjunctFuture completeAll(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L835"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: org.apache.flink.util.concurrent.FutureUtils$ConjunctFuture waitForAll(java.util.Collection)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L663"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: void assertNoException(java.util.concurrent.CompletableFuture)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1174"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: void completeDelayed(java.util.concurrent.CompletableFuture,java.lang.Object,java.time.Duration)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L476"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: void forward(java.util.concurrent.CompletableFuture,java.util.concurrent.CompletableFuture)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1262"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: void forwardAsync(java.util.concurrent.CompletableFuture,java.util.concurrent.CompletableFuture,java.util.concurrent.Executor)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1273"
+        ]
+      },
+      "<org.apache.flink.util.concurrent.FutureUtils: void handleUncaughtException(java.util.concurrent.CompletableFuture,java.lang.Thread$UncaughtExceptionHandler)>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/concurrent/FutureUtils.java#L1220"
+        ]
+      },
+      "<org.apache.flink.util.function.FunctionUtils: java.util.function.Consumer ignoreFn()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/function/FunctionUtils.java#L50"
+        ]
+      },
+      "<org.apache.flink.util.function.FunctionUtils: java.util.function.Function nullFn()>": {
+        "owner": "org.apache.flink:flink-core:2.0-SNAPSHOT",
+        "evidence": [
+          "flink-core/src/main/java/org/apache/flink/util/function/FunctionUtils.java#L39"
+        ]
+      }
+    },
+    "callback": {}
+  }
+}

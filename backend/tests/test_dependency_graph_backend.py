@@ -203,6 +203,16 @@ class TestDependencyGraphBackend:
         """Test all REST API endpoints under /api/."""
         client = Client()
 
+        # The isolated test database has no imported projects.
+        for i in range(10):
+            project = Project.objects.create(
+                ecosystem="MAVEN", project_name=f"test-list-{i}",
+                project_type="GITHUB", package_count=1,
+            )
+            ProjectPackage.objects.create(
+                project=project, package_name=f"demo:lib{i}",
+                version="1.0", relation_type="SOURCE",
+            )
         # 1. GET /api/projects/
         resp = client.get("/api/projects/")
         assert resp.status_code == 200
@@ -217,7 +227,7 @@ class TestDependencyGraphBackend:
             assert p["ecosystem"] == "MAVEN"
 
         # 2. GET /api/projects/{id}/
-        first_id = data["results"][0]["id"]
+        first_id = project.id
         resp_detail = client.get(f"/api/projects/{first_id}/")
         assert resp_detail.status_code == 200
         detail = resp_detail.json()

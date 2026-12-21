@@ -76,7 +76,8 @@ def test_run_reachability_csv_outputs_and_smart_cache(tmp_path):
 
     seen_force_refresh = []
 
-    def _fake_analyze_project(self, proj, force_refresh=False):
+    def _fake_analyze_project(self, proj, force_refresh=False, *, trusted_maven_build, scan_resolved_maven):
+        assert not trusted_maven_build and scan_resolved_maven
         seen_force_refresh.append(force_refresh)
         return {
             "report_id": 1,

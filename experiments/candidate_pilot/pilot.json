@@ -1,0 +1,12 @@
+{
+  "task_id": "apache-flink-e4ea3d8-CVE-2025-48924",
+  "module": "flink-core",
+  "module_label": "Flink : Core 2.0-SNAPSHOT",
+  "reactor": ["flink-annotations", "flink-metrics/flink-metrics-core", "flink-core-api", "flink-core"],
+  "release": 17,
+  "compiler_args": ["--add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED"],
+  "roots": {
+    "<org.apache.flink.api.common.typeinfo.TypeInformation: org.apache.flink.api.common.typeinfo.TypeInformation of(java.lang.Class)>": "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/TypeInformation.java#L208",
+    "<org.apache.flink.api.common.typeinfo.TypeInformation: org.apache.flink.api.common.typeinfo.TypeInformation of(org.apache.flink.api.common.typeinfo.TypeHint)>": "flink-core/src/main/java/org/apache/flink/api/common/typeinfo/TypeInformation.java#L232"
+  }
+}

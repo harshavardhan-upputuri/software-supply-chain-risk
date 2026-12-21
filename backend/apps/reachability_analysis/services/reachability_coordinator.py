@@ -1,5 +1,6 @@
 """Coordinates the four reachability layers and persists findings into the DB cache."""
 
+from collections import Counter
 import logging
 import os
 import re
@@ -12,6 +13,7 @@ from django.utils import timezone
 from apps.dependency_graph.models import Project, ProjectGraph, ProjectGraphNode, PackageVulnerabilityCache
 from apps.reachability_analysis.models import ProjectReachabilityReport, CVEReachabilityFinding
 from .github_client import GitHubClient
+from .maven_lookup import statuses, cache_rows
 from .layer1_scope_filter import Layer1ScopeFilter
 from .layer2_import_analyzer import Layer2ImportAnalyzer
 from .maven_package_resolver import (
@@ -24,11 +26,41 @@ from .java_source_parser import JavaSourceParser
 from .layer3_callgraph_matcher import Layer3CallGraphMatcher
 from .call_graph_builder import CallGraphBuilder
 from .dependency_bytecode import DependencyGraph
+from .reactor_bytecode import ReactorGraph
+from .maven_verification import selected_dependencies, reconcile_findings, verified_graph, evidence_gap
+import shutil
+
+from .maven_build_provider import (
+    build_verified_reactor,
+    MavenBuildError,
+)
 from .reachability_path_solver import ReachabilityPathSolver, ReachabilityPathResult
 from .vulnerability_sink_extractor import VulnerabilitySinkExtractor
 from .workspace_manager import RepositoryWorkspaceManager
 
 logger = logging.getLogger(__name__)
+
+
+def _reason_code(item, metadata, graph, targets, path, ambiguous):
+    if metadata.get("version_matches_resolved") is False:
+        return "VERSION_MISMATCH"
+    if ambiguous:
+        return "AMBIGUOUS_OWNERSHIP"
+    if item.get("maven_origin") == "GRAPH_ONLY":
+        return "GRAPH_ONLY"
+    if not item.get("symbols"):
+        return "NO_SINK_SYMBOLS"
+    if graph.status == "NO_VERIFIABLE_SINK":
+        return "UNCONFIRMED_SINK"
+    if isinstance(graph, ReactorGraph) and not graph.graphs:
+        return "NO_MODULE_GRAPH"
+    if graph.status not in ("INDEXED", "MODULES_INDEXED", "PARTIAL"):
+        return graph.status
+    if not targets:
+        return "NO_UNIQUE_METHOD"
+    if not path:
+        return "NO_CONFIRMED_PATH"
+    return "UNCONFIRMED_SINK"
 
 
 class ReachabilityCoordinator:
@@ -57,6 +89,8 @@ class ReachabilityCoordinator:
         total: int = 0,
     ) -> None:
         elapsed = max(0.0, time.perf_counter() - started_at)
+        if os.environ.get("REACHABILITY_TRACE") == "1":
+            print(f"[Reachability {elapsed:.1f}s] {stage}: {detail}", flush=True)
         eta_s = round(elapsed * (100 - percent) / percent) if 15 <= percent < 100 else None
         with cls._progress_lock:
             cls._progress_by_project[project_id] = {
@@ -91,10 +125,14 @@ class ReachabilityCoordinator:
         force_refresh: bool = False,
         *,
         resume_workspace_id: Optional[str] = None,
+        trusted_maven_build: bool = False,
+        scan_resolved_maven: bool = False,
     ) -> Dict[str, Any]:
         """Runs (or resumes / returns cached) 4-layer reachability analysis for a project."""
         started_at = time.perf_counter()
         self.stage_starts = {}
+        self.lookup_stats = {}
+        self.stage_seconds = {}
         commit_match = re.search(r"\(Commit:\s*([a-fA-F0-9]+)\)", project.description or "")
         ref = commit_match.group(1) if commit_match else "HEAD"
         # 1. Check DB Cache
@@ -119,10 +157,12 @@ class ReachabilityCoordinator:
             8,
             started_at,
         )
-        self.stage_starts["findings"] = round(time.perf_counter() - started_at, 3)
+        self.stage_starts["sinks"] = round(time.perf_counter() - started_at, 3)
+        if os.environ.get("REACHABILITY_TRACE") == "1":
+            print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START findings", flush=True)
         # 2. Gather CVEs + Layer 4 Sinks for project from dependency graph
         cve_items = self._get_project_cves(project)
-        if not cve_items:
+        if not cve_items and project.ecosystem.upper() != "MAVEN":
             # Create a report showing 0 CVEs
             report = ProjectReachabilityReport.objects.create(
                 project=project,
@@ -150,6 +190,8 @@ class ReachabilityCoordinator:
         owner, repo_name = coords
 
         self.stage_starts["workspace"] = round(time.perf_counter() - started_at, 3)
+        if os.environ.get("REACHABILITY_TRACE") == "1":
+            print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START workspace", flush=True)
         # 4. Shared Immutable Workspace Acquisition (Download Once, All 4 Layers Share Snapshot)
         self._set_progress(
             project.id,
@@ -196,6 +238,8 @@ class ReachabilityCoordinator:
         source_root_classification: Dict[str, Any] = snapshot.source_root_classification
 
         self.stage_starts["analysis"] = round(time.perf_counter() - started_at, 3)
+        if os.environ.get("REACHABILITY_TRACE") == "1":
+            print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START analysis", flush=True)
         # 5. Evaluate CVEs across Layers 1, 2, 3, and 4 using shared snapshot + checkpoints
         ws_dir = snapshot.workspace_dir
         eco_upper = (project.ecosystem or "PYPI").upper()
@@ -215,6 +259,7 @@ class ReachabilityCoordinator:
         l1_cache: Dict[str, Dict[str, Any]] = {}
         l2_cache: Dict[str, Dict[str, Any]] = {}
         l2_parsed_java_cache: Dict[str, Any] = {}
+        ancestor_scan_cache: Dict[Any, Any] = {}
         evaluated_findings: List[Dict[str, Any]] = []
         reachable_count = 0
         unreachable_count = 0
@@ -227,6 +272,20 @@ class ReachabilityCoordinator:
         if eco_upper == "MAVEN":
             resumed_rank = 0
         try:
+            maven_resolution = None
+            osv_gaps = []
+            if eco_upper == "MAVEN":
+                self.stage_starts["maven_resolution"] = round(time.perf_counter() - started_at, 3)
+                maven_resolution = Layer1ScopeFilter.analyze_maven_project(manifests_content)
+                if maven_resolution.module_trees and project.source_type != "VEX_BENCH":
+                    selected = selected_dependencies(maven_resolution)
+                    self.stage_starts["resolved_osv"] = round(time.perf_counter() - started_at, 3)
+                    resolved, osv_gaps = self._resolved_maven_findings(project, selected, scan_resolved_maven)
+                    cve_items = reconcile_findings(cve_items, selected, resolved)
+                    total_cves_count = len(cve_items)
+                elif not cve_items:
+                    osv_gaps.append("Missing resolved Maven application tree")
+            self.stage_starts["scope"] = round(time.perf_counter() - started_at, 3)
             # --- Stage: Layer 4 Sink Inventory (pre-extracted, tracked explicitly) ---
             self.workspace_manager.mark_layer_status(ws_dir, ws_state, "layer4", "RUNNING")
             cves_with_sinks = sum(1 for it in cve_items if it.get("symbols"))
@@ -241,7 +300,10 @@ class ReachabilityCoordinator:
 
             # --- Stage: Layer 1 Scope & Role Analysis ---
             self.workspace_manager.mark_layer_status(ws_dir, ws_state, "layer1", "RUNNING")
-            self.stage_starts["maven_resolution"] = round(time.perf_counter() - started_at, 3)
+            if eco_upper == "MAVEN":
+                ws_state["layer_statuses"]["layer1"].update(
+                    unresolved_osv=osv_gaps, advisory_origins=dict(Counter(
+                        item.get("maven_origin", "GRAPH") for item in cve_items)))
             loaded_l1 = (
                 self.workspace_manager.load_layer_checkpoint_data(ws_dir, "layer1_cache")
                 if resumed_rank >= 1
@@ -259,11 +321,6 @@ class ReachabilityCoordinator:
                     active_l1_dep_records = loaded_l1_deps
                 maven_resolution = None
             else:
-                maven_resolution = (
-                    Layer1ScopeFilter.analyze_maven_project(manifests_content)
-                    if eco_upper == "MAVEN"
-                    else None
-                )
                 if maven_resolution is not None:
                     app_deps = getattr(maven_resolution, "application_dependencies", {}) or {}
                     for rec in app_deps.values():
@@ -271,6 +328,7 @@ class ReachabilityCoordinator:
                         if role not in ("TEST_ONLY", "BUILD_PLUGIN", "MANAGED_ONLY", "EXCLUDED"):
                             active_l1_dep_records.append({
                                 "ga": rec.canonical_ga.lower(),
+                                "coordinate": rec.canonical_ga,
                                 "resolved_version": getattr(rec, "resolved_version", "") or "",
                                 "classifier": getattr(rec, "classifier", ""),
                                 "dep_type": getattr(rec, "dep_type", "jar"),
@@ -295,12 +353,15 @@ class ReachabilityCoordinator:
                 self.workspace_manager.save_layer_checkpoint_data(ws_dir, "layer1_cache", l1_cache)
                 self.workspace_manager.save_layer_checkpoint_data(ws_dir, "layer1_active_deps", active_l1_dep_records)
             self.workspace_manager.mark_layer_status(
-                ws_dir, ws_state, "layer1", "COMPLETED", f"evaluated_packages={len(l1_cache)}"
+                ws_dir, ws_state, "layer1", "PARTIAL" if osv_gaps else "COMPLETED",
+                f"evaluated_packages={len(l1_cache)}, unresolved_osv={len(osv_gaps)}"
             )
 
             # --- Stage: Layer 2 Package Resolution, Ownership Registry & Source Scan ---
             self.workspace_manager.mark_layer_status(ws_dir, ws_state, "layer2", "RUNNING")
             self.stage_starts["ownership"] = round(time.perf_counter() - started_at, 3)
+            if os.environ.get("REACHABILITY_TRACE") == "1":
+                print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START ownership", flush=True)
             l2_package_resolver = (
                 MavenPackageResolver(
                     local_repo_dirs=self._discover_maven_repo_dirs(snapshot.snapshot_dir, ws_state.get("snapshot_root")),
@@ -317,7 +378,12 @@ class ReachabilityCoordinator:
             # Parse Java CST once for Layer 2 & Layer 3 and build ClassOwnershipRegistry across project + deps
             class_ownership_registry = None
             resolved_artifact_summary: Dict[str, str] = {}
-            if eco_upper == "MAVEN":
+            needs_scan = any(
+                r.get("should_continue_pipeline", r["is_production"]) or
+                not r.get("is_scope_verified") or r["status"] == "UNVERIFIED"
+                for r in l1_cache.values()
+            )
+            if eco_upper == "MAVEN" and needs_scan:
                 proj_cls_index: Dict[str, Dict[str, List[str]]] = {}
                 for fp, code in source_files_content.items():
                     if fp.endswith(".java") and code:
@@ -335,7 +401,7 @@ class ReachabilityCoordinator:
                         ga = rec.get("ga", "")
                         if ga and ga not in dep_mappings_by_ga:
                             m = l2_package_resolver.resolve_package(
-                                package_name=ga,
+                                package_name=rec.get("coordinate", ga),
                                 resolved_version=rec.get("resolved_version", ""),
                                 pom_relocations=l2_pom_relocations,
                                 l1_metadata={
@@ -346,13 +412,17 @@ class ReachabilityCoordinator:
                             dep_mappings_by_ga[ga] = m
                             resolved_artifact_summary[ga] = m.artifact_resolution_status
 
+                active_l1_gas = {r.get("ga", "") for r in active_l1_dep_records if r.get("ga")}
                 if l2_package_resolver is not None:
                     for item in cve_items:
                         pkg = item["package_name"]
                         pkg_ver = item.get("package_version", "")
                         l1_r = l1_cache.get(f"{pkg}||{pkg_ver}", {})
                         ga_low = pkg.strip().lower()
-                        if ga_low not in dep_mappings_by_ga:
+                        if (
+                            ga_low not in dep_mappings_by_ga
+                            and (not active_l1_gas or ga_low in active_l1_gas or l1_r.get("status") == "UNVERIFIED")
+                        ):
                             l1_m = l1_r.get("metadata") if isinstance(l1_r.get("metadata"), dict) else {}
                             m = l2_package_resolver.resolve_package(
                                 package_name=pkg,
@@ -378,6 +448,8 @@ class ReachabilityCoordinator:
                 l2_cache = loaded_l2
 
             self.stage_starts["import_loop"] = round(time.perf_counter() - started_at, 3)
+            if os.environ.get("REACHABILITY_TRACE") == "1":
+                print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START import_loop", flush=True)
             for item in cve_items:
                 pkg = item["package_name"]
                 pkg_ver = item.get("package_version", "")
@@ -394,6 +466,9 @@ class ReachabilityCoordinator:
                 source_pom_l1 = l1.get("source_pom") or ""
                 l2_cache_key = f"{pkg}||{resolved_ver_l1}||{source_pom_l1}"
                 if l2_cache_key not in l2_cache:
+                    if os.environ.get("REACHABILITY_TRACE") == "1":
+                        print(f"[Layer 2] Scanning {pkg}:{resolved_ver_l1}", flush=True)
+                    scan_started = time.perf_counter()
                     l2_cache[l2_cache_key] = Layer2ImportAnalyzer.scan_imports(
                         pkg,
                         source_files_content,
@@ -410,7 +485,10 @@ class ReachabilityCoordinator:
                         pom_relocations=l2_pom_relocations,
                         class_ownership_registry=class_ownership_registry,
                         source_root_classification=source_root_classification,
+                        ancestor_scan_cache=ancestor_scan_cache,
                     )
+                    if os.environ.get("REACHABILITY_TRACE") == "1":
+                        print(f"[Layer 2] DONE {pkg}: {time.perf_counter() - scan_started:.2f}s", flush=True)
             self.workspace_manager.save_layer_checkpoint_data(ws_dir, "layer2_cache", l2_cache)
             ws_state["layer_statuses"]["layer2"]["artifact_resolution"] = resolved_artifact_summary
             self.workspace_manager.mark_layer_status(
@@ -419,25 +497,56 @@ class ReachabilityCoordinator:
 
             # --- Stage: Layer 3 Call Graph & Path Solver (or load Layer 3 checkpoint) ---
             self.workspace_manager.mark_layer_status(ws_dir, ws_state, "layer3", "RUNNING")
+            ambiguous_variant_gas = set()
             if eco_upper == "MAVEN" and l2_cache and source_files_content:
                 self.stage_starts["graph_build"] = round(time.perf_counter() - started_at, 3)
+                if os.environ.get("REACHABILITY_TRACE") == "1":
+                    print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START graph_build", flush=True)
                 call_graph = CallGraphBuilder.build(
                     source_files_content, ecosystem="MAVEN", parsed_java_cache=l2_parsed_java_cache,
                     resource_files=resource_files_content)
                 self.stage_starts["dependency_bytecode"] = round(time.perf_counter() - started_at, 3)
-                active = {r["ga"] for r in active_l1_dep_records}
-                if len(active) != len(active_l1_dep_records):
-                    compiled.status = "AMBIGUOUS_VARIANT"
-                elif len(manifests_content) > 1 and sum(p.endswith("pom.xml") for p in manifests_content) > 1:
-                    # Flattening reactor modules would invent classpath edges.
-                    compiled.status = "MODULE_CLASSPATH_UNRESOLVED"
+                if os.environ.get("REACHABILITY_TRACE") == "1":
+                    print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START dependency_bytecode", flush=True)
+                ga_counts = Counter(r["ga"] for r in active_l1_dep_records if r.get("ga"))
+                ambiguous_variant_gas = {ga for ga, cnt in ga_counts.items() if cnt > 1}
+                active = set(ga_counts) - ambiguous_variant_gas
+                if len(manifests_content) > 1 and sum(p.endswith("pom.xml") for p in manifests_content) > 1:
+                    stage = ws_state["layer_statuses"]["layer3"]
+                    no_symbols = not any(item.get("symbols") for item in cve_items)
+                    # Verified builds require an authenticated sink and a selected
+                    # version. Building bytecode cannot supply either prerequisite.
+                    no_verified_candidate = trusted_maven_build and not any(
+                        item.get("symbols") and item.get("maven_origin") != "GRAPH_ONLY"
+                        and item.get("sink_source") in {"OSV_SYMBOLS", "COMMIT_DIFF"}
+                        for item in cve_items)
+                    if no_symbols or no_verified_candidate:
+                        compiled = ReactorGraph()
+                        compiled.status = "NO_SINK_SYMBOLS" if no_symbols else "NO_VERIFIABLE_SINK"
+                        stage["reader_mode"] = "skipped_no_sinks"
+                        compiled.first_failure = {"stage": "mapping", "error": compiled.status}
+                    elif trusted_maven_build:
+                        compiled = self._verified_bytecode(snapshot, ws_state, maven_resolution,
+                                                           call_graph, cve_items, stage)
+                    else:
+                        stage["reader_mode"] = "isolated_source"
+                        compiled = ReactorGraph.build(source_files_content, maven_resolution,
+                                                      l2_package_resolver, call_graph,
+                                                      snapshot.source_root_classification.get("file_classification"))
+                    stage["bytecode_modules"] = compiled.coverage
+                    stage["first_failure"] = getattr(compiled, "first_failure", None)
+                    edge_count = sum(r.get("edges", 0) for r in compiled.coverage.values())
+                elif not any(item.get("symbols") for item in cve_items):
+                    compiled.status = "NO_SINK_SYMBOLS"
+                    edge_count = 0
                 else:
                     compiled = DependencyGraph.build(source_files_content,
                         {ga: m for ga, m in dep_mappings_by_ga.items() if ga in active}, call_graph)
+                    edge_count = sum(map(len, compiled.edges.values()))
                 ws_state["layer_statuses"]["layer3"].update(
                     bytecode_status=compiled.status, jar_sha256=compiled.digests,
                     bytecode_gaps=sorted(compiled.gaps)[:10],
-                    bytecode_edges=sum(map(len, compiled.edges.values())))
+                    bytecode_edges=edge_count)
             loaded_l3 = (
                 self.workspace_manager.load_layer_checkpoint_data(ws_dir, "layer3_findings")
                 if resumed_rank >= 3
@@ -457,6 +566,8 @@ class ReachabilityCoordinator:
                         unverified_count += 1
             else:
                 self.stage_starts["verdicts"] = round(time.perf_counter() - started_at, 3)
+                if os.environ.get("REACHABILITY_TRACE") == "1":
+                    print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START verdicts", flush=True)
                 for idx, item in enumerate(cve_items, start=1):
                     pkg = item["package_name"]
                     pkg_ver = item.get("package_version", "")
@@ -514,7 +625,11 @@ class ReachabilityCoordinator:
                         l2_metadata = l2.get("metadata") if isinstance(l2.get("metadata"), dict) else {}
                         l3_evidence = l2.get("layer3_evidence")
 
-                        targets = compiled.targets(pkg.lower(), item.get("symbols", [])) if eco_upper == "MAVEN" else set()
+                        if isinstance(compiled, ReactorGraph):
+                            targets = compiled.targets(pkg.lower(), item.get("symbols") or [],
+                                                       pkg_ver or resolved_ver_l1, l1_metadata.get("classifier") or "")
+                        else:
+                            targets = compiled.targets(pkg.lower(), item.get("symbols", [])) if eco_upper == "MAVEN" else set()
                         path = compiled.path(targets)
                         if path and l1_metadata.get("version_matches_resolved") is not False:
                             verdict = CVEReachabilityFinding.VERDICT_REACHABLE
@@ -601,6 +716,8 @@ class ReachabilityCoordinator:
                                     total=total_cves_count,
                                 )
                                 self.stage_starts["graph_build"] = round(time.perf_counter() - started_at, 3)
+                                if os.environ.get("REACHABILITY_TRACE") == "1":
+                                    print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START graph_build", flush=True)
                                 call_graph = CallGraphBuilder.build(
                                     source_files_content,
                                     ecosystem=project.ecosystem,
@@ -653,12 +770,32 @@ class ReachabilityCoordinator:
                     if eco_upper == "MAVEN" and not can_exclude_at_l1:
                         symbols = item.get("symbols") or []
                         l2_metadata = dict(l2_metadata, sink_source=item.get("sink_source"),
-                                           bytecode_status=compiled.status)
+                                           sink_symbols=symbols, bytecode_status=compiled.status,
+                                           maven_origin=item.get("maven_origin"), consumers=item.get("consumers", []),
+                                           candidate_methods=sorted(targets), preliminary_verdict=verdict,
+                                           preliminary_evidence=evidence, candidate_path=path)
                         reason = ""
+                        pkg_low = pkg.strip().lower()
+                        has_local_ambiguity = (
+                            compiled.status == "JAR_CHANGED"
+                            or pkg_low in ambiguous_variant_gas
+                            or (not path and compiled.has_duplicate_for(pkg_low))
+                            or (
+                                not path
+                                and l2.get("has_ambiguous_ownership")
+                                and (not l2.get("is_imported") or verdict == CVEReachabilityFinding.VERDICT_UNREACHABLE)
+                            )
+                        )
                         if l1_metadata.get("version_matches_resolved") is False:
                             reason = "Finding version differs from the Maven resolution."
-                        elif compiled.status in {"DUPLICATE_CLASS", "AMBIGUOUS_VARIANT", "JAR_CHANGED"} or l2.get("has_ambiguous_ownership"):
+                        elif has_local_ambiguity:
                             reason = "Ambiguous class ownership."
+                        elif (isinstance(compiled, ReactorGraph)
+                              and (trusted_maven_build or getattr(maven_resolution, "module_trees", None)
+                                   or len({h.get("file") for h in call_chain if h.get("file")}) > 1)):
+                            reason = evidence_gap(item, compiled, targets, path, l1_metadata)
+                        elif not symbols:
+                            reason = "No vulnerability sink symbol available."
                         elif (not path and len(symbols) == len(targets) == 1
                               and compiled.excludes(targets, active)
                               and l1.get("resolution_completeness") == "COMPLETE"
@@ -694,6 +831,9 @@ class ReachabilityCoordinator:
                     else:
                         verdict = CVEReachabilityFinding.VERDICT_UNVERIFIED
                         unverified_count += 1
+                        if eco_upper == "MAVEN" and not can_exclude_at_l1:
+                            l2_metadata["reason_code"] = _reason_code(
+                                item, l1_metadata, compiled, targets, path, has_local_ambiguity)
 
                     evaluated_findings.append({
                         "cve_id": item["cve_id"],
@@ -713,7 +853,9 @@ class ReachabilityCoordinator:
                 self.workspace_manager.save_layer_checkpoint_data(ws_dir, "layer3_findings", evaluated_findings)
 
             cg_parse_failed = list(getattr(call_graph, "parse_failed_files", []) or []) if call_graph else []
-            l3_complete = len(cg_parse_failed) == 0
+            l3_complete = not cg_parse_failed and (
+                not isinstance(compiled, ReactorGraph) or compiled.status == "MODULES_INDEXED")
+            ws_state["layer_statuses"]["layer3"]["parse_failed_files"] = cg_parse_failed
             self.workspace_manager.mark_layer_status(
                 ws_dir,
                 ws_state,
@@ -764,6 +906,17 @@ class ReachabilityCoordinator:
             raise
 
         self.stage_starts["persistence"] = round(time.perf_counter() - started_at, 3)
+        if os.environ.get("REACHABILITY_TRACE") == "1":
+            print(f"[Reachability {time.perf_counter() - started_at:.1f}s] START persistence", flush=True)
+        ordered = sorted(self.stage_starts.items(), key=lambda pair: pair[1])
+        timings = {name: round(end - start, 3)
+                   for (name, start), (_, end) in zip(ordered, ordered[1:])}
+        reasons = Counter(f["layer2_metadata"].get("reason_code", "OTHER")
+                          for f in evaluated_findings if f["verdict"] == "UNVERIFIED")
+        ws_state["layer_statuses"]["layer4"].update(
+            stage_seconds=timings, resolved_osv=self.lookup_stats, unverified_reasons=dict(reasons))
+        if os.environ.get("REACHABILITY_TRACE") == "1":
+            print(f"[Reachability] seconds={timings} OSV={self.lookup_stats} unverified={dict(reasons)}", flush=True)
         # 6. Save Report and Findings to DB Cache inside an atomic transaction
         all_layers_complete = bool(
             not layer_exception
@@ -856,6 +1009,9 @@ class ReachabilityCoordinator:
             )
             raise
 
+        cleanup_start = time.perf_counter()
+        self.stage_seconds = dict(timings, persistence=max(0, round(
+            cleanup_start - started_at - self.stage_starts["persistence"], 3)))
         # 7. Delete workspace strictly AFTER report persistence commits AND all 4 layers are complete
         self.workspace_manager.mark_layer_status(ws_dir, ws_state, "persistence", "COMPLETED")
         retained_after_cleanup = self.workspace_manager.finalize_and_cleanup(
@@ -868,6 +1024,7 @@ class ReachabilityCoordinator:
             report.workspace_retained = retained_after_cleanup
             report.save(update_fields=["workspace_retained"])
 
+        self.stage_seconds["cleanup"] = round(time.perf_counter() - cleanup_start, 3)
         return self._serialize_report(report, is_cached=False)
 
     @staticmethod
@@ -935,6 +1092,49 @@ class ReachabilityCoordinator:
             return "TRANSITIVE"
         return "UNKNOWN"
 
+    @staticmethod
+    def _verified_bytecode(snapshot, state, resolution, source_graph, items, stage):
+        stage["reader_mode"] = "verified_build"
+        build = None
+        def progress(message):
+            logger.info("Maven bytecode %s", message)
+            if os.environ.get("REACHABILITY_TRACE") == "1":
+                print(f"[Maven bytecode] {message}", flush=True)
+        try:
+            progress("Checking pinned reactor")
+            build = build_verified_reactor(snapshot, state, resolution, trusted_build=True)
+            outputs, resolver, root = build
+            stage.update(build_commit=outputs.commit_sha, build_checksum=outputs.snapshot_checksum,
+                         build_image=outputs.image_digest, build_seconds=outputs.elapsed_seconds,
+                         java_targets=outputs.java_targets, class_digests=outputs.artifact_digests)
+            return verified_graph(snapshot, resolution, source_graph, build, progress,
+                                  {s for item in items for s in item.get("symbols", [])})
+        except (MavenBuildError, OSError, ValueError) as exc:
+            graph = ReactorGraph()
+            graph.first_failure = {"stage": "verified_build", "error": str(exc)}
+            graph.gaps.add(str(exc))
+            return graph
+        finally:
+            if build:
+                shutil.rmtree(root, ignore_errors=True)
+                shutil.rmtree(root.parent / (root.name + "_repository"), ignore_errors=True)
+
+    def _resolved_maven_findings(self, project, selected, refresh):
+        states, errors, requests = statuses(selected, refresh)
+        self.lookup_stats = dict(coordinates=len(selected), requested=requests, errors=len(errors))
+        nodes, gaps = [], []
+        for (ga, version), consumers in sorted(selected.items()):
+            status = states.get((ga, version))
+            if (ga, version) in errors:
+                gaps.append(ga + ":" + version)
+            if status == PackageVulnerabilityCache.STATUS_VULNERABLE:
+                depth = min(c["depth"] for c in consumers)
+                nodes.append(dict(system="MAVEN", name=ga, version=version, depth=depth,
+                                  relation="DIRECT" if depth == 1 else "INDIRECT"))
+            elif (ga, version) not in errors and status != PackageVulnerabilityCache.STATUS_NO_KNOWN_VULNERABILITY:
+                gaps.append(ga + ":" + version)
+        return self._findings_for_nodes(project, nodes), gaps
+
     def _get_project_cves(self, project: Project) -> List[Dict[str, Any]]:
         """Collects distinct CVE findings associated with the project's dependency graph."""
         latest_graph = (
@@ -950,6 +1150,9 @@ class ReachabilityCoordinator:
             .exclude(version="")
             .values("system", "name", "version", "is_original_project_package", "relation", "depth")
         )
+        return self._findings_for_nodes(project, nodes)
+
+    def _findings_for_nodes(self, project, nodes):
         original_pkg_names = {
             p.strip().lower()
             for p in project.packages.values_list("package_name", flat=True)
@@ -958,9 +1161,12 @@ class ReachabilityCoordinator:
         cves = []
         seen = set()
 
+        nodes = list(nodes)
+        maven = cache_rows(((n["name"], n["version"]) for n in nodes
+                            if n["system"].upper() == "MAVEN"), findings=True)
         for n in nodes:
             eco = n["system"].upper()
-            cache = (
+            cache = maven.get((n["name"], n["version"])) if eco == "MAVEN" else (
                 PackageVulnerabilityCache.objects.filter(
                     ecosystem=eco,
                     package_name=n["name"],

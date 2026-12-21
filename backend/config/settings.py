@@ -40,7 +40,9 @@ INSTALLED_APPS = [
     "corsheaders",
     # Local apps
     "apps.dependency_graph.apps.DependencyGraphConfig",
+    "apps.sootup_analysis",
     "apps.reachability_analysis.apps.ReachabilityAnalysisConfig",
+    "apps.vulnerability_analysis.apps.VulnerabilityAnalysisConfig",
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,166 @@
+{
+  "task": "apache-pulsar-137df29-CVE-2024-51504",
+  "revision": "137df29f85798b00de75460a1acb91c7bc25453f",
+  "module": "org.apache.pulsar:pulsar-server-distribution:pom:4.1.0-SNAPSHOT",
+  "project_evidence": {
+    "https://github.com/apache/pulsar/blob/137df29f85798b00de75460a1acb91c7bc25453f/bin/pulsar#L355": "exec $JAVA ${ZK_OPTS} $OPTS -Dpulsar.log.file=$PULSAR_LOG_FILE org.apache.zookeeper.server.quorum.QuorumPeerMain $PULSAR_ZK_CONF \"$@\"",
+    "https://github.com/apache/pulsar/blob/137df29f85798b00de75460a1acb91c7bc25453f/conf/zookeeper.conf#L34": "admin.enableServer=true"
+  },
+  "module_tree_sha256": "7ce5b3780a38f8f63137107dc3c58daf1010e2023dce0854e5324372a0e8bb5e",
+  "runtime_entry": "|  +- org.apache.zookeeper:zookeeper:jar:3.9.2:compile",
+  "owner": "org.apache.zookeeper:zookeeper:3.9.2",
+  "analyzed_jars": [
+    "org.apache.zookeeper:zookeeper:3.9.2"
+  ],
+  "owner_sha256": "07c403484808b7308529835f9ddcb5d6683a4eda5d384132c3f32d86ca282964",
+  "published_sources": "https://repo.maven.apache.org/maven2/org/apache/zookeeper/zookeeper/3.9.2/zookeeper-3.9.2-sources.jar",
+  "sources_sha256": "36892f9ca02462e309dae87358323ee45cb59d0517888f11fbab0904adfa1ca3",
+  "export_sha256": "d1c30176938180a52226bb0a35a7c4a245c9b9ae4fb4fa229eb258bf1b9802d0",
+  "exported": 2,
+  "eligible": 2,
+  "jvm_seconds": 15.8279999999977,
+  "graphs": [
+    {
+      "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "nodes": 1417,
+      "calls": 5688,
+      "unresolved": 538,
+      "asm_discovered": 129,
+      "seconds": 12.359982
+    },
+    {
+      "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "nodes": 1403,
+      "calls": 5637,
+      "unresolved": 531,
+      "asm_discovered": 122,
+      "seconds": 0.9965548
+    }
+  ],
+  "results": [
+    {
+      "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+      "status": "CANDIDATE_REACHABLE",
+      "cha": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runGetCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.lang.String,javax.servlet.http.HttpServletRequest)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest,boolean)>",
+        "<org.apache.zookeeper.server.admin.Commands: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.WrappedAuthenticationProvider: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,byte[])>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,byte[])>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>"
+      ],
+      "asm": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runGetCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.lang.String,javax.servlet.http.HttpServletRequest)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest,boolean)>",
+        "<org.apache.zookeeper.server.admin.Commands: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.ServerAuthenticationProvider getServerProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.AuthenticationProvider getProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: void initialize()>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>"
+      ],
+      "shared_path": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runGetCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.lang.String,javax.servlet.http.HttpServletRequest)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest,boolean)>",
+        "<org.apache.zookeeper.server.admin.Commands: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.ServerAuthenticationProvider getServerProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.AuthenticationProvider getProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: void initialize()>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>"
+      ],
+      "source_match": null,
+      "confirmation": "UNCONFIRMED_DIFF_ONLY"
+    },
+    {
+      "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+      "status": "CANDIDATE_REACHABLE",
+      "cha": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>"
+      ],
+      "asm": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>"
+      ],
+      "shared_path": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doGet(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>"
+      ],
+      "source_match": {
+        "file": "org/apache/zookeeper/server/admin/JettyAdminServer.java",
+        "line": 276,
+        "opcode": "INVOKESTATIC"
+      },
+      "confirmation": "UNCONFIRMED_DIFF_ONLY"
+    },
+    {
+      "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>",
+      "status": "CANDIDATE_REACHABLE",
+      "cha": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runPostCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest,boolean)>",
+        "<org.apache.zookeeper.server.admin.Commands: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.WrappedAuthenticationProvider: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,byte[])>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,byte[])>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>"
+      ],
+      "asm": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runPostCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest,boolean)>",
+        "<org.apache.zookeeper.server.admin.Commands: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.ServerAuthenticationProvider getServerProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.AuthenticationProvider getProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: void initialize()>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>"
+      ],
+      "shared_path": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runPostCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest)>",
+        "<org.apache.zookeeper.server.admin.Commands: org.apache.zookeeper.server.admin.CommandResponse runCommand(java.lang.String,org.apache.zookeeper.server.ZooKeeperServer,java.util.Map,java.io.InputStream,java.lang.String,javax.servlet.http.HttpServletRequest,boolean)>",
+        "<org.apache.zookeeper.server.admin.Commands: java.util.List handleAuthentication(javax.servlet.http.HttpServletRequest,java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.ServerAuthenticationProvider getServerProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: org.apache.zookeeper.server.auth.AuthenticationProvider getProvider(java.lang.String)>",
+        "<org.apache.zookeeper.server.auth.ProviderRegistry: void initialize()>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getScheme()>"
+      ],
+      "source_match": null,
+      "confirmation": "UNCONFIRMED_DIFF_ONLY"
+    },
+    {
+      "root": "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+      "signature": "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>",
+      "status": "CANDIDATE_REACHABLE",
+      "cha": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>"
+      ],
+      "asm": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>"
+      ],
+      "shared_path": [
+        "<org.apache.zookeeper.server.admin.JettyAdminServer$CommandServlet: void doPost(javax.servlet.http.HttpServletRequest,javax.servlet.http.HttpServletResponse)>",
+        "<org.apache.zookeeper.server.auth.IPAuthenticationProvider: java.lang.String getClientIPAddress(javax.servlet.http.HttpServletRequest)>"
+      ],
+      "source_match": {
+        "file": "org/apache/zookeeper/server/admin/JettyAdminServer.java",
+        "line": 303,
+        "opcode": "INVOKESTATIC"
+      },
+      "confirmation": "UNCONFIRMED_DIFF_ONLY"
+    }
+  ],
+  "asm": {
+    "classes": 720,
+    "bodies": 5088,
+    "seconds": 0.9834828
+  },
+  "runner_seconds": 21.65599999999904
+}

@@ -23,6 +23,8 @@ import stat
 import tempfile
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -376,11 +378,44 @@ class RepositoryWorkspaceManager:
             if not abs_str.startswith("\\\\?\\"):
                 walk_root = Path(f"\\\\?\\{abs_str}")
 
-        for dirpath, dirnames, filenames in os.walk(walk_root):
-            # Never inventory internal .git metadata objects
-            dirnames[:] = sorted(d for d in dirnames if d != ".git")
-            for fname in sorted(filenames):
-                fpath = Path(dirpath) / fname
+        def paths():
+            for dirpath, dirnames, filenames in os.walk(walk_root):
+                dirnames[:] = sorted(d for d in dirnames if d != ".git")
+                for fname in sorted(filenames):
+                    yield Path(dirpath) / fname
+
+        def read_file(fpath):
+            if fpath.name.endswith(".__ssc_unreadable__"):
+                return None, False
+            try:
+                if fpath.is_symlink():
+                    return None, True
+                return fpath.read_bytes(), False
+            except Exception:
+                return None, False
+
+        workers = max(1, min(16, int(os.getenv("REACHABILITY_INVENTORY_WORKERS", "8"))))
+        started = time.perf_counter()
+        print(f"[WORKSPACE] Inventory started | workers={workers}", flush=True)
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            pending = deque()
+            iterator = iter(paths())
+            for _ in range(workers * 2):
+                fpath = next(iterator, None)
+                if fpath is None:
+                    break
+                pending.append((fpath, pool.submit(read_file, fpath)))
+            processed = 0
+            while pending:
+                fpath, future = pending.popleft()
+                raw_bytes, is_symlink = future.result()
+                next_path = next(iterator, None)
+                if next_path is not None:
+                    pending.append((next_path, pool.submit(read_file, next_path)))
+                processed += 1
+                if processed % 250 == 0:
+                    print(f"[WORKSPACE] {processed} files | {time.perf_counter()-started:.2f}s", flush=True)
+                fname = fpath.name
                 rel = fpath.relative_to(walk_root).as_posix()
 
                 # Sentinel marker from mocked unreadable file
@@ -396,14 +431,12 @@ class RepositoryWorkspaceManager:
                     })
                     continue
 
-                if fpath.is_symlink():
+                if is_symlink:
                     unreadable_files.append(rel)
                     all_files_meta.append({"path": rel, "size": 0, "sha256": "", "symlink": True})
                     continue
 
-                try:
-                    raw_bytes = fpath.read_bytes()
-                except Exception:
+                if raw_bytes is None:
                     unreadable_files.append(rel)
                     all_files_meta.append({"path": rel, "size": 0, "sha256": "", "unreadable": True})
                     continue
@@ -485,6 +518,9 @@ class RepositoryWorkspaceManager:
                         if decoded_text is not None:
                             pom_candidates[rel] = decoded_text
 
+        print(f"[WORKSPACE] Inventory completed | {processed} files | {time.perf_counter()-started:.2f}s", flush=True)
+        classification_started = time.perf_counter()
+        print("[WORKSPACE] Source classification started", flush=True)
         snapshot_checksum = checksum_hasher.hexdigest()
         all_rel_paths = [m["path"] for m in all_files_meta]
 
@@ -643,6 +679,7 @@ class RepositoryWorkspaceManager:
             "ambiguous_java_files_count": len(source_root_classification.get("ambiguous_java_files", [])) if eco == "MAVEN" else 0,
         }
 
+        print(f"[WORKSPACE] Source classification completed | {time.perf_counter()-classification_started:.2f}s", flush=True)
         return WorkspaceSnapshot(
             workspace_id=workspace_id,
             workspace_dir=ws_dir,
@@ -742,7 +779,11 @@ class RepositoryWorkspaceManager:
             return None
 
     def mark_layer_status(self, ws_dir: Path, state: Dict[str, Any], layer: str, status: str, detail: str = "") -> None:
-        state.setdefault("layer_statuses", {})[layer] = {
+        layers = state.setdefault("layer_statuses", {})
+        # Preserve the reader evidence written before the final status transition.
+        # A new attempt must never inherit the previous attempt's diagnostics.
+        layers[layer] = {
+            **({} if status == "RUNNING" else layers.get(layer, {})),
             "status": status,
             "detail": detail,
             "updated_at": _utc_now_iso(),

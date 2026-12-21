@@ -3,9 +3,11 @@ authoritative CLI vs XML fallback behavior, multi-path exclusions,
 build/plugin separation, reproducibility metadata, and coordinator integration.
 """
 
+import hashlib
 import os
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -89,7 +91,45 @@ def _mock_gh_from_files(files_map: dict):
 # ---------------------------------------------------------------------------
 
 
-def test_fixture_01_to_05_core_maven_scopes_and_no_heuristic_override():
+@pytest.fixture
+def single_pom_cli(tmp_path):
+    """Isolate scope decisions from Maven startup and the user's repository.
+
+    These standalone POMs have no inherited or profile-dependent scopes.
+    Supply their effective declarations, but no resolved transitive tree.
+    Real CLI resolution is exercised separately by the multimodule test.
+    """
+    def resolve(pom, *, effective=True):
+        model = ET.fromstring(pom)
+        issues = []
+        if not effective:
+            issues.append("Maven effective-pom timed out")
+        elif model.find("{*}dependencies/{*}dependency") is not None:
+            issues.append("Maven dependency:tree unavailable offline")
+        cli_result = {
+            "effective_poms": {"pom.xml": model} if effective else {},
+            "effective_pom_sha256": hashlib.sha256(pom.encode()).hexdigest() if effective else None,
+            "effective_pom_ok": effective,
+            "tree_roots": [],
+            "dependency_tree_sha256": None,
+            "dependency_tree_ok": False,
+            "active_profiles": [],
+            "issues": issues,
+        }
+        with patch(
+            "apps.reachability_analysis.services.maven_resolver._detect_maven_and_java",
+            return_value=("mvn", None, None),
+        ), patch.object(MavenDependencyResolver, "_run_maven_cli", return_value=cli_result) as cli:
+            result = Layer1ScopeFilter.analyze_maven_project(
+                {"pom.xml": pom}, local_repo_dirs=[tmp_path], offline=True
+            )
+        cli.assert_called_once()
+        return result
+
+    return resolve
+
+
+def test_fixture_01_to_05_core_maven_scopes_and_no_heuristic_override(single_pom_cli):
     pom = """<project xmlns="http://maven.apache.org/POM/4.0.0">
       <modelVersion>4.0.0</modelVersion>
       <groupId>com.example</groupId>
@@ -133,7 +173,7 @@ def test_fixture_01_to_05_core_maven_scopes_and_no_heuristic_override():
         </dependency>
       </dependencies>
     </project>"""
-    res = Layer1ScopeFilter.analyze_maven_project({"pom.xml": pom})
+    res = single_pom_cli(pom)
 
     # 1. Default compile dependency
     c = res.classify_package("org.yaml:snakeyaml")
@@ -167,6 +207,12 @@ def test_fixture_01_to_05_core_maven_scopes_and_no_heuristic_override():
     assert t["provenance"] == "DIRECT"
     assert t["is_production"] is False
     assert t["is_scope_verified"] is True
+
+    fallback = single_pom_cli(pom, effective=False)
+    uncertain = fallback.classify_package("junit:junit")
+    assert fallback.resolution_completeness == "PARTIAL"
+    assert uncertain["status"] == "UNVERIFIED"
+    assert uncertain["should_continue_pipeline"] is True
 
     # 5. System dependency (conservative: kept distinct and is_production=True)
     s = res.classify_package("com.vendor:native-sdk")
@@ -226,7 +272,7 @@ def test_no_group_or_artifact_overmatching():
 # ---------------------------------------------------------------------------
 
 
-def test_fixture_06_dependency_management_alone_does_not_add_dependency():
+def test_fixture_06_dependency_management_alone_does_not_add_dependency(single_pom_cli):
     pom_empty_deps = """<project xmlns="http://maven.apache.org/POM/4.0.0">
       <modelVersion>4.0.0</modelVersion>
       <groupId>com.example</groupId><artifactId>dm-only</artifactId><version>1.0.0</version>
@@ -241,9 +287,13 @@ def test_fixture_06_dependency_management_alone_does_not_add_dependency():
       </dependencyManagement>
     </project>"""
     # Authoritative Maven effective-pom proves zero active <dependencies> -> COMPLETE
-    res_complete = Layer1ScopeFilter.analyze_maven_project({"pom.xml": pom_empty_deps})
+    res_complete = single_pom_cli(pom_empty_deps)
     assert res_complete.resolution_completeness == "COMPLETE"
     assert res_complete.get_application_candidates() == []
+
+    fallback = single_pom_cli(pom_empty_deps, effective=False)
+    assert fallback.resolution_completeness == "PARTIAL"
+    assert fallback.classify_package("org.apache.logging.log4j:log4j-core")["status"] == "UNVERIFIED"
 
     m = res_complete.classify_package("org.apache.logging.log4j:log4j-core")
     assert m["dependency_role"] == "MANAGED_ONLY"
@@ -271,7 +321,7 @@ def test_fixture_06_dependency_management_alone_does_not_add_dependency():
         </dependency>
       </dependencies>
     </project>"""
-    res_partial = Layer1ScopeFilter.analyze_maven_project({"pom.xml": pom_with_active})
+    res_partial = single_pom_cli(pom_with_active)
     assert res_partial.resolution_completeness == "PARTIAL"
     m_partial = res_partial.classify_package("org.apache.logging.log4j:log4j-core")
     assert m_partial["is_direct"] is False
@@ -775,7 +825,7 @@ def test_fixture_19_duplicate_coordinates_and_classifiers():
     assert len(dup["metadata"]["duplicate_declarations"]) == 2
 
 
-def test_fixture_20_incomplete_dependency_resolution_and_reproducibility_metadata():
+def test_fixture_20_incomplete_dependency_resolution_and_reproducibility_metadata(single_pom_cli):
     pom = """<project xmlns="http://maven.apache.org/POM/4.0.0">
       <modelVersion>4.0.0</modelVersion>
       <groupId>com.example</groupId><artifactId>incomplete-app</artifactId><version>1.0.0</version>
@@ -785,8 +835,8 @@ def test_fixture_20_incomplete_dependency_resolution_and_reproducibility_metadat
         </dependency>
       </dependencies>
     </project>"""
-    # Real Maven effective-pom succeeds offline, dependency:tree fails offline -> PARTIAL!
-    res = Layer1ScopeFilter.analyze_maven_project({"pom.xml": pom})
+    # Exercise partial resolution even if spring-core and spring-jcl are cached.
+    res = single_pom_cli(pom)
     assert res.resolution_completeness == "PARTIAL"
     assert res.effective_pom_sha256 is not None
     assert res.input_manifests_sha256
@@ -980,7 +1030,7 @@ def test_partial_multimodule_malformed_preserves_valid_evidence():
     assert jn["is_production"] is True
 
 
-def test_plugin_management_partial_vs_complete_and_coordinator_build_skip():
+def test_plugin_management_partial_vs_complete_and_coordinator_build_skip(single_pom_cli):
     pom_partial_plugin = """<project xmlns="http://maven.apache.org/POM/4.0.0">
       <modelVersion>4.0.0</modelVersion>
       <groupId>com.plug</groupId><artifactId>app</artifactId><version>1.0.0</version>
@@ -1000,8 +1050,9 @@ def test_plugin_management_partial_vs_complete_and_coordinator_build_skip():
         <dependency><groupId>org.yaml</groupId><artifactId>snakeyaml</artifactId><version>2.0</version></dependency>
       </dependencies>
     </project>"""
-    # App deps non-empty and dependency:tree unavailable offline -> PARTIAL -> plugin helper stays UNVERIFIED
-    res_partial = Layer1ScopeFilter.analyze_maven_project({"pom.xml": pom_partial_plugin})
+    # A warm ~/.m2 can resolve SnakeYAML offline. Explicitly model a missing
+    # dependency tree here; leave the coordinator's real Maven call below intact.
+    res_partial = single_pom_cli(pom_partial_plugin)
     assert res_partial.resolution_completeness == "PARTIAL"
     ph = res_partial.classify_package("com.plug:plugin-helper")
     assert ph["status"] == "UNVERIFIED"
