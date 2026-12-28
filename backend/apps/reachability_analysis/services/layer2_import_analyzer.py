@@ -159,6 +159,7 @@ class Layer2ImportAnalyzer:
         class_ownership_registry: Optional[ClassOwnershipRegistry] = None,
         source_root_classification: Optional[Dict[str, Any]] = None,
         ancestor_scan_cache: Optional[Dict[Any, Any]] = None,
+        resource_evidence_cache: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Analyze in-memory source files (and Maven resources when supplied) for dependency usage."""
         eco = (ecosystem or "PYPI").upper()
@@ -369,6 +370,7 @@ class Layer2ImportAnalyzer:
                 prefix_candidates=prefix_cands,
                 resource_files=resource_files or {},
                 parsed_java_by_path=parsed_java_by_path,
+                resource_evidence_cache=resource_evidence_cache,
             )
             transitive_rels = cls._analyze_transitive_ancestors(
                 l1_result=l1_result,
@@ -798,22 +800,17 @@ class Layer2ImportAnalyzer:
         "jdbc:sqlite:": {"org.xerial:sqlite-jdbc"},
     }
 
+    _RESOURCE_FQN_RE = re.compile(r"\b([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\.[A-Z][A-Za-z0-9_$]*)\b")
+
     @classmethod
-    def _scan_maven_resources_and_spi(
+    def _extract_resource_evidence_index(
         cls,
-        package_name: str,
-        maven_mapping: MavenPackageMapping,
-        exact_packages: Set[str],
-        prefix_candidates: Set[str],
         resource_files: Dict[str, str],
-        parsed_java_by_path: Dict[str, ParsedJavaFile],
-    ) -> List[Dict[str, Any]]:
-        """Inspect META-INF/services, config files, JDBC URLs, and ServiceLoader SPI descriptors."""
-        refs: List[Dict[str, Any]] = []
-        seen: Set[Tuple[str, int, str]] = set()
-        ga_low = f"{maven_mapping.group_id}:{maven_mapping.artifact_id}".lower() if maven_mapping.group_id else package_name.lower()
-        jar_spi = {k.lower(): (k, v) for k, v in maven_mapping.jar_spi_services.items()}
-        fqn_re = re.compile(r"\b([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+\.[A-Z][A-Za-z0-9_$]*)\b")
+    ) -> List[Tuple[Any, ...]]:
+        """Extract dependency-independent SPI, FQN, and JDBC evidence once per resource set."""
+        entries: List[Tuple[Any, ...]] = []
+        fqn_re = cls._RESOURCE_FQN_RE
+        jdbc_schemes = tuple(cls._JDBC_SCHEME_COORDS.keys())
 
         for rpath, content in (resource_files or {}).items():
             if not content:
@@ -824,12 +821,55 @@ class Layer2ImportAnalyzer:
             # 1. Project META-INF/services/<Interface>
             if "/meta-inf/services/" in f"/{low_path}":
                 iface = norm_path.rsplit("/META-INF/services/", 1)[-1].strip()
+                iface_low = iface.lower()
                 for line_no, raw_ln in enumerate(content.splitlines(), start=1):
                     impl = raw_ln.split("#", 1)[0].strip()
-                    if not impl:
-                        continue
+                    if impl:
+                        entries.append(("spi", norm_path, line_no, iface, iface_low, impl))
+                continue
+
+            # 2. Config files (.properties, .yml, .yaml, .conf, XML)
+            for line_no, raw_ln in enumerate(content.splitlines(), start=1):
+                ln = raw_ln.strip()
+                if not ln or ln.startswith(("#", "!", "<!--")):
+                    continue
+                fqns = tuple(m.group(1).split("$", 1)[0] for m in fqn_re.finditer(ln)) if "." in ln else ()
+                schemes: Tuple[str, ...] = ()
+                if ":" in ln:
+                    ln_low = ln.lower()
+                    if "jdbc:" in ln_low:
+                        schemes = tuple(s for s in jdbc_schemes if s in ln_low)
+                if fqns or schemes:
+                    entries.append(("config", norm_path, line_no, ln[:140], fqns, schemes))
+
+        return entries
+
+    @classmethod
+    def _scan_maven_resources_and_spi(
+        cls,
+        package_name: str,
+        maven_mapping: MavenPackageMapping,
+        exact_packages: Set[str],
+        prefix_candidates: Set[str],
+        resource_files: Dict[str, str],
+        parsed_java_by_path: Dict[str, ParsedJavaFile],
+        resource_evidence_cache: Optional[Dict[str, Any]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Inspect META-INF/services, config files, JDBC URLs, and ServiceLoader SPI descriptors."""
+        refs: List[Dict[str, Any]] = []
+        seen: Set[Tuple[str, int, str]] = set()
+        ga_low = f"{maven_mapping.group_id}:{maven_mapping.artifact_id}".lower() if maven_mapping.group_id else package_name.lower()
+        jar_spi = {k.lower(): (k, v) for k, v in maven_mapping.jar_spi_services.items()}
+
+        if resource_evidence_cache is not None:
+            if "entries" not in resource_evidence_cache:
+                resource_evidence_cache["entries"] = cls._extract_resource_evidence_index(resource_files)
+            indexed_entries = resource_evidence_cache["entries"]
+            for entry in indexed_entries:
+                if entry[0] == "spi":
+                    _, norm_path, line_no, iface, iface_low, impl = entry
                     if cls._matches_java_target(impl, exact_packages, prefix_candidates, is_wildcard=False) or (
-                        iface.lower() in jar_spi
+                        iface_low in jar_spi
                     ):
                         key = (norm_path, line_no, impl)
                         if key not in seen:
@@ -842,40 +882,95 @@ class Layer2ImportAnalyzer:
                                 "interface": iface,
                                 "statement": f"META-INF/services/{iface} -> {impl}",
                             })
-                continue
-
-            # 2. Config files (.properties, .yml, .yaml, .conf, XML)
-            for line_no, raw_ln in enumerate(content.splitlines(), start=1):
-                ln = raw_ln.strip()
-                if not ln or ln.startswith(("#", "!", "<!--")):
+                else:
+                    _, norm_path, line_no, snippet, fqns, schemes = entry
+                    for fqn in fqns:
+                        if cls._matches_java_target(fqn, exact_packages, prefix_candidates, is_wildcard=False):
+                            key = (norm_path, line_no, fqn)
+                            if key not in seen:
+                                seen.add(key)
+                                refs.append({
+                                    "category": "CONFIG_CLASS_REFERENCE",
+                                    "file": norm_path,
+                                    "line": line_no,
+                                    "symbol": fqn,
+                                    "statement": snippet,
+                                })
+                    for scheme in schemes:
+                        if ga_low in cls._JDBC_SCHEME_COORDS[scheme]:
+                            key = (norm_path, line_no, scheme)
+                            if key not in seen:
+                                seen.add(key)
+                                refs.append({
+                                    "category": "JDBC_URL_CONFIG",
+                                    "file": norm_path,
+                                    "line": line_no,
+                                    "symbol": scheme,
+                                    "statement": snippet,
+                                })
+        else:
+            fqn_re = cls._RESOURCE_FQN_RE
+            for rpath, content in (resource_files or {}).items():
+                if not content:
                     continue
-                for m in fqn_re.finditer(ln):
-                    fqn = m.group(1).split("$", 1)[0]
-                    if cls._matches_java_target(fqn, exact_packages, prefix_candidates, is_wildcard=False):
-                        key = (norm_path, line_no, fqn)
-                        if key not in seen:
-                            seen.add(key)
-                            refs.append({
-                                "category": "CONFIG_CLASS_REFERENCE",
-                                "file": norm_path,
-                                "line": line_no,
-                                "symbol": fqn,
-                                "statement": ln[:140],
-                            })
+                norm_path = rpath.replace("\\", "/")
+                low_path = norm_path.lower()
 
-                ln_low = ln.lower()
-                for scheme, coords in cls._JDBC_SCHEME_COORDS.items():
-                    if scheme in ln_low and ga_low in coords:
-                        key = (norm_path, line_no, scheme)
-                        if key not in seen:
-                            seen.add(key)
-                            refs.append({
-                                "category": "JDBC_URL_CONFIG",
-                                "file": norm_path,
-                                "line": line_no,
-                                "symbol": scheme,
-                                "statement": ln[:140],
-                            })
+                # 1. Project META-INF/services/<Interface>
+                if "/meta-inf/services/" in f"/{low_path}":
+                    iface = norm_path.rsplit("/META-INF/services/", 1)[-1].strip()
+                    for line_no, raw_ln in enumerate(content.splitlines(), start=1):
+                        impl = raw_ln.split("#", 1)[0].strip()
+                        if not impl:
+                            continue
+                        if cls._matches_java_target(impl, exact_packages, prefix_candidates, is_wildcard=False) or (
+                            iface.lower() in jar_spi
+                        ):
+                            key = (norm_path, line_no, impl)
+                            if key not in seen:
+                                seen.add(key)
+                                refs.append({
+                                    "category": "SPI_SERVICE_DESCRIPTOR",
+                                    "file": norm_path,
+                                    "line": line_no,
+                                    "symbol": impl,
+                                    "interface": iface,
+                                    "statement": f"META-INF/services/{iface} -> {impl}",
+                                })
+                    continue
+
+                # 2. Config files (.properties, .yml, .yaml, .conf, XML)
+                for line_no, raw_ln in enumerate(content.splitlines(), start=1):
+                    ln = raw_ln.strip()
+                    if not ln or ln.startswith(("#", "!", "<!--")):
+                        continue
+                    for m in fqn_re.finditer(ln):
+                        fqn = m.group(1).split("$", 1)[0]
+                        if cls._matches_java_target(fqn, exact_packages, prefix_candidates, is_wildcard=False):
+                            key = (norm_path, line_no, fqn)
+                            if key not in seen:
+                                seen.add(key)
+                                refs.append({
+                                    "category": "CONFIG_CLASS_REFERENCE",
+                                    "file": norm_path,
+                                    "line": line_no,
+                                    "symbol": fqn,
+                                    "statement": ln[:140],
+                                })
+
+                    ln_low = ln.lower()
+                    for scheme, coords in cls._JDBC_SCHEME_COORDS.items():
+                        if scheme in ln_low and ga_low in coords:
+                            key = (norm_path, line_no, scheme)
+                            if key not in seen:
+                                seen.add(key)
+                                refs.append({
+                                    "category": "JDBC_URL_CONFIG",
+                                    "file": norm_path,
+                                    "line": line_no,
+                                    "symbol": scheme,
+                                    "statement": ln[:140],
+                                })
 
         # 3. Cross-check Java ServiceLoader.load(...) interfaces against target JAR's META-INF/services
         if jar_spi:

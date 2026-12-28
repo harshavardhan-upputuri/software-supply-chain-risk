@@ -25,7 +25,7 @@ Omit it to download published sources and POM from Maven Central.
 ```powershell
 Set-Location backend
 $py = '.\.venv\Scripts\python.exe'
-& $py -m apps.sootup_analysis.prepare ../experiments/sootup_poc/target
+& $py -m apps.sootup_analysis.prepare ../archive/experiments/sootup_poc/target
 $env:USE_SQLITE = '1'
 $env:SOOTUP_INTEGRATION = '1'
 & $py manage.py check

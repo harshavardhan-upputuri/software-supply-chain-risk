@@ -13,6 +13,13 @@ dist/
 data
 /paper_artifacts/
 /results
+.validation-cache/
+**/.validation-cache/
+backend/pilot_results/
+paper-reports/
+paper-reports.zip
+docs
+archive
 
 # DuckDB temporary / WAL files
 *.duckdb
