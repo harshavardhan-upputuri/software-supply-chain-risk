@@ -113,9 +113,10 @@ class MappingControls(unittest.TestCase):
 
 class OsvAliasFallbackTests(unittest.TestCase):
     class _Response:
-        def __init__(self, status_code, payload=None):
+        def __init__(self, status_code, payload=None, headers=None):
             self.status_code = status_code
             self._payload = payload or {}
+            self.headers = headers or {}
 
         def json(self):
             return self._payload
@@ -185,3 +186,128 @@ class OsvAliasFallbackTests(unittest.TestCase):
                 self.assertEqual(data["errors"], [f"OSV {cve}: HTTP 500"])
                 self.assertFalse((cache / f"{ghsa}.json").exists())
                 self.assertFalse((cache / f"{cve}.json").exists())
+
+    def test_gh_get_json_caches_only_200_and_never_tokens(self):
+        class _CountingSession:
+            def __init__(self, responses):
+                self.responses = list(responses)
+                self.calls = 0
+
+            def get(self, url, headers=None, timeout=20):
+                self.calls += 1
+                return self.responses.pop(0)
+
+        url = "https://api.github.com/repos/example/proj/commits/" + "a" * 40
+        with tempfile.TemporaryDirectory() as tmp, patch.dict("os.environ", {"GITHUB_TOKEN": "ghp_secret_test"}):
+            gh_cache = Path(tmp)
+            # 1) HTTP 200 is cached and second call avoids HTTP; token never written to disk.
+            sess = _CountingSession([self._Response(200, {"sha": "a" * 40, "parents": []})])
+            status, payload = mapper._gh_get_json(sess, url, gh_cache=gh_cache)
+            self.assertEqual((status, payload["sha"], sess.calls), (200, "a" * 40, 1))
+            cache_file = mapper._gh_cache_path(gh_cache, url)
+            self.assertTrue(cache_file.is_file())
+            self.assertNotIn("ghp_secret_test", cache_file.read_text(encoding="utf-8"))
+
+            status2, payload2 = mapper._gh_get_json(sess, url, gh_cache=gh_cache)
+            self.assertEqual((status2, payload2["sha"], sess.calls), (200, "a" * 40, 1))
+
+            # 2) HTTP 403 and 500 are never cached.
+            fail_url = "https://api.github.com/repos/example/proj/commits/" + "b" * 40
+            fail_sess = _CountingSession([self._Response(403), self._Response(500)])
+            self.assertEqual(mapper._gh_get_json(fail_sess, fail_url, gh_cache=gh_cache), (403, None))
+            self.assertFalse(mapper._gh_cache_path(gh_cache, fail_url).exists())
+            self.assertEqual(mapper._gh_get_json(fail_sess, fail_url, gh_cache=gh_cache), (500, None))
+            self.assertFalse(mapper._gh_cache_path(gh_cache, fail_url).exists())
+
+
+class DiffFileStatusTests(unittest.TestCase):
+    class _RawResponse:
+        def __init__(self, status_code, content=b"", payload=None):
+            self.status_code = status_code
+            self.content = content
+            self._payload = payload or {}
+            self.headers = {}
+
+        def json(self):
+            return self._payload
+
+    def _run_commit_files(self, files, raw_map):
+        repo = "example/proj"
+        sha = "c" * 40
+        parent_sha = "b" * 40
+        commit_url = f"https://github.com/{repo}/commit/{sha}"
+        requested_urls = []
+
+        class _Session:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def get(self, url, headers=None, timeout=20):
+                requested_urls.append(url)
+                if url.startswith("https://api.github.com/repos/"):
+                    return DiffFileStatusTests._RawResponse(
+                        200,
+                        payload={"parents": [{"sha": parent_sha}], "files": files},
+                    )
+                return raw_map[url]
+
+        osv_info = ([(repo, sha, commit_url, "FIX")], [], set(), [], [])
+        with patch.object(mapper.requests, "Session", side_effect=lambda: _Session()):
+            row = mapper.fetch_diff("CVE-2026-0001", osv_info=osv_info)
+        return row, requested_urls, commit_url, parent_sha, sha
+
+    def test_added_file_skipped_without_spurious_404(self):
+        added = {
+            "filename": "src/main/java/pkg/NewClass.java",
+            "status": "added",
+            "patch": "@@ -0,0 +1,3 @@\n+class NewClass {\n+  void f() {}\n+}",
+        }
+        row, urls, _, _, _ = self._run_commit_files([added], {})
+        self.assertEqual(row["errors"], [])
+        self.assertEqual(row["ast_methods"], [])
+        self.assertFalse(any("raw.githubusercontent.com" in u for u in urls))
+
+    def test_renamed_file_fetches_previous_filename_for_before_side(self):
+        old_path = "src/main/java/pkg/OldName.java"
+        new_path = "src/main/java/pkg/NewName.java"
+        parent_sha = "b" * 40
+        sha = "c" * 40
+        src = b"package pkg;\nclass OldName {\n  void run(String x) {}\n}\n"
+        renamed = {
+            "filename": new_path,
+            "previous_filename": old_path,
+            "status": "renamed",
+            "patch": "@@ -3,1 +3,1 @@\n-  void run(String x) {}\n+  void run(String x) { check(x); }",
+        }
+        old_raw = f"https://raw.githubusercontent.com/example/proj/{parent_sha}/{old_path}"
+        row, urls, _, _, _ = self._run_commit_files([renamed], {old_raw: self._RawResponse(200, content=src)})
+        self.assertEqual(row["errors"], [])
+        self.assertIn(old_raw, urls)
+        self.assertEqual(len(row["ast_methods"]), 1)
+        ast = row["ast_methods"][0]
+        self.assertEqual(ast["file"], new_path)
+        self.assertEqual(ast["before_file"], old_path)
+        ref = mapper.sources(row, ast)
+        self.assertEqual(mapper.raw(ref, "before"), old_raw)
+        self.assertEqual(mapper.raw(ref, "after"),
+                         f"https://raw.githubusercontent.com/example/proj/{sha}/{new_path}")
+
+    def test_modified_and_removed_file_404_still_reported(self):
+        parent_sha = "b" * 40
+        mod_path = "src/main/java/pkg/Mod.java"
+        rem_path = "src/main/java/pkg/Rem.java"
+        files = [
+            {"filename": mod_path, "status": "modified", "patch": "@@ -1,1 +1,1 @@\n-a\n+b"},
+            {"filename": rem_path, "status": "removed", "patch": "@@ -1,1 +0,0 @@\n-a"},
+        ]
+        raw_map = {
+            f"https://raw.githubusercontent.com/example/proj/{parent_sha}/{mod_path}": self._RawResponse(404),
+            f"https://raw.githubusercontent.com/example/proj/{parent_sha}/{rem_path}": self._RawResponse(404),
+        }
+        row, _, _, _, _ = self._run_commit_files(files, raw_map)
+        self.assertEqual(len(row["errors"]), 2)
+        self.assertTrue(any(f"Raw {mod_path}@{parent_sha[:8]}: HTTP 404" in e for e in row["errors"]))
+        self.assertTrue(any(f"Raw {rem_path}@{parent_sha[:8]}: HTTP 404" in e for e in row["errors"]))

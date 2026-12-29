@@ -38,6 +38,11 @@ def summarize(report):
         if issues or not p["candidates"]:
             reasons[p["advisory"] + "@" + p["owner"]] = issues or "No verified mapping"
     # A smaller positive count is not evidence that the other dependencies are safe.
+    l1_unverified = sum(report["layer1"][g]["status"] == "UNVERIFIED" for g in affected)
+    l2_unverified = sum(report["layer2"][g]["status"] == "UNVERIFIED" for g in runtime)
+    l3_unverified = sum(reached.get(g, {}).get("status", "UNVERIFIED") == "UNVERIFIED"
+                        for g in runtime)
+    cand_unverified = sum(c["reachability"] == "UNVERIFIED" for c in candidates)
     counts = dict(
         direct=len(direct), transitive=len(graph)-len(direct),
         runtime_direct=len(direct.intersection(report["runtime_order"])),
@@ -49,15 +54,17 @@ def summarize(report):
         osv_unverified_all=sum(v["status"] == "UNVERIFIED" for v in report["osv"].values()),
         layer2_unverified_all=sum(v["status"] == "UNVERIFIED" for v in report["layer2"].values()),
         layer3_unverified_all=sum(v["status"] == "UNVERIFIED" for v in reached.values()),
-        layer1_unverified=sum(report["layer1"][g]["status"] == "UNVERIFIED" for g in affected),
-        layer2_unverified=sum(report["layer2"][g]["status"] == "UNVERIFIED" for g in runtime),
-        layer3_unverified=sum(reached.get(g, {}).get("status", "UNVERIFIED") == "UNVERIFIED"
-                              for g in runtime),
+        layer1_unverified=l1_unverified,
+        layer2_unverified=l2_unverified,
+        layer3_unverified=l3_unverified,
         layer3_no_path_observed=sum(reached.get(g, {}).get("status") == "NO_PATH_OBSERVED"
                                     for g in runtime),
         layer1_reduction_pct=percent(len(affected)-len(runtime), len(affected)),
+        layer1_unverified_pct=percent(l1_unverified, len(affected)),
         layer2_positive_reduction_pct=percent(len(runtime)-len(imported), len(runtime)),
+        layer2_unverified_pct=percent(l2_unverified, len(runtime)),
         layer3_positive_reduction_pct=percent(len(runtime)-len(paths), len(runtime)),
+        layer3_unverified_pct=percent(l3_unverified, len(runtime)),
         layer3_status=layer["status"], runtime_pairs=len(eligible), mapped_pairs=mapped,
         mapping_coverage_pct=percent(mapped, len(eligible)),
         unmapped_pairs=len(mapping)-mapped,
@@ -66,7 +73,8 @@ def summarize(report):
         pairs_with_errors=sum(bool(p["errors"]) for p in mapping),
         candidate_pairs=len(candidates),
         candidate_paths=sum(c["reachability"] == "CHA_PATH" for c in candidates),
-        candidate_unverified=sum(c["reachability"] == "UNVERIFIED" for c in candidates),
+        candidate_unverified=cand_unverified,
+        candidate_unverified_pct=percent(cand_unverified, len(candidates)),
         candidate_no_path_observed=sum(c["reachability"] == "NO_PATH_OBSERVED" for c in candidates))
     return counts, reasons
 

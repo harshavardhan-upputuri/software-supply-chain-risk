@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from . import acquire, dataset, pipeline
+from . import acquire, dataset, pipeline, reporting
 
 
 def _make_pdfbox_fixture(app_name, evidence_file):
@@ -172,3 +172,161 @@ class DatasetTests(unittest.TestCase):
         old.write_text(self.source.read_text(encoding="utf8").replace("groupId,artifactId", "group_id,artifact_id"),
                        encoding="utf8")
         self.assertEqual(list(dataset.coordinates(self.source)), list(dataset.coordinates(old)))
+
+
+class CoverageAndReportingTests(unittest.TestCase):
+    def test_layer3_coverage_separates_blocking_from_non_blocking_kinds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            # 1 root + 1 dep + 1 PLATFORM + 1 IDENTICAL + 1 MISSING + 1 UNKNOWN = 6 unique methods
+            rows = [
+                ("r", "app", "r", ""),
+                ("r", "dep", "m_dep", "r"),
+                ("r", "PLATFORM", "m_plat", "r"),
+                ("r", "IDENTICAL", "m_ident", "r"),
+                ("r", "MISSING", "m_miss", "r"),
+                ("r", "UNKNOWN", "m_unk", "r"),
+            ]
+            (work / "counts.tsv").write_text("1\t6\t5\t6\n", encoding="utf8")
+            (work / "reachable.tsv").write_text(
+                "".join("\t".join(row) + "\n" for row in rows), encoding="utf8"
+            )
+            result = pipeline.read_reachability(work, {"app": None, "dep": None}, "app", lambda: None)
+            self.assertEqual(result["status"], "UNVERIFIED")
+            self.assertEqual(result["coverage"], {
+                "total_methods": 6,
+                "resolved_methods": 4,
+                "unresolved_methods": 2,
+                "unresolved_ratio": round(2 / 6, 6),
+                "unresolved_by_kind": {"MISSING": 1, "UNKNOWN": 1},
+            })
+            self.assertEqual(result["dependencies"]["dep"]["status"], "CHA_PATH")
+
+    def test_layer3_coverage_complete_with_identical_and_platform_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            rows = [
+                ("r", "app", "r", ""),
+                ("r", "PLATFORM", "m_plat", "r"),
+                ("r", "IDENTICAL", "m_ident", "r"),
+            ]
+            (work / "counts.tsv").write_text("1\t3\t2\t3\n", encoding="utf8")
+            (work / "reachable.tsv").write_text(
+                "".join("\t".join(row) + "\n" for row in rows), encoding="utf8"
+            )
+            result = pipeline.read_reachability(work, {"app": None, "dep": None}, "app", lambda: None)
+            self.assertEqual(result["status"], "COMPLETE")
+            self.assertEqual(result["dependencies"]["dep"]["status"], "NO_PATH_OBSERVED")
+            self.assertEqual(result["coverage"], {
+                "total_methods": 3,
+                "resolved_methods": 3,
+                "unresolved_methods": 0,
+                "unresolved_ratio": 0.0,
+                "unresolved_by_kind": {},
+            })
+
+    def test_reporting_unverified_percentages_and_denominators(self):
+        ev = Path("unused.json")
+        pdf_report, _ = _make_pdfbox_fixture("org.apache.pdfbox:pdfbox-tools:2.0.19", ev)
+        # Add 2 candidates (1 UNVERIFIED, 1 CHA_PATH) on first pair to verify candidate_unverified_pct.
+        pdf_report["phase5"]["pairs"][0]["candidates"] = [
+            {"reachability": "UNVERIFIED"},
+            {"reachability": "CHA_PATH"},
+        ]
+        counts, _ = reporting.summarize(pdf_report)
+        # affected=4 (1 l1_unverified=0), runtime=3 (l2_unverified=2, l3_unverified=0), candidates=2 (1 UNVERIFIED)
+        self.assertEqual(counts["layer1_unverified_pct"], 0.0)
+        self.assertEqual(counts["layer2_unverified_pct"], round(100 * 2 / 3, 2))
+        self.assertEqual(counts["layer3_unverified_pct"], 0.0)
+        self.assertEqual(counts["candidate_unverified_pct"], 50.0)
+
+        junit_report, _ = _make_junit_fixture("org.junit.platform:junit-platform-console:1.10.2", ev)
+        jcounts, _ = reporting.summarize(junit_report)
+        # Zero denominators must return None (never 0.0 or ZeroDivisionError).
+        self.assertIsNone(jcounts["layer1_unverified_pct"])
+        self.assertIsNone(jcounts["layer2_unverified_pct"])
+        self.assertIsNone(jcounts["layer3_unverified_pct"])
+        self.assertIsNone(jcounts["candidate_unverified_pct"])
+
+
+class PolicyAndMetadataTests(unittest.TestCase):
+    def test_explicit_csv_policy_and_validation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            csv_path = base / "policies.csv"
+            csv_path.write_text(
+                "groupId,artifactId,version,policy\n"
+                "org.example,app-a,1.0.0,\n"
+                "org.example,app-b,2.0.0,framework\n"
+                "org.example,app-c,3.0.0,library\n",
+                encoding="utf8",
+            )
+            self.assertEqual(
+                list(dataset.entries(csv_path)),
+                [
+                    (("org.example", "app-a", "1.0.0"), "cli"),
+                    (("org.example", "app-b", "2.0.0"), "framework"),
+                    (("org.example", "app-c", "3.0.0"), "library"),
+                ],
+            )
+            bad_csv = base / "bad.csv"
+            bad_csv.write_text(
+                "groupId,artifactId,version,policy\norg.example,app-x,1.0.0,invalid\n",
+                encoding="utf8",
+            )
+            with self.assertRaises(ValueError):
+                list(dataset.entries(bad_csv))
+
+    def test_policy_change_invalidates_resume_cache_and_records_environment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            out = base / "out"
+            cache = base / "cache"
+            gav = ("org.junit.platform", "junit-platform-console", "1.10.2")
+            app_name = ":".join(gav)
+            app_dir = (cache / "maven-central/applications").joinpath(*gav)
+            app_dir.mkdir(parents=True)
+            (app_dir / "sha256.json").write_text(json.dumps({"fixture": "abc"}), encoding="utf8")
+            (app_dir / "acquisition.json").write_text(json.dumps({"application": app_name}), encoding="utf8")
+            ev = base / "ev.json"
+            ev.write_text("{}", encoding="utf8")
+
+            csv_cli = base / "cli.csv"
+            csv_cli.write_text(f"groupId,artifactId,version,policy\n{','.join(gav)},cli\n", encoding="utf8")
+            csv_fw = base / "fw.csv"
+            csv_fw.write_text(f"groupId,artifactId,version,policy\n{','.join(gav)},framework\n", encoding="utf8")
+
+            def fake_live(g, key, meta, policy="cli"):
+                rep, files = _make_junit_fixture(":".join(g), ev)
+                rep["layer3"]["policy"] = policy
+                return rep, files, False
+
+            with (
+                patch.object(pipeline, "CACHE", cache),
+                patch.object(acquire, "acquire", return_value={"status": "cached", "downloaded": 0}),
+                patch.object(dataset, "live", side_effect=fake_live) as live_mock,
+            ):
+                self.assertEqual(dataset.run(csv_cli, out), 0)
+                self.assertEqual(live_mock.call_count, 1)
+                # Same policy resumes cleanly.
+                self.assertEqual(dataset.run(csv_cli, out), 0)
+                self.assertEqual(live_mock.call_count, 1)
+                # Changing policy invalidates resume and re-runs with the new policy.
+                self.assertEqual(dataset.run(csv_fw, out), 0)
+                self.assertEqual(live_mock.call_count, 2)
+                self.assertEqual(live_mock.call_args.kwargs["policy"], "framework")
+
+            ds = json.loads((out / "dataset.json").read_text(encoding="utf8"))
+            self.assertIn("environment", ds)
+            self.assertIn("cpu", ds["environment"])
+            self.assertIn("ram_gb", ds["environment"])
+            self.assertIn("jdk_version", ds["environment"])
+            self.assertIn("maven_version", ds["environment"])
+            self.assertEqual(ds["environment"]["budgets"], {
+                "layer3_prep_seconds": pipeline.LAYER3_PREP_SECONDS,
+                "layer3_seconds": pipeline.LAYER3_SECONDS,
+            })
+            res_path = out / ds["results"][0]["file"]
+            res = json.loads(res_path.read_text(encoding="utf8"))
+            self.assertEqual(res["metadata"]["policy"], "framework")
+            self.assertEqual(res["metadata"]["environment"], ds["environment"])

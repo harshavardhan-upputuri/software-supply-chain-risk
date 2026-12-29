@@ -34,7 +34,8 @@ def evidence(cache, advisory, online, fallback_ids=()):
             if not docs:
                 last = dict(docs=docs, row=dict(ast_methods=[], errors=[]), errors=errors)
                 continue
-            row = (mapper.fetch_diff(key, osv_info=(commits, prs, affected_pkgs, docs, []))
+            row = (mapper.fetch_diff(key, osv_info=(commits, prs, affected_pkgs, docs, []),
+                                     gh_cache=cache)
                    if commits or prs
                    else dict(ast_methods=[], errors=[]))
             last = dict(docs=docs, row=row, errors=errors)

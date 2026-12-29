@@ -239,15 +239,24 @@ def read_reachability(work, paths, own, remaining):
                 examples[owner] = witness[::-1]
     if count != rows or len(roots) != root_count or len(parents) != methods:
         raise ValueError("Incomplete SootUp evidence")
-    reasons = [f"{kind}: {gaps[kind]} unresolved root-method records"
-               for kind in sorted(gaps)
-               if kind not in ("PLATFORM", "INHERITED_PLATFORM", "IDENTICAL")]
+    non_blocking_kinds = ("PLATFORM", "INHERITED_PLATFORM", "IDENTICAL")
+    unresolved_by_kind = {k: gaps[k] for k in sorted(gaps) if k not in non_blocking_kinds}
+    unresolved_total = sum(unresolved_by_kind.values())
+    reasons = [f"{kind}: {count} unresolved root-method records"
+               for kind, count in unresolved_by_kind.items()]
+    coverage = dict(
+        total_methods=methods,
+        resolved_methods=methods - unresolved_total,
+        unresolved_methods=unresolved_total,
+        unresolved_ratio=round(unresolved_total / methods, 6) if methods else None,
+        unresolved_by_kind=unresolved_by_kind,
+    )
     absent = "UNVERIFIED" if reasons else "NO_PATH_OBSERVED"
     result = {g: dict(status="CHA_PATH" if hits else absent, method_count=len(hits),
                       witness=examples.get(g, [])) for g, hits in reached.items() if g != own}
     return dict(status="UNVERIFIED" if reasons else "COMPLETE", reasons=reasons,
                 roots=sorted(roots), unique_methods=methods, unique_edges=edges,
-                diagnostics=dict(gaps), dependencies=result)
+                diagnostics=dict(gaps), coverage=coverage, dependencies=result)
 
 
 def run(group, artifact, version, *, phase1_only=False, policy="cli", phase5=False,
