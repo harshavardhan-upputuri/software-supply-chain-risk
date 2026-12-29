@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from .mapper_adapter import CACHE, join, match_pair, mapper
+from .mapper_adapter import CACHE, _fallback_ids, evidence, join, match_pair, mapper
 from .ownership import OwnershipIndex
 
 
@@ -109,3 +109,79 @@ class MappingControls(unittest.TestCase):
         result = self.check_mapping()
         self.assertEqual(result["ownership"][0]["kind"], "UNRESOLVED")
         self.assertFalse(result["candidates"])
+
+
+class OsvAliasFallbackTests(unittest.TestCase):
+    class _Response:
+        def __init__(self, status_code, payload=None):
+            self.status_code = status_code
+            self._payload = payload or {}
+
+        def json(self):
+            return self._payload
+
+    def _session_for(self, responses):
+        class _Session:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def get(self, url, timeout=15):
+                key = url.rsplit("/", 1)[-1]
+                return responses[key]
+
+        return _Session()
+
+    def test_canonical_alias_404_not_reported_after_doc_fetched(self):
+        ghsa = "GHSA-25qh-j22f-pwp8"
+        cve = "CVE-2025-11226"
+        responses = {
+            cve: self._Response(404),
+            ghsa: self._Response(200, {"id": ghsa, "aliases": [cve], "affected": [], "references": []}),
+        }
+        with patch.object(mapper.requests, "Session", side_effect=lambda: self._session_for(responses)):
+            _, _, _, docs, errors = mapper.collect_osv_info(ghsa, self._session_for(responses))
+            self.assertEqual(len(docs), 1)
+            self.assertEqual(docs[0]["id"], ghsa)
+            self.assertEqual(errors, [])
+
+            with tempfile.TemporaryDirectory() as tmp:
+                cache = Path(tmp)
+                report = {"osv": {"ch.qos.logback:logback-core:1.5.16": {
+                    "advisories": [{"id": ghsa, "status": "AFFECTED", "cves": [cve]}]
+                }}}
+                fallbacks = _fallback_ids(report, "ch.qos.logback:logback-core:1.5.16", cve)
+                self.assertEqual(fallbacks, (ghsa,))
+                data = evidence(cache, cve, online=True, fallback_ids=fallbacks)
+                self.assertEqual(data["errors"], [])
+                self.assertEqual(data["row"]["errors"], [])
+                self.assertEqual(data["docs"][0]["id"], ghsa)
+                self.assertTrue((cache / f"{ghsa}.json").exists())
+                self.assertFalse((cache / f"{cve}.json").exists())
+
+    def test_primary_404_still_reported(self):
+        cve = "CVE-2025-99999"
+        _, _, _, docs, errors = mapper.collect_osv_info(cve, self._session_for({cve: self._Response(404)}))
+        self.assertEqual(docs, [])
+        self.assertEqual(errors, [f"OSV {cve}: HTTP 404"])
+
+    def test_alias_non_404_error_still_reported_and_not_cached(self):
+        ghsa = "GHSA-6r3c-xf4w-jxjm"
+        cve = "CVE-2025-41234"
+        responses = {
+            cve: self._Response(500),
+            ghsa: self._Response(200, {"id": ghsa, "aliases": [cve], "affected": [], "references": []}),
+        }
+        with patch.object(mapper.requests, "Session", side_effect=lambda: self._session_for(responses)):
+            _, _, _, docs, errors = mapper.collect_osv_info(ghsa, self._session_for(responses))
+            self.assertEqual(len(docs), 1)
+            self.assertEqual(errors, [f"OSV {cve}: HTTP 500"])
+
+            with tempfile.TemporaryDirectory() as tmp:
+                cache = Path(tmp)
+                data = evidence(cache, cve, online=True, fallback_ids=(ghsa,))
+                self.assertEqual(data["errors"], [f"OSV {cve}: HTTP 500"])
+                self.assertFalse((cache / f"{ghsa}.json").exists())
+                self.assertFalse((cache / f"{cve}.json").exists())

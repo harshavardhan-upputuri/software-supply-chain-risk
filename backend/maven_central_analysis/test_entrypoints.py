@@ -172,7 +172,7 @@ class MultiSourceControls {
                            check=True, timeout=60)
 
     def test_deadline_is_not_negative_evidence(self):
-        with TemporaryDirectory() as tmp, patch.object(p, "LAYER3_SECONDS", 0):
+        with TemporaryDirectory() as tmp, patch.object(p, "LAYER3_PREP_SECONDS", 0), patch.object(p, "LAYER3_SECONDS", 0):
             result = p.sootup(Path(tmp), {"app": None, "dep": None}, "app", None)
             self.assertEqual(result["status"], "UNVERIFIED")
             self.assertIsNone(result["dependencies"]["dep"]["method_count"])

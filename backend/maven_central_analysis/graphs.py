@@ -12,6 +12,7 @@ from apps.dependency_graph.models import (
     PackageVulnerabilityCache, VulnerabilityFinding,
 )
 from apps.dependency_graph.services.graph_builder import GraphBuilder
+from apps.dependency_graph.services.osv_client import OSVDevClient, OSVDevAPIError
 from apps.dependency_graph.services.vulnerability_service import VulnerabilityService
 from apps.vulnerability_analysis.services.mapper import check_osv_affected_version
 
@@ -97,6 +98,8 @@ def scan(graph):
     if result.get("error"):
         raise ValueError(result["error"])
     checks, pairs = {}, set()
+    osv_client = None
+    classifier_cache = {}
     for item in result["packages"]:
         name, version = item["package_name"], item["package_version"]
         gav = f"{name}:{version}"
@@ -105,23 +108,48 @@ def scan(graph):
         reason = item.get("error")
         if item["check_status"] == PackageVulnerabilityCache.STATUS_ERROR:
             reason = reason or "OSV lookup failed"
-        if version.upper().endswith("-SNAPSHOT") or name.count(":") != 1:
-            reason = "Unpinned version or classifier-specific coordinate"
+        classifier = None
+        osv_name = name
+        parts = name.split(":")
+        if version.upper().endswith("-SNAPSHOT"):
+            reason = "Unpinned version"
+        elif len(parts) == 3 and all(parts):
+            osv_name = f"{parts[0]}:{parts[1]}"
+            classifier = parts[2]
+        elif len(parts) != 2 or not all(parts):
+            reason = "Unsupported Maven coordinate"
         advisories = []
+        raw_docs = []
         if not reason and item["findings"]:
-            docs = VulnerabilityFinding.objects.filter(
+            docs = list(VulnerabilityFinding.objects.filter(
                 cache__ecosystem="MAVEN", cache__package_name=name, cache__package_version=version,
                 vulnerability_id__in=[f["vulnerability_id"] for f in item["findings"]]
-            ).values_list("raw_data", flat=True)
+            ).values_list("raw_data", flat=True))
             if len(docs) != len(item["findings"]):
                 reason = "Incomplete cached OSV evidence"
-            for doc in docs:
+            raw_docs = docs
+        elif not reason and classifier:
+            # VulnerabilityService queries group:artifact:classifier, which OSV does not index.
+            # Fall back to the canonical group:artifact coordinate with version checking.
+            cache_key = (osv_name, version)
+            if cache_key not in classifier_cache:
+                if osv_client is None:
+                    osv_client = OSVDevClient()
+                try:
+                    classifier_cache[cache_key] = (osv_client.query_vulnerabilities("MAVEN", osv_name, version), None)
+                except OSVDevAPIError as exc:
+                    classifier_cache[cache_key] = ([], f"OSV lookup failed for {osv_name}: {exc}")
+            raw_docs, lookup_err = classifier_cache[cache_key]
+            if lookup_err:
+                reason = lookup_err
+        if not reason:
+            for doc in raw_docs:
                 if not doc:
                     reason = "Missing OSV document"
                     continue
                 if doc.get("withdrawn"):
                     continue
-                state = check_osv_affected_version([doc], name, version)
+                state = check_osv_affected_version([doc], osv_name, version)
                 ids = sorted({a for a in [doc["id"], *doc.get("aliases", [])] if a.startswith("CVE-")})
                 advisories.append(dict(id=doc["id"], status=state, cves=ids))
                 if state == "AFFECTED":
@@ -129,8 +157,12 @@ def scan(graph):
                 elif state != "NOT_AFFECTED":
                     reason = state
         affected = any(a["status"] == "AFFECTED" for a in advisories)
-        checks[gav] = dict(status="UNVERIFIED" if reason else "AFFECTED" if affected else "NO_MATCH",
-                           advisories=advisories, reason=reason)
+        entry = dict(status="UNVERIFIED" if reason else "AFFECTED" if affected else "NO_MATCH",
+                     advisories=advisories, reason=reason)
+        if classifier:
+            entry["classifier"] = classifier
+            entry["osv_package"] = osv_name
+        checks[gav] = entry
     if checks.keys() != graph["depths"].keys():
         raise ValueError("OSV service returned incomplete dependency coverage")
     graph["affected_pairs"] = sorted(pairs)

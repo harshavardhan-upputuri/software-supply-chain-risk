@@ -69,6 +69,16 @@ def load_graph(folder, own, repo, p, runner, *, phase1_only=False):
     return nodes, resolution, paths, {"pom.xml": pom.read_text(encoding="utf8")}, sources
 
 
+_BINARY_RESOURCE_EXTENSIONS = frozenset({
+    ".gif", ".png", ".jpg", ".jpeg", ".bmp", ".ico", ".svg", ".webp",
+    ".woff", ".woff2", ".ttf", ".otf", ".eot",
+    ".dll", ".so", ".dylib", ".exe", ".jnilib", ".a", ".lib", ".o",
+    ".zip", ".jar", ".war", ".ear", ".gz", ".bz2", ".xz", ".zst", ".tar",
+    ".pdf", ".bin", ".dat", ".ser", ".kotlin_module", ".jmod",
+    ".p12", ".jks", ".keystore", ".cer", ".der", ".crt",
+})
+
+
 def source_inputs(sources, jar):
     java, resources, gaps = {}, {}, []
     with ZipFile(sources) as archive:
@@ -80,18 +90,42 @@ def source_inputs(sources, jar):
                     gaps.append(name)
     with ZipFile(jar) as archive:
         for name in archive.namelist():
-            if not name.endswith(("/", ".class")):
-                try:
-                    resources["src/main/resources/" + name] = archive.read(name).decode("utf8")
-                except UnicodeError:
+            if name.endswith(("/", ".class")):
+                continue
+            lower = name.lower()
+            suffix = Path(lower).suffix
+            if suffix in _BINARY_RESOURCE_EXTENSIONS:
+                continue
+            raw = archive.read(name)
+            try:
+                text = raw.decode("utf8")
+            except UnicodeError:
+                if suffix == ".properties":
+                    # Java .properties files default to ISO-8859-1.
+                    text = raw.decode("latin-1")
+                else:
                     gaps.append(name)
+                    continue
+            resources["src/main/resources/" + name] = text
     if not java:
         gaps.append("No production sources")
     return java, resources, gaps
 
 
 ENTRY_POLICIES = ("cli", "framework", "library")
+LAYER3_PREP_SECONDS = 300
 LAYER3_SECONDS = 600
+
+
+def _last_graph_profile(work):
+    profile_path = work / "graph-profile.tsv"
+    if not profile_path.is_file():
+        return None
+    try:
+        lines = [line.strip() for line in profile_path.read_text(encoding="utf8").splitlines() if line.strip()]
+        return lines[-1].split("\t")[0] if lines else None
+    except OSError:
+        return None
 
 
 def sootup(work, paths, own, runner, policy="cli"):
@@ -100,7 +134,8 @@ def sootup(work, paths, own, runner, policy="cli"):
     if policy not in ENTRY_POLICIES:
         raise ValueError(f"Unknown entry-point policy: {policy}")
     start = time.monotonic()
-    deadline = start + LAYER3_SECONDS
+    deadline = start + LAYER3_PREP_SECONDS
+    current_stage = "setup"
     profile = {}
 
     def mark(stage):
@@ -123,30 +158,42 @@ def sootup(work, paths, own, runner, policy="cli"):
             def execute(cmd):
                 subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=remaining())
 
-            # Bound each helper and share one deadline across compilation, overlays and CHA.
+            # Bound helper compilation, overlays, and deduplication separately from CHA.
             flags = ["-Xms32m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1"]
+            current_stage = "helpers_compile"
             execute([jdk/"javac", "-J-Xmx512m", *["-J"+f for f in flags], "-proc:none",
                      "-cp", tools, "-d", work, ENGINE/"Pilot.java", ENGINE/"RuntimeJar.java",
                      HERE/"CentralGraph.java"])
             mark("helpers_ready")
+            current_stage = "overlays"
             jars = {g: work/f"runtime-{i}.jar" for i, g in enumerate(paths)}
             runner.table(work, "jars.tsv", [(paths[g], path) for g, path in jars.items()])
             profile["runtime_cache"] = materialize(
                 work, paths, jars, CACHE/"maven-central/runtime-overlays", jdk, flags, execute, remaining)
             runner.table(work, "locations.tsv", jars.items())
             mark("overlays_ready")
+            current_stage = "deduplication"
             profile["deduplication"] = prepare(work, paths, remaining)
             mark("classpath_ready")
+            current_stage = "central_graph"
+            deadline = time.monotonic() + LAYER3_SECONDS
             execute([jdk/"java", "-Xms32m", "-Xmx2g", "-cp", str(work)+os.pathsep+tools,
                      "CentralGraph", work, own, paths[own], policy])
         mark("graph_process_finished")
+        current_stage = "evidence_validation"
         result = read_reachability(work, paths, own, remaining)
         remaining()
         mark("evidence_validated")
         return dict(policy=policy, **result)
     except (TimeoutError, subprocess.TimeoutExpired):
         mark("timeout")
-        reason = f"Layer 3 exceeded {LAYER3_SECONDS}s deadline"
+        last_phase = _last_graph_profile(work)
+        reason = (
+            f"Layer 3 exceeded {current_stage} deadline "
+            f"(prep={LAYER3_PREP_SECONDS}s, cha={LAYER3_SECONDS}s)"
+        )
+        if last_phase:
+            reason += f"; last graph-profile phase: {last_phase}"
     except subprocess.CalledProcessError as exc:
         with log_path.open(encoding="utf8", errors="replace") as stream:
             detail = next((line.strip() for line in stream if "Exception" in line or "Error" in line
@@ -193,7 +240,8 @@ def read_reachability(work, paths, own, remaining):
     if count != rows or len(roots) != root_count or len(parents) != methods:
         raise ValueError("Incomplete SootUp evidence")
     reasons = [f"{kind}: {gaps[kind]} unresolved root-method records"
-               for kind in sorted(gaps) if kind not in ("PLATFORM", "INHERITED_PLATFORM")]
+               for kind in sorted(gaps)
+               if kind not in ("PLATFORM", "INHERITED_PLATFORM", "IDENTICAL")]
     absent = "UNVERIFIED" if reasons else "NO_PATH_OBSERVED"
     result = {g: dict(status="CHA_PATH" if hits else absent, method_count=len(hits),
                       witness=examples.get(g, [])) for g, hits in reached.items() if g != own}

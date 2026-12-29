@@ -45,11 +45,25 @@ def read(path):
 
 
 def fingerprint():
+    backend = pipeline.HERE.parent
+    shared = [
+        backend / "apps/dependency_graph/services/graph_builder.py",
+        backend / "apps/dependency_graph/services/vulnerability_service.py",
+        backend / "apps/dependency_graph/services/osv_client.py",
+        backend / "apps/dependency_graph/services/deps_dev_client.py",
+        backend / "apps/reachability_analysis/services/layer1_scope_filter.py",
+        backend / "apps/reachability_analysis/services/layer2_import_analyzer.py",
+        backend / "apps/reachability_analysis/services/maven_resolver.py",
+        backend / "apps/reachability_analysis/services/maven_package_resolver.py",
+        pipeline.ENGINE.parent / "pipeline.py",
+        pipeline.ENGINE / "runner.py",
+    ]
     files = [*(p for p in pipeline.HERE.glob("*.py") if not p.name.startswith("test_")),
              *pipeline.HERE.glob("*.java"),
              *pipeline.ENGINE.glob("*.java"), pipeline.ENGINE.parent/"mapper.py",
-             pipeline.ENGINE.parent/"versions.py"]
-    return hashlib.sha256("".join(digest(p) for p in sorted(files)).encode()).hexdigest()
+             pipeline.ENGINE.parent/"versions.py",
+             *(p for p in shared if p.is_file())]
+    return hashlib.sha256("".join(digest(p) for p in sorted(set(files))).encode()).hexdigest()
 
 
 def reusable(target, manifest, name, metadata):

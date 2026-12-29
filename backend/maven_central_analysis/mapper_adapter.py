@@ -12,19 +12,49 @@ from .pipeline import CACHE, read_reachability
 from .ownership import OwnershipIndex
 
 
-def evidence(cache, advisory, online):
-    if not re.fullmatch(r"CVE-\d{4}-\d+|GHSA-[\w-]+", advisory):
+def evidence(cache, advisory, online, fallback_ids=()):
+    candidates = []
+    for key in (advisory, *fallback_ids):
+        if key and key not in candidates:
+            if not re.fullmatch(r"CVE-\d{4}-\d+|GHSA-[\w-]+", key):
+                continue
+            candidates.append(key)
+    if not candidates:
         raise ValueError("Unsupported advisory ID")
-    path = cache / (advisory + ".json")
-    if not path.exists() and online:
-        with mapper.requests.Session() as session:
-            commits, prs, _, docs, errors = mapper.collect_osv_info(advisory, session)
-        row = (mapper.fetch_diff(advisory) if commits or prs
-               else dict(ast_methods=[], errors=[]))
-        if not docs or errors or row["errors"]:
-            return dict(docs=docs, row=row, errors=errors)
-        path.write_text(json.dumps(dict(docs=docs, row=row, errors=errors)))
-    return json.loads(path.read_text())
+    for key in candidates:
+        cached = cache / (key + ".json")
+        if cached.exists():
+            return json.loads(cached.read_text(encoding="utf8"))
+    if not online:
+        return json.loads((cache / (candidates[0] + ".json")).read_text(encoding="utf8"))
+    last = None
+    with mapper.requests.Session() as session:
+        for key in candidates:
+            commits, prs, affected_pkgs, docs, errors = mapper.collect_osv_info(key, session)
+            if not docs:
+                last = dict(docs=docs, row=dict(ast_methods=[], errors=[]), errors=errors)
+                continue
+            row = (mapper.fetch_diff(key, osv_info=(commits, prs, affected_pkgs, docs, []))
+                   if commits or prs
+                   else dict(ast_methods=[], errors=[]))
+            last = dict(docs=docs, row=row, errors=errors)
+            if not errors and not row["errors"]:
+                (cache / (key + ".json")).write_text(json.dumps(last), encoding="utf8")
+            return last
+    return last
+
+
+def _fallback_ids(report, gav, advisory):
+    osv_entry = (report.get("osv") or {}).get(gav) or {}
+    ids = []
+    for item in osv_entry.get("advisories") or []:
+        canonical = item.get("id")
+        if canonical and canonical != advisory and (
+            advisory == canonical or advisory in (item.get("cves") or ())
+        ):
+            if canonical not in ids:
+                ids.append(canonical)
+    return tuple(ids)
 
 
 def check_descriptor(owners, gav, jar, key, signature, overlays):
@@ -37,7 +67,8 @@ def check_descriptor(owners, gav, jar, key, signature, overlays):
 
 
 def match_pair(gav, advisory, jar, application, role, data, cache, owners, online=False):
-    package, version = gav.rsplit(":", 1)
+    parts = gav.split(":")
+    package, version = (f"{parts[0]}:{parts[1]}", parts[3]) if len(parts) == 4 else gav.rsplit(":", 1)
     docs = [d for d in data["docs"] if not d.get("withdrawn")
             and advisory in [d["id"], *d.get("aliases", [])]]
     state = mapper.check_osv_affected_version(docs, package, version)
@@ -136,8 +167,9 @@ def analyze(report, work, folder, online=False):
         raise ValueError("Application cache mismatch")
     hashes = json.loads((folder / "sha256.json").read_text())
     for k, digest in hashes.items():
-        if hashlib.sha256((folder / k).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Invalid cached artifact {k}")
+        with (folder / k).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise ValueError(f"Invalid cached artifact {k}")
     paths = {}
     for line in (work / "jars.tsv").read_text().splitlines():
         src, dst = line.split("\t")
@@ -179,8 +211,10 @@ def analyze(report, work, folder, online=False):
         try:
             if gav not in jars or report["osv"][gav]["status"] != "AFFECTED":
                 raise ValueError("Missing affected runtime artifact")
+            fallbacks = _fallback_ids(report, gav, advisory)
             result = match_pair(gav, advisory, jars[gav], own, report["graph"][gav]["scope"],
-                                evidence(cache, advisory, online), cache, owners, online)
+                                evidence(cache, advisory, online, fallback_ids=fallbacks),
+                                cache, owners, online)
         except (OSError, ValueError, KeyError, BadZipFile, subprocess.SubprocessError) as exc:
             result = dict(candidates=[], missing=["Mapping unavailable"], ambiguous=[], errors=[str(exc)])
         pairs.append(dict(owner=gav, advisory=advisory, **result))

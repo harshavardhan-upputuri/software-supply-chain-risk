@@ -98,6 +98,17 @@ public class CentralGraph {
         return roots;
     }
 
+    static Map<String, Set<String>> loadClassDigests(Path ownersFile) throws java.io.IOException {
+        var digests = new HashMap<String, Set<String>>();
+        for (String row : Files.readAllLines(ownersFile)) {
+            var fields = row.split("\t");
+            if (fields.length > 2) {
+                digests.computeIfAbsent(fields[0], k -> new HashSet<>()).add(fields[2]);
+            }
+        }
+        return digests;
+    }
+
     static Map<String, Set<String>> loadSupertypes(Path ownersFile) throws java.io.IOException {
         var supertypes = new HashMap<String, Set<String>>();
         for (String row : Files.readAllLines(ownersFile)) {
@@ -271,6 +282,7 @@ public class CentralGraph {
         Pilot.main(new String[]{args[0], "discover"});
         mark(profile, start, "roots", null);
         var supertypes = loadSupertypes(dir.resolve("owners.tsv"));
+        var classDigests = loadClassDigests(dir.resolve("owners.tsv"));
         List<String> paths = new ArrayList<>();
         for (String line : Files.readAllLines(dir.resolve("analysis-locations.tsv")))
             paths.add(line.split("\t")[1]);
@@ -352,7 +364,10 @@ public class CentralGraph {
                 String cls = sig.substring(1, sig.indexOf(':'));
                 var owners = Pilot.owners.getOrDefault(cls, Set.of());
                 String owner;
-                if (owners.size() > 1) owner = "AMBIGUOUS";
+                if (owners.size() > 1) {
+                    var digests = classDigests.getOrDefault(cls, Set.of());
+                    owner = digests.size() == 1 ? "IDENTICAL" : "AMBIGUOUS";
+                }
                 else if (owners.isEmpty()) owner = Pilot.platform(cls) ? "PLATFORM" : "UNKNOWN";
                 else if (view.getMethod(ids.parseMethodSignature(sig)).isPresent())
                     owner = owners.iterator().next();
