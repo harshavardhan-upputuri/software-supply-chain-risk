@@ -6,7 +6,9 @@ import java.util.jar.JarFile;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
+import sootup.callgraph.CallGraph;
 import sootup.callgraph.ClassHierarchyAnalysisAlgorithm;
+import sootup.callgraph.MutableCallGraph;
 import sootup.core.model.SourceType;
 import sootup.core.signatures.MethodSignature;
 import sootup.core.signatures.MethodSubSignature;
@@ -98,15 +100,50 @@ public class CentralGraph {
         return roots;
     }
 
-    static Map<String, Set<String>> loadClassDigests(Path ownersFile) throws java.io.IOException {
-        var digests = new HashMap<String, Set<String>>();
+    static final class ClassOwnership {
+        final Set<String> digests = new HashSet<>();
+        final Set<String> gavs = new HashSet<>();
+        boolean hasDuplicateGav = false;
+
+        boolean isIdentical() {
+            return !hasDuplicateGav && digests.size() == 1 && gavs.size() > 1;
+        }
+
+        boolean isSingleOwner() {
+            return !hasDuplicateGav && gavs.size() == 1 && digests.size() == 1;
+        }
+
+        boolean isUniqueBytecode() {
+            return !hasDuplicateGav && digests.size() == 1 && !gavs.isEmpty();
+        }
+    }
+
+    static Map<String, ClassOwnership> loadClassOwnership(Path ownersFile) throws java.io.IOException {
+        var map = new HashMap<String, ClassOwnership>();
         for (String row : Files.readAllLines(ownersFile)) {
             var fields = row.split("\t");
             if (fields.length > 2) {
-                digests.computeIfAbsent(fields[0], k -> new HashSet<>()).add(fields[2]);
+                var info = map.computeIfAbsent(fields[0], k -> new ClassOwnership());
+                if (!info.gavs.add(fields[1])) info.hasDuplicateGav = true;
+                info.digests.add(fields[2]);
             }
         }
-        return digests;
+        return map;
+    }
+
+    static String classifyOwner(String cls, Set<String> owners, Map<String, ClassOwnership> ownership) {
+        if (owners.isEmpty()) return Pilot.platform(cls) ? "PLATFORM" : "UNKNOWN";
+        var info = ownership.get(cls);
+        if (info == null || info.hasDuplicateGav) return "AMBIGUOUS";
+        if (info.isSingleOwner() && owners.size() == 1) return owners.iterator().next();
+        if (info.isIdentical()) return "IDENTICAL";
+        return "AMBIGUOUS";
+    }
+
+    static boolean canExpandTarget(MethodSignature targetSig, Map<String, ClassOwnership> ownership) {
+        String targetCls = targetSig.getDeclClassType().getFullyQualifiedName();
+        var info = ownership.get(targetCls);
+        return info != null && info.isUniqueBytecode();
     }
 
     static Map<String, Set<String>> loadSupertypes(Path ownersFile) throws java.io.IOException {
@@ -215,7 +252,13 @@ public class CentralGraph {
     }
 
     // A symbolic owner can be an application subclass or subinterface of a platform type.
-    // Inspect only public non-static JDK methods, never load the application into this JVM.
+    // Inspect only public/protected non-static methods declared on verified JDK platform types;
+    // never load application or third-party classes into this JVM.
+    static boolean isVerifiedPlatformClass(Class<?> type) {
+        ClassLoader loader = type.getClassLoader();
+        return loader == null || loader == ClassLoader.getPlatformClassLoader();
+    }
+
     static boolean inheritedPlatformMethod(String cls, String sig, Map<String, Set<String>> supertypes)
             throws ClassNotFoundException {
         var queue = new ArrayDeque<String>();
@@ -234,10 +277,23 @@ public class CentralGraph {
             if (current.equals(cls) || Pilot.owners.containsKey(current) || !Pilot.platform(current))
                 continue;
             var type = Class.forName(current, false, ClassLoader.getPlatformClassLoader());
-            for (var m : type.getMethods()) {
-                if (Modifier.isStatic(m.getModifiers())) continue;
-                if (Pilot.signature(owner, m.getName(), org.objectweb.asm.Type.getMethodDescriptor(m))
-                        .equals(sig)) return true;
+            if (!isVerifiedPlatformClass(type)) continue;
+            // Walk platform superclasses to include protected non-static methods (e.g., Object.clone).
+            for (Class<?> cur = type; cur != null && isVerifiedPlatformClass(cur); cur = cur.getSuperclass()) {
+                for (var m : cur.getDeclaredMethods()) {
+                    int mod = m.getModifiers();
+                    if (Modifier.isStatic(mod)) continue;
+                    if (!Modifier.isPublic(mod) && !Modifier.isProtected(mod)) continue;
+                    if (Pilot.signature(owner, m.getName(), org.objectweb.asm.Type.getMethodDescriptor(m))
+                            .equals(sig)) return true;
+                }
+            }
+            if (type.isInterface()) {
+                for (var m : type.getMethods()) {
+                    if (Modifier.isStatic(m.getModifiers())) continue;
+                    if (Pilot.signature(owner, m.getName(), org.objectweb.asm.Type.getMethodDescriptor(m))
+                            .equals(sig)) return true;
+                }
             }
         }
         return false;
@@ -274,46 +330,103 @@ public class CentralGraph {
         return new Traversal(parents, rootOf);
     }
 
-    public static void main(String[] args) throws Exception {
-        Path dir = Path.of(args[0]);
-        long start = System.nanoTime();
-        Path profile = dir.resolve("graph-profile.tsv");
-        mark(profile, start, "discovery", null);
-        Pilot.main(new String[]{args[0], "discover"});
-        mark(profile, start, "roots", null);
-        var supertypes = loadSupertypes(dir.resolve("owners.tsv"));
-        var classDigests = loadClassDigests(dir.resolve("owners.tsv"));
-        List<String> paths = new ArrayList<>();
-        for (String line : Files.readAllLines(dir.resolve("analysis-locations.tsv")))
-            paths.add(line.split("\t")[1]);
-        String main = null;
-        try (var jar = new JarFile(args[2])) {
-            if (jar.getManifest() != null)
-                main = jar.getManifest().getMainAttributes().getValue("Main-Class");
+    // Reuses one MutableCallGraph and one processed set across expansion batches using
+    // SootUp 2.0.0's protected CHA hooks, avoiding full re-initialization on pending batches.
+    static final class IncrementalCha extends ClassHierarchyAnalysisAlgorithm {
+        private final Set<MethodSignature> processed = new HashSet<>();
+        private MutableCallGraph cg;
+
+        IncrementalCha(JavaView view) {
+            super(view);
         }
-        String policy = args.length > 3 ? args[3] : "cli";
-        var roots = selectRoots(dir, args[1], policy, main, Path.of(paths.get(0)));
-        mark(profile, start, "view", null);
-        var view = new ProfiledView(new JavaClassPathAnalysisInputLocation(
-                String.join(File.pathSeparator, paths), SourceType.Application));
-        var ids = view.getIdentifierFactory();
-        mark(profile, start, "cha", view);
-        Timer timer = new Timer("class-profile", true);
-        timer.schedule(new TimerTask() {
-            public void run() {
-                try { mark(profile, start, "sample", view); }
-                catch (java.io.IOException ex) { cancel(); }
+
+        CallGraph expand(List<MethodSignature> batch) {
+            var clinits = getClinitFromEntryPoints(batch);
+            var worklist = new ArrayDeque<MethodSignature>();
+            if (cg == null) {
+                cg = initializeCallGraph(batch, clinits);
+                worklist.addAll(batch);
+                worklist.addAll(clinits);
+            } else {
+                for (MethodSignature s : batch) {
+                    cg.addMethod(s);
+                    worklist.add(s);
+                }
+                for (MethodSignature s : clinits) {
+                    cg.addMethod(s);
+                    worklist.add(s);
+                }
             }
-        }, 5000, 5000);
-        var cha = new ClassHierarchyAnalysisAlgorithm(view);
-        var graph = cha.initialize(roots.stream().map(ids::parseMethodSignature).toList());
-        timer.cancel();
-        mark(profile, start, "edges", view);
+            while (!worklist.isEmpty()) {
+                MethodSignature current = worklist.pop();
+                if (processed.contains(current)) continue;
+                var classOpt = view.getClass(current.getDeclClassType());
+                if (classOpt.isEmpty()) continue;
+                var sootClass = classOpt.get();
+                if (sootClass.isLibraryClass()) continue;
+                preProcessingMethod(current, worklist, cg);
+                if (!cg.containsMethod(current)) {
+                    cg.addMethod(current);
+                }
+                var sm = sootClass.getMethod(current.getSubSignature()).orElse(null);
+                if (sm != null) {
+                    resolveAllCallsFromSourceMethod(sm, cg, worklist);
+                    resolveAllImplicitCallsFromSourceMethod(sm, cg, worklist);
+                }
+                processed.add(current);
+                postProcessingMethod(current, worklist, cg);
+            }
+            return cg;
+        }
+    }
+
+    static record GraphBuild(TreeMap<String, Set<String>> edges,
+                             List<Integer> batchSizes,
+                             long totalBatch,
+                             long chaInitNanos) {}
+
+    static GraphBuild buildCallGraph(JavaView view,
+                                     Set<String> roots,
+                                     Map<String, ClassOwnership> classOwnership,
+                                     String mode,
+                                     Path profile,
+                                     long start) throws Exception {
+        if (!Set.of("incremental", "legacy").contains(mode))
+            throw new IllegalArgumentException("Unknown CHA mode: " + mode);
+        var ids = view.getIdentifierFactory();
+        var initialBatch = roots.stream().map(ids::parseMethodSignature).toList();
+        var legacyCha = mode.equals("legacy") ? new ClassHierarchyAnalysisAlgorithm(view) : null;
+        var incCha = mode.equals("incremental") ? new IncrementalCha(view) : null;
+        var chaBatchSizes = new ArrayList<Integer>();
+        long chaInitNanos = 0;
+        long chaTotalBatch = 0;
         var edges = new TreeMap<String, Set<String>>();
         var canonical = new HashMap<String, String>();
         var pending = new LinkedHashSet<MethodSignature>();
         var expanded = new HashSet<String>();
-        while (true) {
+        var batch = new ArrayList<>(initialBatch);
+        int iter = 0;
+        while (!batch.isEmpty()) {
+            iter++;
+            if (profile != null) {
+                Files.writeString(profile, "iter_start\t" + (System.nanoTime() - start) + "\t"
+                        + iter + "\t" + batch.size() + "\t" + expanded.size() + "\n",
+                        StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            }
+            long iterStart = System.nanoTime();
+            CallGraph graph = legacyCha != null ? legacyCha.initialize(batch) : incCha.expand(batch);
+            long iterElapsed = System.nanoTime() - iterStart;
+            chaInitNanos += iterElapsed;
+            chaBatchSizes.add(batch.size());
+            chaTotalBatch += batch.size();
+            if (profile != null) {
+                Files.writeString(profile, "iter_done\t" + (System.nanoTime() - start) + "\t"
+                        + iter + "\t" + batch.size() + "\t" + iterElapsed + "\n",
+                        StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+            }
+            if (iter == 1 && profile != null) {
+                mark(profile, start, "edges", null);
+            }
             for (var m : graph.getMethodSignatures()) {
                 String src = m.toString();
                 if (!expanded.add(src)) continue;
@@ -330,6 +443,7 @@ public class CentralGraph {
                                 MethodSignature targetSig = resolvedSig.get();
                                 dest = targetSig.toString();
                                 if (!dest.equals(raw) && !expanded.contains(dest)
+                                        && canExpandTarget(targetSig, classOwnership)
                                         && view.getMethod(targetSig).map(JavaSootMethod::isConcrete).orElse(false))
                                     pending.add(targetSig);
                             } else {
@@ -344,11 +458,53 @@ public class CentralGraph {
                 }
             }
             pending.removeIf(s -> expanded.contains(s.toString()));
-            if (pending.isEmpty()) break;
-            var batch = new ArrayList<>(pending);
+            batch = new ArrayList<>(pending);
             pending.clear();
-            graph = cha.initialize(batch);
         }
+        return new GraphBuild(edges, chaBatchSizes, chaTotalBatch, chaInitNanos);
+    }
+
+    public static void main(String[] args) throws Exception {
+        Path dir = Path.of(args[0]);
+        long start = System.nanoTime();
+        Path profile = dir.resolve("graph-profile.tsv");
+        mark(profile, start, "discovery", null);
+        Pilot.main(new String[]{args[0], "discover"});
+        mark(profile, start, "roots", null);
+        var supertypes = loadSupertypes(dir.resolve("owners.tsv"));
+        var classOwnership = loadClassOwnership(dir.resolve("owners.tsv"));
+        List<String> paths = new ArrayList<>();
+        for (String line : Files.readAllLines(dir.resolve("analysis-locations.tsv")))
+            paths.add(line.split("\t")[1]);
+        String main = null;
+        try (var jar = new JarFile(args[2])) {
+            if (jar.getManifest() != null)
+                main = jar.getManifest().getMainAttributes().getValue("Main-Class");
+        }
+        String policy = args.length > 3 ? args[3] : "cli";
+        String chaMode = args.length > 4 ? args[4] : System.getProperty("central.cha.mode",
+                Optional.ofNullable(System.getenv("CENTRAL_GRAPH_CHA_MODE")).orElse("incremental"));
+        var roots = selectRoots(dir, args[1], policy, main, Path.of(paths.get(0)));
+        mark(profile, start, "view", null);
+        var view = new ProfiledView(new JavaClassPathAnalysisInputLocation(
+                String.join(File.pathSeparator, paths), SourceType.Application));
+        var ids = view.getIdentifierFactory();
+        mark(profile, start, "cha", view);
+        Timer timer = new Timer("class-profile", true);
+        timer.schedule(new TimerTask() {
+            public void run() {
+                try { mark(profile, start, "sample", view); }
+                catch (java.io.IOException ex) { cancel(); }
+            }
+        }, 5000, 5000);
+        var build = buildCallGraph(view, roots, classOwnership, chaMode, profile, start);
+        timer.cancel();
+        var edges = build.edges();
+        Files.writeString(profile, "cha_summary\t" + (System.nanoTime() - start) + "\t"
+                + build.batchSizes().size() + "\t" + build.totalBatch() + "\t" + build.chaInitNanos() + "\t"
+                + chaMode + "\t"
+                + build.batchSizes().stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","))
+                + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         mark(profile, start, "traversal", view);
         for (String root : roots) {
             if (!edges.containsKey(root)) throw new IllegalStateException("Missing CHA root " + root);
@@ -363,15 +519,12 @@ public class CentralGraph {
             for (String sig : parents.keySet()) {
                 String cls = sig.substring(1, sig.indexOf(':'));
                 var owners = Pilot.owners.getOrDefault(cls, Set.of());
-                String owner;
-                if (owners.size() > 1) {
-                    var digests = classDigests.getOrDefault(cls, Set.of());
-                    owner = digests.size() == 1 ? "IDENTICAL" : "AMBIGUOUS";
+                String owner = classifyOwner(cls, owners, classOwnership);
+                if (!owner.equals("PLATFORM") && !owner.equals("UNKNOWN")
+                        && !owner.equals("AMBIGUOUS") && !owner.equals("IDENTICAL")
+                        && view.getMethod(ids.parseMethodSignature(sig)).isEmpty()) {
+                    owner = inheritedPlatformMethod(cls, sig, supertypes) ? "INHERITED_PLATFORM" : "MISSING";
                 }
-                else if (owners.isEmpty()) owner = Pilot.platform(cls) ? "PLATFORM" : "UNKNOWN";
-                else if (view.getMethod(ids.parseMethodSignature(sig)).isPresent())
-                    owner = owners.iterator().next();
-                else owner = inheritedPlatformMethod(cls, sig, supertypes) ? "INHERITED_PLATFORM" : "MISSING";
                 resolved.put(sig, owner);
                 uniqueEdges += edges.getOrDefault(sig, Set.of()).size();
                 out.write(String.join("\t", rootOf.get(sig), owner, sig, Objects.toString(parents.get(sig), "")));

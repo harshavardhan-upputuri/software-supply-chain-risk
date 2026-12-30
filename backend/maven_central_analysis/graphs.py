@@ -92,8 +92,43 @@ def compare(original, maven, nodes):
                 edges_only_maven=sorted(set(maven["edges"]) - set(original["edges"])))
 
 
-def scan(graph):
-    """Use the original service and retain version-verified aliases from its raw findings."""
+def scan(graph, snapshot=None):
+    """Use the original service (or an offline OSV snapshot) and retain version-verified aliases."""
+    if snapshot is not None:
+        checks, pairs = {}, set()
+        for gav in sorted(graph["depths"]):
+            name, version = gav.rsplit(":", 1)
+            parts = name.split(":")
+            reason = None
+            classifier = None
+            osv_name = name
+            if version.upper().endswith("-SNAPSHOT"):
+                reason = "Unpinned version"
+            elif len(parts) == 3 and all(parts):
+                osv_name = f"{parts[0]}:{parts[1]}"
+                classifier = parts[2]
+            elif len(parts) != 2 or not all(parts):
+                reason = "Unsupported Maven coordinate"
+            advisories = []
+            if not reason:
+                for doc in snapshot.query_package(osv_name, version):
+                    ids = sorted({a for a in [doc["id"], *doc.get("aliases", [])] if a.startswith("CVE-")})
+                    advisories.append(dict(id=doc["id"], status="AFFECTED", cves=ids))
+                    pairs.update((gav, alias) for alias in ids or [doc["id"]])
+            affected = any(a["status"] == "AFFECTED" for a in advisories)
+            entry = dict(status="UNVERIFIED" if reason else "AFFECTED" if affected else "NO_MATCH",
+                         advisories=advisories, reason=reason)
+            if classifier:
+                entry["classifier"] = classifier
+                entry["osv_package"] = osv_name
+            checks[gav] = entry
+        graph["affected_pairs"] = sorted(pairs)
+        graph["cves"] = sorted({a for _, a in pairs if a.startswith("CVE-")})
+        graph["affected_dependencies"] = sorted({g for g, _ in pairs})
+        graph["affected_direct"] = sum(graph["depths"][g] == 1 for g in graph["affected_dependencies"])
+        graph["affected_transitive"] = len(graph["affected_dependencies"]) - graph["affected_direct"]
+        return checks
+
     result = VulnerabilityService().analyze_project_graph(graph["project_id"])
     if result.get("error"):
         raise ValueError(result["error"])

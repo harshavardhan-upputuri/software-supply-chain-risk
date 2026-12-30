@@ -2,10 +2,12 @@
 import argparse
 from collections import Counter
 from contextlib import contextmanager
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -128,6 +130,78 @@ def _last_graph_profile(work):
         return None
 
 
+def _helper_cache_key(sources, jdk, tools, flags):
+    release_file = jdk.parent / "release"
+    if not release_file.is_file():
+        return None
+    parts = {
+        "sources": {str(p.name): _sha256_file(p) for p in sources},
+        "jdk_release": _sha256_file(release_file),
+        "tools_sha256": hashlib.sha256(tools.encode("utf-8")).hexdigest(),
+        "flags": list(flags),
+    }
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _sha256_file(path):
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _restore_helpers(cache_dir, key, work):
+    try:
+        receipt = json.loads((cache_dir / "receipt.json").read_text(encoding="utf8"))
+        files = receipt["files"]
+        if receipt.get("key") != key or not files:
+            return False
+        for name, expected in files.items():
+            src = cache_dir / name
+            if not src.is_file() or _sha256_file(src) != expected:
+                return False
+        for name in files:
+            shutil.copyfile(cache_dir / name, work / name)
+        return True
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _publish_helpers(cache_root, key, work):
+    class_files = sorted(p for p in work.glob("*.class") if p.is_file())
+    if not class_files:
+        return
+    cache_root.mkdir(parents=True, exist_ok=True)
+    target = cache_root / key
+    if target.exists():
+        return
+    with tempfile.TemporaryDirectory(dir=cache_root) as tmp:
+        stage = Path(tmp) / "stage"
+        stage.mkdir()
+        manifest = {}
+        for src in class_files:
+            dst = stage / src.name
+            shutil.copyfile(src, dst)
+            manifest[src.name] = _sha256_file(dst)
+        (stage / "receipt.json").write_text(
+            json.dumps({"key": key, "files": manifest}, sort_keys=True),
+            encoding="utf8",
+        )
+        try:
+            stage.replace(target)
+        except OSError:
+            pass
+
+
+def _prepare_helpers(work, jdk, flags, tools, sources, cache_root, execute):
+    key = _helper_cache_key(sources, jdk, tools, flags)
+    if key and _restore_helpers(cache_root / key, key, work):
+        return {"hit": True, "key": key}
+    execute([jdk/"javac", "-J-Xmx512m", *["-J"+f for f in flags], "-proc:none",
+             "-cp", tools, "-d", work, *sources])
+    if key:
+        _publish_helpers(cache_root, key, work)
+    return {"hit": False, "key": key}
+
+
 def sootup(work, paths, own, runner, policy="cli"):
     from .analysis_classpath import prepare
     from .runtime_cache import materialize
@@ -161,9 +235,11 @@ def sootup(work, paths, own, runner, policy="cli"):
             # Bound helper compilation, overlays, and deduplication separately from CHA.
             flags = ["-Xms32m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1"]
             current_stage = "helpers_compile"
-            execute([jdk/"javac", "-J-Xmx512m", *["-J"+f for f in flags], "-proc:none",
-                     "-cp", tools, "-d", work, ENGINE/"Pilot.java", ENGINE/"RuntimeJar.java",
-                     HERE/"CentralGraph.java"])
+            helper_sources = [ENGINE/"Pilot.java", ENGINE/"RuntimeJar.java", HERE/"CentralGraph.java"]
+            profile["helpers_cache"] = _prepare_helpers(
+                work, jdk, flags, tools, helper_sources, CACHE/"maven-central/helpers", execute
+            )
+            remaining()
             mark("helpers_ready")
             current_stage = "overlays"
             jars = {g: work/f"runtime-{i}.jar" for i, g in enumerate(paths)}
@@ -260,7 +336,7 @@ def read_reachability(work, paths, own, remaining):
 
 
 def run(group, artifact, version, *, phase1_only=False, policy="cli", phase5=False,
-        on_layer3_saved=None):
+        on_layer3_saved=None, osv_snapshot=None):
     for value in (group, artifact, version):
         if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", value) or ".." in value:
             raise ValueError("Invalid Maven coordinate")
@@ -269,8 +345,12 @@ def run(group, artifact, version, *, phase1_only=False, policy="cli", phase5=Fal
         os.environ["DJANGO_SETTINGS_MODULE"] = "maven_central_analysis.research_settings"
     django.setup()
     from . import graphs
+    from .osv_snapshot import load_snapshot
     from apps.vulnerability_analysis.services import pipeline as p
     from apps.vulnerability_analysis.services.engine import runner
+
+    snapshot_path = osv_snapshot or os.getenv("OSV_SNAPSHOT_PATH")
+    snapshot = load_snapshot(snapshot_path) if snapshot_path else None
 
     own = f"{group}:{artifact}:{version}"
     folder = CACHE/"maven-central/applications"/group/artifact/version
@@ -283,6 +363,8 @@ def run(group, artifact, version, *, phase1_only=False, policy="cli", phase5=Fal
         repo = Path(p.read_json(folder/"acquisition.json")["repository"])
     work = Path(tempfile.mkdtemp(dir=folder, prefix="phase1-" if phase1_only else "analysis-"))
     report = dict(application=own, seconds={}, errors={})
+    if snapshot is not None:
+        report["osv_snapshot"] = snapshot.metadata()
     print(work, flush=True)
 
     @contextmanager
@@ -316,7 +398,7 @@ def run(group, artifact, version, *, phase1_only=False, policy="cli", phase5=Fal
         for label, graph in (("osv", maven), ("original_osv", original)):
             if graph["status"] != "COMPLETE":
                 continue
-            report[label] = graphs.scan(graph)
+            report[label] = graphs.scan(graph, snapshot=snapshot)
             for gav, check in report[label].items():
                 if check["status"] == "UNVERIFIED":
                     report["errors"][label+":"+gav] = check["reason"]
@@ -357,7 +439,7 @@ def run(group, artifact, version, *, phase1_only=False, policy="cli", phase5=Fal
     if phase5:
         from .mapper_adapter import analyze
         with stage("phase5"):
-            report["phase5"] = analyze(report, work, folder, online=True)
+            report["phase5"] = analyze(report, work, folder, online=True, snapshot=snapshot)
     return report
 
 
@@ -368,6 +450,8 @@ if __name__ == "__main__":
     parser.add_argument("--phase1-only", action="store_true", help="Only compare graphs and scan OSV")
     parser.add_argument("--policy", choices=ENTRY_POLICIES, default="cli")
     parser.add_argument("--phase5", action="store_true", help="Map candidate methods after Layer 3")
+    parser.add_argument("--osv-snapshot", type=Path, default=None,
+                        help="Local offline OSV Maven ZIP dump (e.g., all.zip); or set OSV_SNAPSHOT_PATH")
     result = run(**vars(parser.parse_args()))
     if result["errors"]:
         raise SystemExit(str(result["errors"]))

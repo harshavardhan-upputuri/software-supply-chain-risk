@@ -330,3 +330,258 @@ class PolicyAndMetadataTests(unittest.TestCase):
             res = json.loads(res_path.read_text(encoding="utf8"))
             self.assertEqual(res["metadata"]["policy"], "framework")
             self.assertEqual(res["metadata"]["environment"], ds["environment"])
+
+
+class TaxonomyAndFunnelTests(unittest.TestCase):
+    def test_classify_abstentions_buckets_all_stages(self):
+        report = {
+            "osv": {"g:a:1": {"status": "UNVERIFIED", "reason": "Unpinned version"}},
+            "layer1": {"g:a:1": {"status": "UNVERIFIED", "reason": "missing pom"}},
+            "layer2": {"g:a:1": {"status": "UNVERIFIED", "reason": "non-utf8 resource"}},
+            "layer3": {
+                "status": "UNVERIFIED",
+                "reasons": [
+                    "Layer 3 exceeded central_graph deadline (prep=300s, cha=600s)",
+                    "MISSING: 2 unresolved root-method records",
+                ],
+            },
+            "phase5": {
+                "pairs": [
+                    {
+                        "owner": "g:a:1",
+                        "advisory": "CVE-2026-0001",
+                        "errors": [
+                            "Raw src/main/java/A.java@bbbbbbbb: HTTP 404",
+                            "https://github.com/org/repo/commit/aaaa: HTTP 403",
+                        ],
+                        "missing": [
+                            ["k", "No linked production Java method diff"],
+                            {"reference": {}, "reason": "IDENTICAL_DECLARATION"},
+                            {"reference": {}, "reason": "UNKNOWN"},
+                        ],
+                        "ambiguous": [
+                            ["k1", "Descriptor absent"],
+                            ["k2", "Conflicting bytecode; runtime precedence unverified"],
+                        ],
+                        "unattributed_candidates": [
+                            {"soot_signature": "<s>", "bytecode_reachability": "CHA_PATH"},
+                            {"soot_signature": "<t>", "bytecode_reachability": "UNVERIFIED"},
+                        ],
+                    }
+                ]
+            },
+        }
+        tax = reporting.classify_abstentions(report)
+        self.assertEqual(tax["by_category"]["OSV_UNVERIFIED"], 1)
+        self.assertEqual(tax["by_category"]["LAYER1_UNVERIFIED"], 1)
+        self.assertEqual(tax["by_category"]["LAYER2_SCAN_GAP"], 1)
+        self.assertEqual(tax["by_category"]["TIMEOUT"], 1)
+        self.assertEqual(tax["by_category"]["MISSING_CLASS_ON_CLASSPATH"], 1)
+        self.assertEqual(tax["by_category"]["PATCH_FILE_MISSING"], 1)
+        self.assertEqual(tax["by_category"]["API_ERROR"], 1)
+        self.assertEqual(tax["by_category"]["NO_ADVISORY_PATCH_REF"], 1)
+        self.assertEqual(tax["by_category"]["UNCHANGED_METHOD_DECLARATION"], 1)
+        self.assertEqual(tax["by_category"]["DIFF_CHANGE_UNKNOWN"], 1)
+        self.assertEqual(tax["by_category"]["DESCRIPTOR_MISMATCH"], 1)
+        self.assertEqual(tax["by_category"]["CONFLICTING_BYTECODE"], 1)
+        self.assertEqual(tax["by_category"]["IDENTICAL_MULTI_OWNER"], 2)
+        self.assertEqual(tax["total_events"], 14)
+        self.assertEqual(tax["counting_units"]["failure_events"], 14)
+        self.assertEqual(tax["counting_units"]["unique_osv_unverified_dependencies"], 1)
+        self.assertEqual(tax["counting_units"]["unique_layer1_unverified_dependencies"], 1)
+        self.assertEqual(tax["counting_units"]["unique_layer2_unverified_dependencies"], 1)
+        self.assertEqual(tax["counting_units"]["unique_phase5_pairs_with_abstention"], 1)
+        self.assertEqual(tax["counting_units"]["unique_unattributed_signatures"], 2)
+        self.assertEqual(tax["counting_units"]["layer3_unresolved_method_records"], 0)
+
+    def test_ablation_funnel_matches_summary_and_exports_csv(self):
+        ev = Path("unused.json")
+        pdf_report, _ = _make_pdfbox_fixture("org.apache.pdfbox:pdfbox-tools:2.0.19", ev)
+        pdf_report["phase5"]["pairs"][0]["candidates"] = [
+            {"reachability": "UNVERIFIED"},
+            {"reachability": "CHA_PATH"},
+        ]
+        pdf_report["phase5"]["pairs"][0]["unattributed_candidates"] = [
+            {"soot_signature": "<u>", "bytecode_reachability": "CHA_PATH"},
+        ]
+        counts, _ = reporting.summarize(pdf_report)
+        funnel = reporting.ablation_funnel(pdf_report)
+        self.assertEqual(funnel["L0_sca_osv"]["pairs"], counts["osv_pairs"])
+        self.assertEqual(funnel["L1_scope"]["runtime_dependencies"], counts["layer1_runtime"])
+        self.assertEqual(funnel["L2_imports"]["unverified_pct"], counts["layer2_unverified_pct"])
+        self.assertEqual(funnel["L3_dep_cha"]["status"], "UNVERIFIED")
+        self.assertEqual(funnel["L4_method_cha"]["candidate_pairs"], counts["candidate_pairs"])
+        self.assertEqual(funnel["L4_method_cha"]["unverified_pct"], counts["candidate_unverified_pct"])
+        self.assertEqual(funnel["L4_method_cha"]["unmapped_pairs"], counts["unmapped_pairs"])
+        self.assertEqual(funnel["L4_method_cha"]["mapping_coverage_pct"], counts["mapping_coverage_pct"])
+        # Unattributed bytecode evidence stays strictly separate from attributed counts.
+        self.assertEqual(funnel["L4_method_cha"]["cha_path_candidates"], 1)
+        self.assertEqual(funnel["L4_method_cha"]["unattributed_bytecode"], {
+            "unattributed_candidate_pairs": 1,
+            "unique_unattributed_pairs": 1,
+            "unique_unattributed_signatures": 1,
+            "bytecode_paths": 1,
+            "unique_bytecode_path_signatures": 1,
+            "bytecode_no_path_observed": 0,
+            "bytecode_unverified": 0,
+        })
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            reporting.export(out, [{"application": pdf_report["application"], "status": "UNVERIFIED",
+                                    "report": pdf_report, "summary": counts, "reasons": {}, "metadata": {}}])
+            with (out / "aggregate.csv").open(newline="", encoding="utf8") as stream:
+                row = next(csv.DictReader(stream))
+            self.assertEqual(json.loads(row["ablation_funnel"]), funnel)
+            self.assertIn("NO_ADVISORY_PATCH_REF", json.loads(row["abstention_taxonomy"])["by_category"])
+
+
+class DepthAndEntrypointTests(unittest.TestCase):
+    def test_depth_hops_introducers_and_csv_export(self):
+        app = "org.example:app:1.0.0"
+        d1 = "org.example:direct-a:1.0.0"
+        d2 = "org.example:direct-b:1.0.0"
+        t1 = "org.example:trans-x:1.0.0"
+        t2 = "org.example:trans-y:1.0.0"
+        report = {
+            "application": app,
+            "graph": {
+                d1: {"depth": 1, "scope": "compile"},
+                d2: {"depth": 1, "scope": "compile"},
+                t1: {"depth": 2, "scope": "compile"},
+                t2: {"depth": 3, "scope": "compile"},
+            },
+            "maven_graph": {
+                "edges": [
+                    (app, d1),
+                    (app, d2),
+                    (d1, t1),
+                    (d2, t1),
+                    (t1, t2),
+                ]
+            },
+            "affected_pairs": [[d1, "CVE-2026-1"], [t1, "CVE-2026-2"], [t2, "CVE-2026-3"]],
+            "layer3": {
+                "status": "COMPLETE",
+                "policy": "framework",
+                "roots": ["<r1>", "<r2>"],
+                "dependencies": {
+                    d1: {"status": "CHA_PATH", "witness": ["<r1>", "<m1>"]},               # 1 hop
+                    t1: {"status": "CHA_PATH", "witness": ["<r1>", "<m1>", "<m2>", "<m3>"]},  # 3 hops
+                    t2: {"status": "NO_PATH_OBSERVED", "witness": []},
+                },
+            },
+            "phase5": {
+                "pairs": [
+                    {
+                        "owner": d1,
+                        "advisory": "CVE-2026-1",
+                        "candidates": [{"reachability": "CHA_PATH", "witness": ["<r1>", "<m1>"]}],
+                    },
+                    {
+                        "owner": t1,
+                        "advisory": "CVE-2026-2",
+                        "candidates": [
+                            {"reachability": "CHA_PATH", "witness": ["<r2>", "<a1>", "<a2>", "<a3>", "<a4>"]},  # 4 hops
+                            {"reachability": "NO_PATH_OBSERVED"},
+                        ],
+                    },
+                ]
+            },
+        }
+        info = reporting.depth_and_entrypoint_breakdown(report)
+        self.assertEqual(info["policy"], "framework")
+        self.assertEqual(info["root_count"], 2)
+        self.assertEqual(info["dependencies"]["direct_total"], 2)
+        self.assertEqual(info["dependencies"]["transitive_total"], 2)
+        self.assertEqual(info["dependencies"]["affected_direct"], 1)
+        self.assertEqual(info["dependencies"]["affected_transitive"], 2)
+        self.assertEqual(info["dependencies"]["affected_by_depth"], {"1": 1, "2": 1, "3": 1})
+        self.assertEqual(info["dependencies"]["cha_path_direct"], 1)
+        self.assertEqual(info["dependencies"]["cha_path_transitive"], 1)
+        self.assertEqual(info["dependencies"]["cha_path_witness_hops"], {
+            "count": 2, "min": 1, "max": 3, "median": 2.0, "histogram": {"1": 1, "3": 1},
+        })
+        self.assertEqual(info["dependencies"]["affected_transitive_introducers"], {
+            t1: [d1, d2],
+            t2: [d1, d2],
+        })
+        self.assertEqual(info["candidates"]["cha_path_direct"], 1)
+        self.assertEqual(info["candidates"]["cha_path_transitive"], 1)
+        self.assertEqual(info["candidates"]["cha_path_witness_hops"], {
+            "count": 2, "min": 1, "max": 4, "median": 2.5, "histogram": {"1": 1, "4": 1},
+        })
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            reporting.export(out, [{"application": app, "status": "complete",
+                                    "report": report, "summary": {}, "reasons": {}, "metadata": {}}])
+            with (out / "aggregate.csv").open(newline="", encoding="utf8") as stream:
+                row = next(csv.DictReader(stream))
+            self.assertEqual(json.loads(row["depth_entrypoint_breakdown"]), info)
+
+    def test_empty_witnesses_return_null_hop_stats(self):
+        info = reporting.depth_and_entrypoint_breakdown({"graph": {}, "affected_pairs": [], "layer3": {}, "phase5": {}})
+        self.assertEqual(info["dependencies"]["cha_path_witness_hops"], {
+            "count": 0, "min": None, "max": None, "median": None, "histogram": {},
+        })
+        self.assertEqual(info["candidates"]["cha_path_witness_hops"], {
+            "count": 0, "min": None, "max": None, "median": None, "histogram": {},
+        })
+
+
+class HelperCacheTests(unittest.TestCase):
+    def test_prepare_helpers_caches_and_invalidates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            jdk = base / "jdk" / "bin"
+            jdk.mkdir(parents=True)
+            (base / "jdk" / "release").write_text('JAVA_VERSION="21.0.1"\n', encoding="utf8")
+            src = base / "Helper.java"
+            src.write_text("class Helper {}", encoding="utf8")
+            cache_root = base / "helpers"
+            compile_calls = []
+
+            def fake_exec(cmd):
+                compile_calls.append(cmd)
+                out_dir = Path(cmd[cmd.index("-d") + 1])
+                (out_dir / "Helper.class").write_bytes(b"\xca\xfe\xba\xbe")
+
+            # Miss compiles and publishes.
+            w1 = base / "w1"
+            w1.mkdir()
+            r1 = pipeline._prepare_helpers(w1, jdk, ["-Xms32m"], "tools-v1", [src], cache_root, fake_exec)
+            self.assertFalse(r1["hit"])
+            self.assertEqual(len(compile_calls), 1)
+            self.assertTrue((w1 / "Helper.class").is_file())
+
+            # Identical inputs hit cache without recompiling.
+            w2 = base / "w2"
+            w2.mkdir()
+            r2 = pipeline._prepare_helpers(w2, jdk, ["-Xms32m"], "tools-v1", [src], cache_root, fake_exec)
+            self.assertTrue(r2["hit"])
+            self.assertEqual(len(compile_calls), 1)
+            self.assertEqual((w2 / "Helper.class").read_bytes(), b"\xca\xfe\xba\xbe")
+
+            # Classpath identity change invalidates cache.
+            w3 = base / "w3"
+            w3.mkdir()
+            r3 = pipeline._prepare_helpers(w3, jdk, ["-Xms32m"], "tools-v2", [src], cache_root, fake_exec)
+            self.assertFalse(r3["hit"])
+            self.assertEqual(len(compile_calls), 2)
+
+            # Source change invalidates cache.
+            src.write_text("class Helper { int x; }", encoding="utf8")
+            w4 = base / "w4"
+            w4.mkdir()
+            r4 = pipeline._prepare_helpers(w4, jdk, ["-Xms32m"], "tools-v2", [src], cache_root, fake_exec)
+            self.assertFalse(r4["hit"])
+            self.assertEqual(len(compile_calls), 3)
+
+            # Corrupted cached .class file triggers recompile instead of trusting bad bytes.
+            (cache_root / r4["key"] / "Helper.class").write_bytes(b"corrupt")
+            w5 = base / "w5"
+            w5.mkdir()
+            r5 = pipeline._prepare_helpers(w5, jdk, ["-Xms32m"], "tools-v2", [src], cache_root, fake_exec)
+            self.assertFalse(r5["hit"])
+            self.assertEqual(len(compile_calls), 4)

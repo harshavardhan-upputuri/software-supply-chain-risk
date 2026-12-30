@@ -354,6 +354,97 @@ class InheritanceControls implements Opcodes {
         var supertypes = Map.of("BrokenChild", Set.of("absent.MissingBase"));
         check(!CentralGraph.inheritedPlatformMethod("BrokenChild", "<BrokenChild: void missing()>", supertypes),
             "Absent non-platform base must not be classified as INHERITED_PLATFORM");
+
+        // A1: duplicate (cls, gav) with same SHA-256 must classify as AMBIGUOUS (never IDENTICAL).
+        Path ownersFile = dir.resolve("a1_owners.tsv");
+        Files.writeString(ownersFile, String.join("\n",
+            "DupSameJar\tdepA\taaa\tjava.lang.Object",
+            "DupSameJar\tdepA\taaa\tjava.lang.Object",
+            "IdentTwoJars\tdepA\tbbb\tjava.lang.Object",
+            "IdentTwoJars\tdepB\tbbb\tjava.lang.Object",
+            "ConflictTwoJars\tdepA\tccc\tjava.lang.Object",
+            "ConflictTwoJars\tdepB\tddd\tjava.lang.Object"
+        ) + "\n");
+        var ownership = CentralGraph.loadClassOwnership(ownersFile);
+        check("AMBIGUOUS".equals(CentralGraph.classifyOwner("DupSameJar", Set.of("depA"), ownership)),
+            "Duplicate entry within one JAR must be AMBIGUOUS");
+        check("IDENTICAL".equals(CentralGraph.classifyOwner("IdentTwoJars", Set.of("depA", "depB"), ownership)),
+            "Identical bytecode across two JARs must be IDENTICAL");
+        check("AMBIGUOUS".equals(CentralGraph.classifyOwner("ConflictTwoJars", Set.of("depA", "depB"), ownership)),
+            "Conflicting bytecode across two JARs must be AMBIGUOUS");
+
+        // A2: conflicting or duplicate-entry targets must never be expanded.
+        var view = new JavaView(new JavaClassPathAnalysisInputLocation(app.toString(), SourceType.Application));
+        var ids = view.getIdentifierFactory();
+        check(!CentralGraph.canExpandTarget(ids.parseMethodSignature("<DupSameJar: void m()>"), ownership),
+            "Duplicate-entry target must not expand");
+        check(!CentralGraph.canExpandTarget(ids.parseMethodSignature("<ConflictTwoJars: void m()>"), ownership),
+            "Conflicting target must not expand");
+        check(CentralGraph.canExpandTarget(ids.parseMethodSignature("<IdentTwoJars: void m()>"), ownership),
+            "Identical unique-bytecode target may expand");
+
+        // A3: protected JDK method matches INHERITED_PLATFORM; third-party servlet does not.
+        Pilot.owners.put("SubObj", Set.of("depA"));
+        check(CentralGraph.inheritedPlatformMethod("SubObj", "<SubObj: java.lang.Object clone()>",
+            Map.of("SubObj", Set.of("java.lang.Object"))),
+            "Protected Object.clone() must be recognized as INHERITED_PLATFORM");
+        check(!CentralGraph.inheritedPlatformMethod("SubObj", "<SubObj: void doGet(java.lang.Object,java.lang.Object)>",
+            Map.of("SubObj", Set.of("javax.servlet.http.HttpServlet"))),
+            "Third-party servlet class must never be treated as JDK platform class");
+
+        // Incremental vs legacy CHA equivalence: inheritance, interfaces, polymorphism, recursion, conflicting owner.
+        var eqRoots = Set.of("<App: void main(java.lang.String[])>");
+        var incBuild = CentralGraph.buildCallGraph(view, eqRoots, ownership, "incremental", null, 0L);
+        var legBuild = CentralGraph.buildCallGraph(view, eqRoots, ownership, "legacy", null, 0L);
+        check(incBuild.edges().equals(legBuild.edges()),
+            "Incremental and legacy CHA edge sets must match exactly");
+        var incTrav = CentralGraph.multiSourceBfs(incBuild.edges(), eqRoots);
+        var legTrav = CentralGraph.multiSourceBfs(legBuild.edges(), eqRoots);
+        check(incTrav.parents().equals(legTrav.parents()),
+            "Incremental and legacy shortest-path witnesses must match exactly");
+        check(incTrav.rootOf().equals(legTrav.rootOf()),
+            "Incremental and legacy root attributions must match exactly");
+
+        // Static initializer (<clinit>) regression: removing duplicate resolveAllStaticInitializerCalls
+        // must preserve exact <clinit> edges and match legacy CHA.
+        Path clinitJar = dir.resolve("clinit.jar");
+        try (var jar = new JarOutputStream(Files.newOutputStream(clinitJar))) {
+            var cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            cw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "InitTarget", null, "java/lang/Object", null);
+            var cl = cw.visitMethod(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
+            cl.visitCode();
+            cl.visitMethodInsn(Opcodes.INVOKESTATIC, "InitTarget", "boot", "()V", false);
+            cl.visitInsn(Opcodes.RETURN);
+            cl.visitMaxs(0, 0);
+            cl.visitEnd();
+            var bt = cw.visitMethod(Opcodes.ACC_STATIC, "boot", "()V", null, null);
+            bt.visitCode();
+            bt.visitInsn(Opcodes.RETURN);
+            bt.visitMaxs(0, 0);
+            bt.visitEnd();
+            var go = cw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "main", "([Ljava/lang/String;)V", null, null);
+            go.visitCode();
+            go.visitMethodInsn(Opcodes.INVOKESTATIC, "InitTarget", "boot", "()V", false);
+            go.visitInsn(Opcodes.RETURN);
+            go.visitMaxs(0, 0);
+            go.visitEnd();
+            cw.visitEnd();
+            jar.putNextEntry(new JarEntry("InitTarget.class"));
+            jar.write(cw.toByteArray());
+            jar.closeEntry();
+        }
+        Pilot.owners.put("InitTarget", Set.of("clinitApp"));
+        var clinitOwnership = Map.of("InitTarget", new CentralGraph.ClassOwnership());
+        clinitOwnership.get("InitTarget").gavs.add("clinitApp");
+        clinitOwnership.get("InitTarget").digests.add("clinitsha");
+        var clinitView = new JavaView(new JavaClassPathAnalysisInputLocation(clinitJar.toString(), SourceType.Application));
+        var clinitRoots = Set.of("<InitTarget: void main(java.lang.String[])>");
+        var clinitInc = CentralGraph.buildCallGraph(clinitView, clinitRoots, clinitOwnership, "incremental", null, 0L);
+        var clinitLeg = CentralGraph.buildCallGraph(clinitView, clinitRoots, clinitOwnership, "legacy", null, 0L);
+        check(clinitInc.edges().equals(clinitLeg.edges()),
+            "Static initializer incremental and legacy edges must match exactly");
+        check(clinitInc.edges().containsKey("<InitTarget: void <clinit>()>"),
+            "Static initializer <clinit> must still be included via resolveAllImplicitCallsFromSourceMethod");
     }
 }
 """, encoding="utf8")

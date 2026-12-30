@@ -166,9 +166,11 @@ def _environment_metadata():
     )
 
 
-def live(gav, key, metadata, policy="cli"):
+def live(gav, key, metadata, policy="cli", osv_snapshot=None):
     """Checkpoint expensive evidence before mapping, even if that stage is interrupted."""
     from .mapper_adapter import analyze
+    from .osv_snapshot import load_snapshot
+    snapshot = load_snapshot(osv_snapshot) if osv_snapshot else None
     cache = pipeline.CACHE / "maven-central" / "research"
     cache.mkdir(exist_ok=True)
     checkpoint = cache / (key + ".json")
@@ -193,11 +195,12 @@ def live(gav, key, metadata, policy="cli"):
                 or any(digest(Path(p)) != sha for p, sha in saved["evidence"].items())):
             raise ValueError("Stale checkpoint")
     except (OSError, ValueError, KeyError, TypeError):
-        report = pipeline.run(*gav, policy=policy, phase5=True, on_layer3_saved=remember)
+        report = pipeline.run(*gav, policy=policy, phase5=True,
+                              on_layer3_saved=remember, osv_snapshot=osv_snapshot)
         return report, list(map(Path, files)), False
     print("resuming from verified Layer 3 checkpoint", flush=True)
     start = time.perf_counter()
-    report["phase5"] = analyze(report, work, work.parent, online=True)
+    report["phase5"] = analyze(report, work, work.parent, online=True, snapshot=snapshot)
     report["seconds"]["phase5"] = round(time.perf_counter()-start, 3)
     return report, list(map(Path, saved["evidence"])), True
 
@@ -258,9 +261,14 @@ def save(target, result):
     Path(f.name).replace(target)
 
 
-def run(source, output, evidence_root=None):
+def run(source, output, evidence_root=None, osv_snapshot=None):
     from .acquire import acquire
+    from .osv_snapshot import load_snapshot
     from .reporting import export, summarize
+
+    snapshot_arg = osv_snapshot or os.getenv("OSV_SNAPSHOT_PATH")
+    snapshot = load_snapshot(snapshot_arg) if snapshot_arg else None
+    snapshot_meta = snapshot.metadata() if snapshot is not None else None
 
     releases = {}
     for gav, policy in entries(source, isolate=True):
@@ -295,7 +303,8 @@ def run(source, output, evidence_root=None):
             meta = dict(code_sha256=code, python=platform.python_version(), jdk_release_sha256=java_hash,
                         mode="archived" if evidence_root else "pipeline",
                         evidence_root=str(evidence_root.resolve()) if evidence_root else None,
-                        policy=policy, acquisition_sha256=digest(folder/"acquisition.json"))
+                        policy=policy, acquisition_sha256=digest(folder/"acquisition.json"),
+                        osv_snapshot_sha256=snapshot_meta["sha256"] if snapshot_meta else None)
             saved = reusable(target, manifest, name, meta)
             if saved:
                 print("resumed", name, saved["status"], flush=True)
@@ -312,7 +321,10 @@ def run(source, output, evidence_root=None):
                 print("replaying cached CLI evidence and offline mapper", flush=True)
                 report, evidence = replay(folder, evidence_root, name)
             else:
-                report, evidence, resumed = live(gav, key, meta, policy=policy)
+                if snapshot_arg:
+                    report, evidence, resumed = live(gav, key, meta, policy=policy, osv_snapshot=snapshot_arg)
+                else:
+                    report, evidence, resumed = live(gav, key, meta, policy=policy)
                 if resumed:
                     result["metadata"]["timing"] = "graph through layer3 historical, phase5 live"
             result["report"] = report
@@ -336,6 +348,7 @@ def run(source, output, evidence_root=None):
         export(output, results)
     save(output/"dataset.json", dict(input_sha256=digest(source), applications=len(results),
                                     code_sha256=code, environment=env_meta,
+                                    osv_snapshot=snapshot_meta,
                                     statuses=dict(Counter(r["status"] for r in results)),
                                     results=[dict(application=r["application"], status=r["status"],
                                                   file=hashlib.sha256(r["application"].encode()).hexdigest()
@@ -349,6 +362,8 @@ if __name__ == "__main__":
     parser.add_argument("csv", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--evidence-root", type=Path, help="Replay archived CLI evidence only, offline")
+    parser.add_argument("--osv-snapshot", type=Path, default=None,
+                        help="Local offline OSV Maven ZIP dump (e.g., all.zip); or set OSV_SNAPSHOT_PATH")
     args = parser.parse_args()
-    raise SystemExit(int(bool(run(args.csv, args.output, args.evidence_root))))
+    raise SystemExit(int(bool(run(args.csv, args.output, args.evidence_root, args.osv_snapshot))))
 
